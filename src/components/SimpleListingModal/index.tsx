@@ -1273,7 +1273,7 @@ export default function SimpleListingModal({ isOpen, onClose }: SimpleListingMod
                         <div className="w-8 h-8 rounded-lg bg-emerald-50 text-[#0a5c48] flex items-center justify-center">
                           <Package className="w-4 h-4" />
                         </div>
-                        <h4 className="text-base font-bold text-gray-900">
+                        <h4 className="text-base font-bold !text-black text-black">
                           1. Product Details
                         </h4>
                       </div>
@@ -1321,7 +1321,7 @@ export default function SimpleListingModal({ isOpen, onClose }: SimpleListingMod
                         <div className="w-8 h-8 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center">
                           <MapPin className="w-4 h-4" />
                         </div>
-                        <h4 className="text-base font-bold text-gray-900">
+                        <h4 className="text-base font-bold !text-black text-black">
                           2. Logistics & Specifications
                         </h4>
                       </div>
@@ -1365,7 +1365,7 @@ export default function SimpleListingModal({ isOpen, onClose }: SimpleListingMod
                         <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
                           <DollarSign className="w-4 h-4" />
                         </div>
-                        <h4 className="text-base font-bold text-gray-900">
+                        <h4 className="text-base font-bold !text-black text-black">
                           3. Pricing & Quantity
                         </h4>
                       </div>
@@ -1448,7 +1448,7 @@ export default function SimpleListingModal({ isOpen, onClose }: SimpleListingMod
                         <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">
                           <FileText className="w-4 h-4" />
                         </div>
-                        <h4 className="text-base font-bold text-gray-900">
+                        <h4 className="text-base font-bold !text-black text-black">
                           4. Description & Media
                         </h4>
                       </div>
@@ -1572,7 +1572,7 @@ export default function SimpleListingModal({ isOpen, onClose }: SimpleListingMod
                 {/* Header */}
                 <div className="flex items-center justify-between px-6 py-4 md:py-5 border-b border-gray-100 bg-white shrink-0">
                   <div>
-                    <h3 className="text-xl md:text-2xl font-extrabold text-gray-900 tracking-tight">
+                    <h3 className="text-xl md:text-2xl font-extrabold !text-black text-black tracking-tight">
                       Simple Inventory Listing
                     </h3>
                     <p className="text-xs md:text-sm text-gray-500 mt-0.5">
@@ -1675,7 +1675,7 @@ export default function SimpleListingModal({ isOpen, onClose }: SimpleListingMod
                       <div className="w-8 h-8 rounded-lg bg-emerald-50 text-[#0a5c48] flex items-center justify-center">
                         <Package className="w-4 h-4" />
                       </div>
-                      <h4 className="text-base font-bold text-gray-900">
+                      <h4 className="text-base font-bold !text-black text-black">
                         1. Product Details
                       </h4>
                     </div>
@@ -1757,7 +1757,7 @@ export default function SimpleListingModal({ isOpen, onClose }: SimpleListingMod
                       <div className="w-8 h-8 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center">
                         <MapPin className="w-4 h-4" />
                       </div>
-                      <h4 className="text-base font-bold text-gray-900">
+                      <h4 className="text-base font-bold !text-black text-black">
                         2. Inventory Logistics & Specifications
                       </h4>
                     </div>
@@ -1907,7 +1907,7 @@ export default function SimpleListingModal({ isOpen, onClose }: SimpleListingMod
                       <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
                         <DollarSign className="w-4 h-4" />
                       </div>
-                      <h4 className="text-base font-bold text-gray-900">
+                      <h4 className="text-base font-bold !text-black text-black">
                         3. Pricing & Quantity
                       </h4>
                     </div>
@@ -2044,7 +2044,7 @@ export default function SimpleListingModal({ isOpen, onClose }: SimpleListingMod
                       <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">
                         <FileText className="w-4 h-4" />
                       </div>
-                      <h4 className="text-base font-bold text-gray-900">
+                      <h4 className="text-base font-bold !text-black text-black">
                         4. Description & Media
                       </h4>
                     </div>

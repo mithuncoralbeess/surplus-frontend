@@ -74,7 +74,7 @@ const CartDrawer: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-gray-900 text-base">RFQ Basket</h3>
+                <h3 className="font-bold !text-black text-black text-base">RFQ Basket</h3>
                 <span className="bg-[#e6f7ef] text-[#0f7a61] text-xs font-bold px-2 py-0.5 rounded-full">
                   {items.length} {items.length === 1 ? 'item' : 'items'}
                 </span>
@@ -97,7 +97,7 @@ const CartDrawer: React.FC = () => {
             <div className="w-16 h-16 rounded-2xl bg-gray-100 text-gray-400 flex items-center justify-center mb-4">
               <Package className="w-8 h-8" />
             </div>
-            <h4 className="text-base font-bold text-gray-900 mb-1">Your RFQ basket is empty</h4>
+            <h4 className="text-base font-bold !text-black text-black mb-1">Your RFQ basket is empty</h4>
             <p className="text-xs text-gray-500 max-w-xs mb-6">
               Explore wholesale lots and surplus liquidation products to add them to your quotation request.
             </p>

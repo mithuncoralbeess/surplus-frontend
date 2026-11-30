@@ -51,7 +51,7 @@ const LanguageSelector = () => {
           onWheel={(e) => e.stopPropagation()}
         >
           <div className="p-3 bg-gray-50/50">
-            <h3 className="font-semibold text-gray-900 text-[14px]">{t('common.language', 'Language')}</h3>
+            <h3 className="font-semibold !text-black text-black text-[14px]">{t('common.language', 'Language')}</h3>
             <p className="text-gray-500 text-[11px] mt-0.5">{t('selectors.languageSubtitle', 'Select interface language')}</p>
           </div>
 

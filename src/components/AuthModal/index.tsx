@@ -517,7 +517,7 @@ export default function AuthModal({
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100 bg-white sticky top-0 z-20 rounded-t-3xl">
               <div>
-                <h3 className="text-xl font-bold text-gray-900">
+                <h3 className="text-xl font-bold !text-black text-black">
                   {step === 3 ? 'Complete Profile (Mandatory)' : (mode === 'login' ? 'Sign In' : 'Create Account')}
                 </h3>
                 {step === 3 && (

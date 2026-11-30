@@ -190,7 +190,7 @@ export default function HeaderNotificationsDropdown() {
           {/* Header */}
           <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-white sticky top-0 z-10 shrink-0">
             <div className="flex items-center gap-2">
-              <h3 className="text-base font-bold text-gray-900">Notifications</h3>
+              <h3 className="text-base font-bold !text-black text-black">Notifications</h3>
               {unreadCount > 0 && (
                 <span className="bg-[#e6f7ef] text-[#0f7a61] text-xs font-bold px-2 py-0.5 rounded-full">
                   {unreadCount} new
