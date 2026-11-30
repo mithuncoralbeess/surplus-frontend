@@ -354,7 +354,7 @@ export default function BlogDetail({ post, relatedPosts = [] }: BlogDetailProps)
                     <span className="text-[10px] font-bold text-[#0a5c48] uppercase tracking-wider block mb-1">
                       {rel.category}
                     </span>
-                    <h4 className="text-[16px] font-bold !text-black text-black group-hover:text-[#0a5c48] transition-colors line-clamp-2 mb-2">
+                    <h4 className="text-[16px] font-bold !text-black text-black group-hover:!text-[#0a5c48] transition-colors line-clamp-2 mb-2">
                       {rel.title}
                     </h4>
                     <span className="text-xs text-gray-400 font-medium">{rel.readTime}</span>

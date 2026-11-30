@@ -224,8 +224,8 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
                     </span>
                   </div>
 
-                  <Link href={`/blog/${featuredPost.slug}`}>
-                    <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-gray-900 leading-snug mb-3 sm:mb-4 hover:text-[#0a5c48] transition-colors">
+                  <Link href={`/blog/${featuredPost.slug}`} className="block group/featured">
+                    <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold !text-black text-black leading-snug mb-3 sm:mb-4 hover:!text-[#0a5c48] group-hover/featured:!text-[#0a5c48] transition-colors">
                       {featuredPost.title}
                     </h2>
                   </Link>
@@ -305,7 +305,7 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
         {filteredPosts.length === 0 ? (
           <div className="bg-white rounded-3xl p-8 sm:p-12 text-center border border-gray-200 max-w-md mx-auto my-12">
             <BookOpen className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-gray-900 mb-2">No Articles Found</h3>
+            <h3 className="text-xl font-bold !text-black text-black mb-2">No Articles Found</h3>
             <p className="text-sm text-gray-500 mb-6">We couldn't find any articles matching "{searchQuery}". Try searching for another topic or resetting filters.</p>
             <button 
               onClick={() => { setSelectedCategory("All"); setSearchQuery(""); setVisibleCount(BATCH_SIZE); }}
@@ -358,8 +358,8 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
                         </span>
                       </div>
 
-                      <Link href={`/blog/${post.slug}`}>
-                        <h3 className="text-base sm:text-lg font-bold text-gray-900 leading-snug mb-2 group-hover:text-[#0a5c48] transition-colors line-clamp-2">
+                      <Link href={`/blog/${post.slug}`} className="block group/link">
+                        <h3 className="text-base sm:text-lg font-bold !text-black text-black leading-snug mb-2 group-hover:!text-[#0a5c48] group-hover/link:!text-[#0a5c48] hover:!text-[#0a5c48] transition-colors line-clamp-2">
                           {post.title}
                         </h3>
                       </Link>
