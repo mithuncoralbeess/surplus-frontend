@@ -265,7 +265,7 @@ export default function AssistanceDesk() {
                 <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#0f7a61] bg-[#e6f7ef] px-3 py-1 rounded-full border border-[#0f7a61]/20">
                   Ticket #{submittedTicket.ticketId}
                 </span>
-                <h3 className="text-2xl font-bold text-gray-900">
+                <h3 className="text-2xl font-bold !text-black text-black">
                   Request Successfully Dispatched
                 </h3>
                 <p className="text-sm text-gray-600 leading-relaxed">
@@ -828,7 +828,7 @@ export default function AssistanceDesk() {
             <div className="w-10 h-10 rounded-xl bg-[#e6f7ef] text-[#0f7a61] flex items-center justify-center">
               <Clock className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-gray-900">
+            <h3 className="text-base font-bold !text-black text-black">
               Rapid 2-Hour Response SLA
             </h3>
             <p className="text-xs sm:text-sm text-gray-500 leading-relaxed">
@@ -840,7 +840,7 @@ export default function AssistanceDesk() {
             <div className="w-10 h-10 rounded-xl bg-[#e6f7ef] text-[#0f7a61] flex items-center justify-center">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-gray-900">
+            <h3 className="text-base font-bold !text-black text-black">
               Verified Sourcing &amp; Inspection
             </h3>
             <p className="text-xs sm:text-sm text-gray-500 leading-relaxed">
@@ -852,7 +852,7 @@ export default function AssistanceDesk() {
             <div className="w-10 h-10 rounded-xl bg-[#e6f7ef] text-[#0f7a61] flex items-center justify-center">
               <Headphones className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-gray-900">
+            <h3 className="text-base font-bold !text-black text-black">
               Dedicated Account Desk
             </h3>
             <p className="text-xs sm:text-sm text-gray-500 leading-relaxed">
@@ -868,7 +868,7 @@ export default function AssistanceDesk() {
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/80 px-3 py-1 rounded-full border border-emerald-800/60 inline-block">
               Immediate Assistance
             </span>
-            <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            <h3 className="text-xl sm:text-2xl font-bold !text-white text-white tracking-tight">
               Prefer to speak directly with an enterprise specialist?
             </h3>
             <p className="text-xs sm:text-sm text-emerald-100/80 leading-relaxed">
