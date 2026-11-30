@@ -68,7 +68,7 @@ const PartnershipValueProps = () => {
               PARTNERSHIP OPPORTUNITIES
             </span>
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight mb-4 sm:mb-6 leading-tight max-w-2xl">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold !text-black text-black tracking-tight mb-4 sm:mb-6 leading-tight max-w-2xl">
             Our Collaboration Models
           </h2>
           <p className="text-sm sm:text-base md:text-lg text-gray-500 leading-relaxed max-w-3xl">
@@ -98,7 +98,7 @@ const PartnershipValueProps = () => {
                   </div>
                   <span className="text-xs sm:text-sm font-semibold text-[#0a5c48] bg-[#e0f0e9]/50 px-3 py-1 rounded-full">{benefit.category}</span>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2 sm:mb-3">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black text-black mb-2 sm:mb-3">
                   {benefit.title}
                 </h3>
                 <p className="text-sm sm:text-[15px] text-gray-500 leading-relaxed flex-grow mb-6 sm:mb-8">
