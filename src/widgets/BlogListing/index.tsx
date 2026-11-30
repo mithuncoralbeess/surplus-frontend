@@ -141,13 +141,18 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
   const hasMore = visibleCount < filteredPosts.length || (posts.length < totalCount && currentPage < totalPages);
 
   const handleLoadMore = async () => {
+    if (isLoadingMore) return;
+    setIsLoadingMore(true);
+
     if (visibleCount < filteredPosts.length) {
-      setVisibleCount(prev => prev + BATCH_SIZE);
+      setTimeout(() => {
+        setVisibleCount(prev => prev + BATCH_SIZE);
+        setIsLoadingMore(false);
+      }, 280);
       return;
     }
 
     if (posts.length < totalCount && currentPage < totalPages) {
-      setIsLoadingMore(true);
       try {
         const nextPage = Math.floor(posts.length / 12) + 1;
         const res = await getBlogsPage(nextPage);
@@ -167,6 +172,8 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
       } finally {
         setIsLoadingMore(false);
       }
+    } else {
+      setIsLoadingMore(false);
     }
   };
 
@@ -324,9 +331,12 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
             >
               {displayedPosts.map(post => (
                 <motion.article 
-                  key={post.id}
-                  variants={itemVariants}
-                  className="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between group"
+                  key={post.id || post.slug}
+                  layout="position"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35, ease: "easeOut" }}
+                  className="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden flex flex-col justify-between group"
                 >
                   <div>
                     {/* Card Image */}
@@ -408,17 +418,17 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
                   type="button"
                   onClick={handleLoadMore}
                   disabled={isLoadingMore}
-                  className="inline-flex items-center justify-center gap-2.5 px-9 py-3.5 bg-white hover:bg-[#0a5c48] text-[#0a5c48] hover:text-white border-2 border-[#0a5c48] font-bold text-sm rounded-full transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group"
+                  className="inline-flex items-center justify-center gap-2.5 min-w-[164px] px-9 py-3.5 bg-white hover:bg-[#0a5c48] text-[#0a5c48] hover:text-white border-2 border-[#0a5c48] font-bold text-sm rounded-full transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed group active:scale-[0.98] select-none"
                 >
                   {isLoadingMore ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin text-[#0a5c48] group-hover:text-white" />
+                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                       <span>Loading...</span>
                     </>
                   ) : (
                     <>
                       <span>Load More</span>
-                      <ChevronDown className="w-4 h-4 text-[#0a5c48] group-hover:text-white group-hover:translate-y-0.5 transition-transform" />
+                      <ChevronDown className="w-4 h-4 shrink-0 transition-transform duration-300 ease-out group-hover:translate-y-1" />
                     </>
                   )}
                 </button>
