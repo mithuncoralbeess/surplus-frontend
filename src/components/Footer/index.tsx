@@ -169,7 +169,7 @@ const Footer = () => {
               </h4>
               <ul className="flex flex-col gap-4 text-[14px]">
                 <li><FooterLink href="/browse">{t('nav.browse', 'Browse Inventory')}</FooterLink></li>
-                <li><FooterLink href="/browse">{t('megamenu.wholesaleLots', 'Wholesale Lots')}</FooterLink></li>
+                <li><FooterLink href="/buy/lot">{t('megamenu.wholesaleLots', 'Wholesale Lots')}</FooterLink></li>
                 <li><FooterLink href="/sell">{t('nav.sell', 'Sell Inventory')}</FooterLink></li>
               </ul>
             </div>
@@ -183,7 +183,7 @@ const Footer = () => {
                 <li><FooterLink href="/about-us">About</FooterLink></li>
                 <li><FooterLink href="/partnership">{t('nav.partner', 'Partner with us')}</FooterLink></li>
                 <li><FooterLink href="/assistance">Assistance</FooterLink></li>
-                <li><FooterLink href="/about-us">Corporate video</FooterLink></li>
+                <li><FooterLink href="/about-us#corporate-video">Corporate video</FooterLink></li>
                 <li><FooterLink href="/contact">{t('common.contactUs', 'Contact')}</FooterLink></li>
               </ul>
             </div>
@@ -195,7 +195,7 @@ const Footer = () => {
               </h4>
               <ul className="flex flex-col gap-4 text-[14px]">
                 <li><FooterLink href="/blog">Blogs</FooterLink></li>
-                <li><FooterLink href="/blog">Webinars</FooterLink></li>
+                <li><FooterLink href="/webinars">Webinars</FooterLink></li>
                 <li><FooterLink href="/inventory-calculator">Inventory Aging Calculator</FooterLink></li>
                 <li><FooterLink href="/checklist-comparison">Checklist Comparison</FooterLink></li>
                 <li><FooterLink href="/sustainability">{t('nav.sustainability', 'Sustainability')}</FooterLink></li>

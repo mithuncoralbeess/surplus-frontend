@@ -97,6 +97,12 @@ export async function getStaticRoutes(baseUrl: string = getBaseUrl()): Promise<S
       priority: 0.7,
     },
     {
+      url: `${baseUrl}/webinars`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    },
+    {
       url: `${baseUrl}/assistance`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
