@@ -118,10 +118,12 @@ const CartDrawer: React.FC = () => {
               className="flex-1 overflow-y-auto divide-y divide-gray-100 p-4 space-y-3"
             >
               {items.map((item) => {
-                const itemTotal = item.unitPrice * item.quantity;
+                const isLot = item.type === 'lot';
+                const itemTotal = item.unitPrice * (isLot ? 1 : item.quantity);
                 const itemMoq = Math.max(1, Number(item.moq || 1));
                 const isAtMoq = item.quantity <= itemMoq;
                 const isAtMax = item.estQty ? item.quantity >= item.estQty : false;
+                const lotUnitsCount = isLot ? (item.lotUnits || 0) : 0;
 
                 return (
                   <div
@@ -137,6 +139,11 @@ const CartDrawer: React.FC = () => {
                         sizes="64px"
                         className="object-cover"
                       />
+                      {isLot && (
+                        <span className="absolute top-1 left-1 bg-slate-900/90 text-white text-[9px] font-bold px-1.5 py-0.5 rounded uppercase">
+                          Lot
+                        </span>
+                      )}
                     </div>
 
                     {/* Details */}
@@ -144,7 +151,7 @@ const CartDrawer: React.FC = () => {
                       <div className="flex items-start justify-between gap-1 mb-1">
                         <div>
                           <span className="text-[10px] font-bold text-[#0f7a61] uppercase tracking-wider block">
-                            {item.category}
+                            {item.category}{isLot ? ' • Wholesale Lot' : ''}
                           </span>
                           <div className="text-xs font-bold text-gray-900 line-clamp-1 group-hover:text-[#0f7a61] transition-colors">
                             {item.title}
@@ -164,7 +171,7 @@ const CartDrawer: React.FC = () => {
                         {item.unitPrice > 0 ? (
                           <>
                             <span className="text-gray-500 text-[11px]">
-                              Unit: <strong className="text-gray-700">{formatPrice(item.unitPrice)}</strong>
+                              {isLot ? 'Lot Price:' : 'Unit:'} <strong className="text-gray-700">{formatPrice(item.unitPrice)}</strong>
                             </span>
                             <span className="font-extrabold text-[#0f7a61] text-xs">
                               Subtotal: {formatPrice(itemTotal)}
@@ -184,42 +191,60 @@ const CartDrawer: React.FC = () => {
 
                       {/* Stepper & MOQ Indicator */}
                       <div className="flex items-center justify-between mt-auto">
-                        <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-white">
-                          <button
-                            type="button"
-                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                            disabled={isAtMoq}
-                            className={`p-1.5 transition-colors ${
-                              isAtMoq
-                                ? 'text-gray-300 cursor-not-allowed bg-gray-50'
-                                : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 cursor-pointer'
-                            }`}
-                            title={isAtMoq ? `Minimum order is ${itemMoq}` : 'Decrease quantity'}
-                          >
-                            <Minus className="w-3 h-3" />
-                          </button>
-                          <span className="px-2.5 py-0.5 text-xs font-bold text-gray-900 min-w-[32px] text-center">
-                            {item.quantity}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                            disabled={isAtMax}
-                            className={`p-1.5 transition-colors ${
-                              isAtMax
-                                ? 'text-gray-300 cursor-not-allowed bg-gray-50'
-                                : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 cursor-pointer'
-                            }`}
-                            title={isAtMax ? `Max available is ${item.estQty}` : 'Increase quantity'}
-                          >
-                            <Plus className="w-3 h-3" />
-                          </button>
-                        </div>
+                        {isLot ? (
+                          <div className="inline-flex items-center gap-1.5 bg-[#e6f7ef] text-[#0f7a61] border border-[#0f7a61]/20 px-2.5 py-1 rounded-lg text-[11px] font-bold">
+                            <span>1 Whole Lot</span>
+                            {lotUnitsCount > 0 && (
+                              <span className="text-gray-600 font-semibold">
+                                • {lotUnitsCount.toLocaleString('en-US')} units
+                              </span>
+                            )}
+                            {item.pallets && item.pallets > 0 && (
+                              <span className="text-gray-500 font-medium">
+                                ({item.pallets} {item.pallets === 1 ? 'Pallet' : 'Pallets'})
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-white">
+                              <button
+                                type="button"
+                                onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                disabled={isAtMoq}
+                                className={`p-1.5 transition-colors ${
+                                  isAtMoq
+                                    ? 'text-gray-300 cursor-not-allowed bg-gray-50'
+                                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 cursor-pointer'
+                                }`}
+                                title={isAtMoq ? `Minimum order is ${itemMoq}` : 'Decrease quantity'}
+                              >
+                                <Minus className="w-3 h-3" />
+                              </button>
+                              <span className="px-2.5 py-0.5 text-xs font-bold text-gray-900 min-w-[32px] text-center">
+                                {item.quantity}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                disabled={isAtMax}
+                                className={`p-1.5 transition-colors ${
+                                  isAtMax
+                                    ? 'text-gray-300 cursor-not-allowed bg-gray-50'
+                                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 cursor-pointer'
+                                }`}
+                                title={isAtMax ? `Max available is ${item.estQty}` : 'Increase quantity'}
+                              >
+                                <Plus className="w-3 h-3" />
+                              </button>
+                            </div>
 
-                        {itemMoq > 1 && (
-                          <span className="text-[10px] text-gray-400 font-medium">
-                            MOQ: {itemMoq}
-                          </span>
+                            {itemMoq > 1 && (
+                              <span className="text-[10px] text-gray-400 font-medium">
+                                MOQ: {itemMoq}
+                              </span>
+                            )}
+                          </>
                         )}
                       </div>
                     </div>
@@ -237,7 +262,7 @@ const CartDrawer: React.FC = () => {
                 </div>
                 <div className="flex items-center justify-between text-xs text-gray-600">
                   <span>Total Quantity</span>
-                  <span className="font-semibold text-gray-900">{totalUnits} units</span>
+                  <span className="font-semibold text-gray-900">{totalUnits.toLocaleString('en-US')} units</span>
                 </div>
                 <div className="flex items-center justify-between pt-2 border-t border-gray-200">
                   <span className="font-bold text-gray-900 text-sm">Estimated Total Value:</span>

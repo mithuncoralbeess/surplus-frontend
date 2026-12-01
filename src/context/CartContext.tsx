@@ -10,10 +10,13 @@ export interface CartItem {
   title: string;
   category: string;
   quantity: number;
-  unitPrice: number; // USD base price
+  unitPrice: number; // USD base price (per unit for product, whole lot price for lot)
   image: string;
   moq: number; // Minimum order quantity
   estQty?: number; // Total available quantity
+  lotUnits?: number; // Total units inside a wholesale lot
+  pallets?: number; // Pallet count for a wholesale lot
+  isOpenForOffers?: boolean;
   sku?: string;
   location?: string;
   targetPrice?: number;
@@ -31,6 +34,9 @@ export interface CartItemInput {
   image?: string;
   moq?: number;
   estQty?: number;
+  lotUnits?: number;
+  pallets?: number;
+  isOpenForOffers?: boolean;
   sku?: string;
   location?: string;
   targetPrice?: number;
@@ -74,8 +80,21 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
+          const normalized = parsed.map((item: CartItem) => {
+            if (item?.type === 'lot') {
+              const resolvedUnits = item.lotUnits ?? (item.estQty && item.estQty > 1 ? item.estQty : undefined);
+              return {
+                ...item,
+                quantity: 1,
+                moq: 1,
+                estQty: 1,
+                lotUnits: resolvedUnits,
+              };
+            }
+            return item;
+          });
           React.startTransition(() => {
-            setItems(parsed);
+            setItems(normalized);
           });
         }
       }
@@ -124,18 +143,42 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addToCart = useCallback((input: CartItemInput, customQuantity?: number, openDrawer: boolean = false) => {
     const itemId = String(input.id || input.productId || input.sku || input.title);
     const itemType = input.type || 'product';
+    const isLot = itemType === 'lot';
     const rawMoq = Number(input.moq);
-    const moq = rawMoq > 0 ? rawMoq : 1;
-    const estQty = input.estQty ? Number(input.estQty) : undefined;
-    const initialQty = customQuantity !== undefined 
-      ? customQuantity 
-      : (input.quantity !== undefined && input.quantity > 0 ? input.quantity : moq);
-    const clampedQty = Math.max(moq, initialQty);
+    const moq = isLot ? 1 : (rawMoq > 0 ? rawMoq : 1);
+    const lotUnits = isLot
+      ? (input.lotUnits && Number(input.lotUnits) > 0
+          ? Number(input.lotUnits)
+          : (input.estQty && Number(input.estQty) > 1 ? Number(input.estQty) : undefined))
+      : undefined;
+    const estQty = isLot ? 1 : (input.estQty ? Number(input.estQty) : undefined);
+    const initialQty = isLot
+      ? 1
+      : (customQuantity !== undefined
+          ? customQuantity
+          : (input.quantity !== undefined && input.quantity > 0 ? input.quantity : moq));
+    const clampedQty = isLot ? 1 : Math.max(moq, initialQty);
+
+    let alreadyInCart = false;
 
     setItems(prev => {
       const existingIndex = prev.findIndex(item => item.id === itemId);
       if (existingIndex > -1) {
         const existing = prev[existingIndex];
+        if (isLot) {
+          alreadyInCart = true;
+          const updated = [...prev];
+          updated[existingIndex] = {
+            ...existing,
+            quantity: 1,
+            estQty: 1,
+            lotUnits: lotUnits ?? existing.lotUnits,
+            pallets: input.pallets ?? existing.pallets,
+            isOpenForOffers: input.isOpenForOffers ?? existing.isOpenForOffers,
+            notes: input.notes !== undefined ? input.notes : existing.notes,
+          };
+          return updated;
+        }
         const newQty = existing.quantity + (customQuantity !== undefined ? customQuantity : 1);
         const finalQty = estQty ? Math.min(newQty, estQty) : newQty;
         const updated = [...prev];
@@ -149,7 +192,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const newItem: CartItem = {
           id: itemId,
           productId: input.productId || input.id,
-          type: input.type || 'product',
+          type: itemType,
           title: input.title || 'Wholesale Surplus Item',
           category: input.category || 'Surplus Inventory',
           quantity: clampedQty,
@@ -157,6 +200,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           image: input.image || FALLBACK_IMAGE,
           moq,
           estQty,
+          lotUnits,
+          pallets: input.pallets,
+          isOpenForOffers: input.isOpenForOffers,
           sku: input.sku,
           location: input.location,
           targetPrice: input.targetPrice,
@@ -167,10 +213,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     try {
+      const toastLabel = isLot
+        ? `1 Whole Lot${lotUnits ? ` • ${lotUnits.toLocaleString('en-US')} units` : ''}`
+        : `${clampedQty} ${clampedQty === 1 ? 'unit' : 'units'}`;
       triggerToast({
-        title: 'Added to RFQ Basket',
-        message: `${input.title} (${clampedQty} units) has been added to your enquiry list.`,
-        type: 'success',
+        title: alreadyInCart ? 'Already in RFQ Basket' : 'Added to RFQ Basket',
+        message: alreadyInCart
+          ? `${input.title} (${toastLabel}) is already in your enquiry list.`
+          : `${input.title} (${toastLabel}) has been added to your enquiry list.`,
+        type: alreadyInCart ? 'info' : 'success',
         link: '/cart',
         linkText: 'View Basket',
       });
@@ -187,6 +238,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const itemId = String(id);
     setItems(prev => prev.map(item => {
       if (item.id === itemId) {
+        if (item.type === 'lot') {
+          return { ...item, quantity: 1, moq: 1, estQty: 1 };
+        }
         const minQty = item.moq > 0 ? item.moq : 1;
         const targetQty = Math.max(minQty, quantity);
         const finalQty = item.estQty ? Math.min(targetQty, item.estQty) : targetQty;
@@ -258,8 +312,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [items]);
 
   const totalCount = items.length;
-  const totalUnits = useMemo(() => items.reduce((sum, item) => sum + (item.quantity || 1), 0), [items]);
-  const totalPrice = useMemo(() => items.reduce((sum, item) => sum + (item.unitPrice * (item.quantity || 1)), 0), [items]);
+  const totalUnits = useMemo(
+    () => items.reduce((sum, item) => sum + (item.type === 'lot' ? (item.lotUnits || item.estQty || 1) : (item.quantity || 1)), 0),
+    [items]
+  );
+  const totalPrice = useMemo(
+    () => items.reduce((sum, item) => sum + (item.unitPrice * (item.type === 'lot' ? 1 : (item.quantity || 1))), 0),
+    [items]
+  );
 
   const contextValue = useMemo(() => ({
     items,

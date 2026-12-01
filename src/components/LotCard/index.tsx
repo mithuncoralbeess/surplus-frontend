@@ -80,7 +80,7 @@ const LotCard: React.FC<LotCardProps> = ({
   ...rest
 }) => {
   const { formatPrice, convertToUsd } = useCurrency();
-  const { addToCart, isInCart } = useCart();
+  const { addToCart, isInCart, openCartDrawer } = useCart();
   const [isAdded, setIsAdded] = useState(false);
   const [imageError, setImageError] = useState(false);
   const inCart = id ? isInCart(id) : false;
@@ -118,6 +118,10 @@ const LotCard: React.FC<LotCardProps> = ({
   const handleAddLot = (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
+    if (inCart) {
+      openCartDrawer();
+      return;
+    }
     const cartPrice = isOpenForOffers ? 0 : effectivePrice;
     addToCart({
       id: String(id || title),
@@ -129,7 +133,10 @@ const LotCard: React.FC<LotCardProps> = ({
       unitPrice: cartPrice > 0 ? convertToUsd(cartPrice, currency) : 0,
       image,
       moq: 1,
-      estQty: units || 1,
+      estQty: 1,
+      lotUnits: units > 0 ? units : undefined,
+      pallets: pallets || 1,
+      isOpenForOffers,
       location,
     }, 1);
     setIsAdded(true);
@@ -418,7 +425,7 @@ const LotCard: React.FC<LotCardProps> = ({
                 ? 'bg-[#0f7a61]/90 hover:bg-[#0c6651] text-white'
                 : 'bg-[#0f7a61] hover:bg-[#0c6651] text-white'
             }`}
-            title={inCart ? 'In Basket (click to add again)' : 'Add Lot to RFQ Basket'}
+            title={inCart ? 'In Basket (click to view RFQ basket)' : 'Add Lot to RFQ Basket'}
           >
             {isAdded ? (
               <>

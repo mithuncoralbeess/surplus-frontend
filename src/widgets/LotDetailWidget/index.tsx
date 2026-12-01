@@ -90,7 +90,8 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
       return;
     }
     const lotPrice = Number(lot.price) || 0;
-    const lotUnits = Number(lot.units) || 1;
+    const lotUnits = Number(lot.units) || 0;
+    const lotPallets = Number(lot.pallets) || 1;
     const lotLocation = (lot.inventory_city && lot.inventory_country)
       ? `${lot.inventory_city}, ${lot.inventory_country}`
       : (lot.location || lot.inventory_location || 'Warehouse');
@@ -103,10 +104,13 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
       title: lot.listing_title || lot.title || `Wholesale Surplus Lot #${lot.lot_number || lotId}`,
       category: lot.category || 'Surplus Lot',
       quantity: 1,
-      unitPrice: lotPrice,
+      unitPrice: isOpenForOffers ? 0 : lotPrice,
       image: lotImage,
       moq: 1,
-      estQty: lotUnits,
+      estQty: 1,
+      lotUnits: lotUnits > 0 ? lotUnits : undefined,
+      pallets: lotPallets,
+      isOpenForOffers,
       sku: lot.lot_number,
       location: lotLocation,
     }, 1);

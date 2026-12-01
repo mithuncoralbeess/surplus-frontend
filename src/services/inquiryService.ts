@@ -29,10 +29,13 @@ export interface PartnershipEnquiryPayload {
 export interface RfqItemPayload {
   id: string;
   productId?: string | number;
+  type?: 'product' | 'lot';
   title: string;
   sku?: string;
   category?: string;
   quantity: number;
+  lotUnits?: number;
+  pallets?: number;
   unitPrice: number;
   targetPrice?: number;
   notes?: string;

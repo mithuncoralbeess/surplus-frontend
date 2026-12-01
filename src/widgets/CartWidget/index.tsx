@@ -297,10 +297,13 @@ export default function CartWidget() {
         items: items.map(item => ({
           id: item.id,
           productId: item.productId,
+          type: item.type,
           title: item.title,
           sku: item.sku,
           category: item.category,
-          quantity: item.quantity,
+          quantity: item.type === 'lot' ? 1 : item.quantity,
+          lotUnits: item.lotUnits,
+          pallets: item.pallets,
           unitPrice: item.unitPrice,
           targetPrice: item.targetPrice,
           notes: item.notes,
@@ -342,10 +345,13 @@ export default function CartWidget() {
             items: items.map(item => ({
               id: item.id,
               productId: item.productId,
+              type: item.type,
               title: item.title,
               sku: item.sku,
               category: item.category,
-              quantity: item.quantity,
+              quantity: item.type === 'lot' ? 1 : item.quantity,
+              lotUnits: item.lotUnits,
+              pallets: item.pallets,
               unitPrice: item.unitPrice,
               targetPrice: item.targetPrice,
               notes: item.notes,
@@ -556,10 +562,12 @@ export default function CartWidget() {
 
             <div className="divide-y divide-gray-100">
               {items.map((item) => {
-                const itemTotal = item.unitPrice * item.quantity;
+                const isLot = item.type === 'lot';
+                const itemTotal = item.unitPrice * (isLot ? 1 : item.quantity);
                 const itemMoq = Math.max(1, Number(item.moq || 1));
                 const isAtMoq = item.quantity <= itemMoq;
                 const isAtMax = item.estQty ? item.quantity >= item.estQty : false;
+                const lotUnitsCount = isLot ? (item.lotUnits || 0) : 0;
 
                 return (
                   <div key={item.id} className="p-5 sm:p-6 transition-colors hover:bg-gray-50/30">
@@ -573,7 +581,7 @@ export default function CartWidget() {
                           sizes="96px"
                           className="object-cover"
                         />
-                        {item.type === 'lot' && (
+                        {isLot && (
                           <span className="absolute top-1.5 left-1.5 bg-slate-900/90 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md uppercase">
                             Lot
                           </span>
@@ -585,7 +593,7 @@ export default function CartWidget() {
                         <div className="flex items-start justify-between gap-2 mb-1.5">
                           <div>
                             <span className="text-[10px] font-bold text-[#0f7a61] uppercase tracking-wider block">
-                              {item.category}
+                              {item.category}{isLot ? ' • Wholesale Lot' : ''}
                             </span>
                             <div className="text-sm sm:text-base font-bold text-gray-900 hover:text-[#0f7a61] transition-colors">
                               {item.title}
@@ -608,52 +616,80 @@ export default function CartWidget() {
                               Location: {item.location}
                             </span>
                           )}
-                          <span className="text-gray-600 font-medium">
-                            MOQ: {itemMoq} units
-                          </span>
+                          {isLot ? (
+                            <>
+                              {lotUnitsCount > 0 && (
+                                <span className="text-gray-700 font-semibold">
+                                  Total Units: {lotUnitsCount.toLocaleString('en-US')} units
+                                </span>
+                              )}
+                              {item.pallets && item.pallets > 0 && (
+                                <span className="text-gray-700 font-semibold">
+                                  Pallets: {item.pallets} {item.pallets === 1 ? 'Pallet' : 'Pallets'}
+                                </span>
+                              )}
+                            </>
+                          ) : (
+                            <span className="text-gray-600 font-medium">
+                              MOQ: {itemMoq} units
+                            </span>
+                          )}
                         </div>
 
                         {/* Controls & Subtotal Row */}
                         <div className="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-4">
-                          {/* Quantity Stepper */}
+                          {/* Quantity Stepper or Lot Batch Pill */}
                           <div className="flex items-center gap-3">
-                            <span className="text-xs font-bold text-gray-700">Quantity:</span>
-                            <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden bg-white shadow-2xs">
-                              <button
-                                type="button"
-                                onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                                disabled={isAtMoq}
-                                className={`p-2 transition-colors ${
-                                  isAtMoq
-                                    ? 'text-gray-300 bg-gray-50 cursor-not-allowed'
-                                    : 'text-gray-700 hover:bg-gray-100 cursor-pointer'
-                                }`}
-                                title={isAtMoq ? `Minimum order is ${itemMoq}` : 'Decrease quantity'}
-                              >
-                                <Minus className="w-3.5 h-3.5" />
-                              </button>
-                              <input
-                                type="number"
-                                min={itemMoq}
-                                max={item.estQty || 999999}
-                                value={item.quantity}
-                                onChange={(e) => updateQuantity(item.id, Number(e.target.value))}
-                                className="w-16 px-1 py-1 text-center font-bold text-xs sm:text-sm text-gray-900 focus:outline-none"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                                disabled={isAtMax}
-                                className={`p-2 transition-colors ${
-                                  isAtMax
-                                    ? 'text-gray-300 bg-gray-50 cursor-not-allowed'
-                                    : 'text-gray-700 hover:bg-gray-100 cursor-pointer'
-                                }`}
-                                title={isAtMax ? `Max available is ${item.estQty}` : 'Increase quantity'}
-                              >
-                                <Plus className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
+                            {isLot ? (
+                              <div className="inline-flex items-center gap-2 bg-[#e6f7ef] text-[#0f7a61] border border-[#0f7a61]/20 px-3.5 py-2 rounded-xl text-xs font-bold">
+                                <span>1 Whole Lot</span>
+                                {lotUnitsCount > 0 && (
+                                  <span className="text-gray-700 font-semibold">
+                                    ({lotUnitsCount.toLocaleString('en-US')} units)
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <>
+                                <span className="text-xs font-bold text-gray-700">Quantity:</span>
+                                <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden bg-white shadow-2xs">
+                                  <button
+                                    type="button"
+                                    onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                    disabled={isAtMoq}
+                                    className={`p-2 transition-colors ${
+                                      isAtMoq
+                                        ? 'text-gray-300 bg-gray-50 cursor-not-allowed'
+                                        : 'text-gray-700 hover:bg-gray-100 cursor-pointer'
+                                    }`}
+                                    title={isAtMoq ? `Minimum order is ${itemMoq}` : 'Decrease quantity'}
+                                  >
+                                    <Minus className="w-3.5 h-3.5" />
+                                  </button>
+                                  <input
+                                    type="number"
+                                    min={itemMoq}
+                                    max={item.estQty || 999999}
+                                    value={item.quantity}
+                                    onChange={(e) => updateQuantity(item.id, Number(e.target.value))}
+                                    className="w-16 px-1 py-1 text-center font-bold text-xs sm:text-sm text-gray-900 focus:outline-none"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                    disabled={isAtMax}
+                                    className={`p-2 transition-colors ${
+                                      isAtMax
+                                        ? 'text-gray-300 bg-gray-50 cursor-not-allowed'
+                                        : 'text-gray-700 hover:bg-gray-100 cursor-pointer'
+                                    }`}
+                                    title={isAtMax ? `Max available is ${item.estQty}` : 'Increase quantity'}
+                                  >
+                                    <Plus className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </>
+                            )}
                           </div>
 
                           {/* Price Breakdown */}
@@ -661,7 +697,7 @@ export default function CartWidget() {
                             {item.unitPrice > 0 ? (
                               <>
                                 <div className="text-[11px] text-gray-500">
-                                  Unit: <strong className="text-gray-800">{formatPrice(item.unitPrice)}</strong>
+                                  {isLot ? 'Lot Price:' : 'Unit:'} <strong className="text-gray-800">{formatPrice(item.unitPrice)}</strong>
                                 </div>
                                 <div className="text-sm sm:text-base font-extrabold text-[#0f7a61]">
                                   Subtotal: {formatPrice(itemTotal)}
@@ -684,7 +720,9 @@ export default function CartWidget() {
                         <div className="mt-3 pt-3 border-t border-dashed border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
                             <label className="block text-[11px] font-bold text-gray-600 mb-1">
-                              {item.unitPrice > 0 ? 'Your Target Price / Unit ($ USD)' : 'Your Offer Price ($ USD)'}
+                              {isLot
+                                ? (item.unitPrice > 0 ? 'Your Offer Price for Lot ($ USD)' : 'Your Lot Offer Price ($ USD)')
+                                : (item.unitPrice > 0 ? 'Your Target Price / Unit ($ USD)' : 'Your Offer Price ($ USD)')}
                             </label>
                             <input
                               type="number"

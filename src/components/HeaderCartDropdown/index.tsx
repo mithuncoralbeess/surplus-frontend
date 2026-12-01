@@ -87,7 +87,9 @@ const HeaderCartDropdown: React.FC = () => {
                 onWheel={(e) => e.stopPropagation()}
               >
                 {items.map((item) => {
-                  const itemTotal = item.unitPrice * item.quantity;
+                  const isLot = item.type === 'lot';
+                  const itemTotal = item.unitPrice * (isLot ? 1 : item.quantity);
+                  const lotUnitsCount = isLot ? (item.lotUnits || 0) : 0;
                   return (
                     <div key={item.id} className="p-3.5 flex items-center gap-3 hover:bg-gray-50/50 transition-colors group">
                       <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-gray-100 shrink-0 bg-gray-50">
@@ -100,17 +102,27 @@ const HeaderCartDropdown: React.FC = () => {
                         />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
-                          {item.category}
+                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block truncate">
+                          {item.category}{isLot ? ' • Wholesale Lot' : ''}
                         </span>
                         <div className="text-xs font-semibold text-gray-900 truncate mb-1">
                           {item.title}
                         </div>
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-gray-500 font-medium">Qty: {item.quantity} units</span>
-                          <span className="font-bold text-[#0f7a61]">
-                            {formatPrice(itemTotal)}
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="text-gray-500 font-medium truncate">
+                            {isLot
+                              ? `1 Whole Lot${lotUnitsCount > 0 ? ` (${lotUnitsCount.toLocaleString('en-US')} units)` : ''}`
+                              : `Qty: ${item.quantity.toLocaleString('en-US')} ${item.quantity === 1 ? 'unit' : 'units'}`}
                           </span>
+                          {item.unitPrice > 0 ? (
+                            <span className="font-bold text-[#0f7a61] shrink-0">
+                              {formatPrice(itemTotal)}
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-bold text-[#0f7a61] bg-[#e6f7ef] px-2 py-0.5 rounded-full shrink-0">
+                              Open for Offers
+                            </span>
+                          )}
                         </div>
                       </div>
                       <button 
