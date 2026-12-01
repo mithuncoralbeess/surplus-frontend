@@ -155,7 +155,8 @@ export default function BuyFeaturedLots({ defaultMode = 'product' }: BuyFeatured
   // Fetch Dynamic Data from API
   const fetchData = useCallback(async () => {
     setLoading(true);
-    const queryCategory = selectedCategory === "All Categories" || selectedCategory === "All" ? undefined : selectedCategory;
+    const normalizedCat = selectedCategory.trim().toLowerCase();
+    const queryCategory = !normalizedCat || normalizedCat === "all categories" || normalizedCat === "all" ? undefined : selectedCategory;
     const querySearch = debouncedSearch.trim() || undefined;
 
     if (purchaseMode === 'product') {
@@ -163,7 +164,7 @@ export default function BuyFeaturedLots({ defaultMode = 'product' }: BuyFeatured
         const data = await catalogService.getProducts({
           category: queryCategory,
           search: querySearch,
-          limit: 24
+          limit: 1000
         });
         setProducts(data);
         // Pre-fetch lots count for the toggle badge if empty
@@ -181,7 +182,7 @@ export default function BuyFeaturedLots({ defaultMode = 'product' }: BuyFeatured
         const data = await catalogService.getLots({
           category: queryCategory,
           search: querySearch,
-          limit: 24
+          limit: 1000
         });
         setLots(Array.isArray(data) ? data : []);
         // Pre-fetch products count for the toggle badge if empty
