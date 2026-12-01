@@ -415,11 +415,6 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
                   <span className="bg-emerald-50 text-[#0f7a61] border border-emerald-200 text-[10px] sm:text-xs font-extrabold px-2.5 py-1 rounded-md uppercase tracking-wide">
                     {category || 'General Surplus'}
                   </span>
-                  {lot.lot_number && (
-                    <span className="bg-gray-100 text-gray-700 text-[10px] sm:text-xs font-mono font-bold px-2.5 py-1 rounded-md">
-                      {lot.lot_number}
-                    </span>
-                  )}
                   {lot.condition && (
                     <span className="bg-blue-50 text-blue-700 border border-blue-200 text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-md">
                       Condition: {lot.condition}
