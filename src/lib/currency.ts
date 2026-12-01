@@ -64,3 +64,35 @@ export function convertToUsd(
   return Number((num / rate).toFixed(decimals));
 }
 
+/**
+ * Formats an amount as USD currency:
+ * - Uses 3 decimal places only when needed (first two decimals after '.' are 00 and 3rd decimal is non-zero).
+ * - Otherwise preserves standard formatting (0 decimals for >= $1,000, 2 decimals for < $1,000).
+ */
+export function formatUsdPrice(
+  amount: number | string | undefined | null,
+  fromCurrency?: string,
+  customRates?: Record<string, number>
+): string {
+  const usdAmount = convertToUsd(amount, fromCurrency, customRates, 3);
+  const thousandths = Math.round(usdAmount * 1000);
+  const firstTwoDecimals = Math.floor(thousandths / 10) % 100;
+  const thirdDecimal = thousandths % 10;
+  const needsThirdDecimal = usdAmount < 1000 && firstTwoDecimals === 0 && thirdDecimal !== 0;
+
+  if (needsThirdDecimal) {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 3,
+      maximumFractionDigits: 3,
+    }).format(usdAmount);
+  }
+
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: usdAmount >= 1000 ? 0 : 2,
+  }).format(usdAmount);
+}
+

@@ -316,11 +316,11 @@ const ProductCard: React.FC<ProductCardProps> = ({
         {/* Price Row */}
         <div className="flex items-baseline flex-wrap gap-1.5 mb-4">
           <span suppressHydrationWarning className="text-xl sm:text-2xl font-black text-[#0f172a] leading-none">
-            {formatPrice(price, currency, 3)}
+            {formatPrice(price, currency)}
           </span>
           {originalPrice && originalPrice > price && (
             <span suppressHydrationWarning className="text-xs sm:text-sm text-slate-400 line-through font-medium ml-1">
-              {formatPrice(originalPrice, currency, 3)}
+              {formatPrice(originalPrice, currency)}
             </span>
           )}
           <span className="text-xs text-slate-500 ml-1">per unit</span>

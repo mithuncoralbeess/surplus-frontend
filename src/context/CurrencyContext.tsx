@@ -97,7 +97,8 @@ import {
   DEFAULT_EXCHANGE_RATES,
   updateGlobalExchangeRates,
   getGlobalExchangeRates,
-  convertToUsd
+  convertToUsd,
+  formatUsdPrice
 } from '../lib/currency';
 
 export {
@@ -204,10 +205,8 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [exchangeRates]);
 
   const formatPrice = useCallback((amount: number | string | undefined | null, fromCurrency?: string, decimals?: number): string => {
-    const precision = typeof decimals === 'number' ? decimals : 2;
-    const usdAmount = convertToUsd(amount, fromCurrency, exchangeRates, precision);
-
     if (typeof decimals === 'number') {
+      const usdAmount = convertToUsd(amount, fromCurrency, exchangeRates, decimals);
       return new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'USD',
@@ -216,11 +215,7 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }).format(usdAmount);
     }
 
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: usdAmount >= 1000 ? 0 : 2
-    }).format(usdAmount);
+    return formatUsdPrice(amount, fromCurrency, exchangeRates);
   }, [exchangeRates]);
 
   const contextValue = useMemo(() => ({
@@ -260,9 +255,8 @@ export const useCurrency = () => {
       setRegionAndCurrency: () => {},
       convertToUsd: (amount: number | string | undefined | null, fromCurrency?: string, decimals: number = 3) => convertToUsd(amount, fromCurrency, undefined, decimals),
       formatPrice: (amount: number | string | undefined | null, fromCurrency?: string, decimals?: number) => {
-        const precision = typeof decimals === 'number' ? decimals : 2;
-        const usdAmount = convertToUsd(amount, fromCurrency, undefined, precision);
         if (typeof decimals === 'number') {
+          const usdAmount = convertToUsd(amount, fromCurrency, undefined, decimals);
           return new Intl.NumberFormat('en-US', {
             style: 'currency',
             currency: 'USD',
@@ -270,11 +264,7 @@ export const useCurrency = () => {
             maximumFractionDigits: decimals
           }).format(usdAmount);
         }
-        return new Intl.NumberFormat('en-US', {
-          style: 'currency',
-          currency: 'USD',
-          maximumFractionDigits: usdAmount >= 1000 ? 0 : 2
-        }).format(usdAmount);
+        return formatUsdPrice(amount, fromCurrency);
       },
       activeOption: INITIAL_CURRENCY_OPTIONS[0]
     };

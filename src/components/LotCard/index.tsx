@@ -379,7 +379,7 @@ const LotCard: React.FC<LotCardProps> = ({
               </div>
               {effectiveMsrp > 0 ? (
                 <span suppressHydrationWarning className="text-[11px] xl:text-[12px] text-gray-500 font-medium mt-1">
-                  Est. Retail Value (MSRP): <strong className="text-gray-700 font-semibold">{formatPrice(effectiveMsrp, currency, 3)}</strong>
+                  Est. Retail Value (MSRP): <strong className="text-gray-700 font-semibold">{formatPrice(effectiveMsrp, currency)}</strong>
                 </span>
               ) : (
                 <span className="text-[11px] xl:text-[12px] text-gray-500 font-medium mt-1">
@@ -391,11 +391,11 @@ const LotCard: React.FC<LotCardProps> = ({
             <div className="flex flex-col">
               <div className="flex items-baseline gap-2 flex-wrap">
                 <span suppressHydrationWarning className="text-[18px] xl:text-[22px] font-extrabold text-[#0f7a61] leading-none">
-                  {formatPrice(effectivePrice, currency, 3)}
+                  {formatPrice(effectivePrice, currency)}
                 </span>
                 {effectiveMsrp > effectivePrice && (
                   <span suppressHydrationWarning className="text-sm text-gray-500 line-through font-medium">
-                    {formatPrice(effectiveMsrp, currency, 3)}
+                    {formatPrice(effectiveMsrp, currency)}
                   </span>
                 )}
               </div>
