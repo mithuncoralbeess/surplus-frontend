@@ -46,20 +46,21 @@ export function getGlobalExchangeRates(): Record<string, number> {
 export function convertToUsd(
   amount: number | string | undefined | null,
   fromCurrency?: string,
-  customRates?: Record<string, number>
+  customRates?: Record<string, number>,
+  decimals: number = 3
 ): number {
   const num = typeof amount === 'number' ? amount : parseFloat(String(amount || 0));
   if (isNaN(num) || !isFinite(num) || num <= 0) return 0;
 
   const rawCode = String(fromCurrency || 'USD').toUpperCase().trim();
   if (rawCode === 'USD' || rawCode === '$' || rawCode === 'US DOLLAR' || rawCode === 'USD$') {
-    return Number(num.toFixed(2));
+    return Number(num.toFixed(decimals));
   }
 
   const rates = customRates || globalExchangeRates;
   const rate = rates[rawCode] || DEFAULT_EXCHANGE_RATES[rawCode] || 1.0;
 
   // 1 USD = rate in source currency. Therefore, amount / rate = USD amount
-  return Number((num / rate).toFixed(2));
+  return Number((num / rate).toFixed(decimals));
 }
 

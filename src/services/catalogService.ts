@@ -266,8 +266,8 @@ export function mapApiProductToProductItem(item: any, index: number): ProductIte
   const rawCurrency = (item.currency || 'USD').toUpperCase().trim();
   const rawLiquidatingPrice = Number(item.liquidating_price || item.liquidation_price || item.liquidatingPrice || 0);
   const rawMsrpPrice = Number(item.msrp || item.originalPrice || item.previous_price || 0);
-  const rawPrice = Number(item.price || item.current_price || (rawLiquidatingPrice ? Number(rawLiquidatingPrice.toFixed(2)) : 0));
-  
+  const rawPrice = Number(item.price || item.current_price || (rawLiquidatingPrice ? Number(rawLiquidatingPrice.toFixed(3)) : 0));
+
   // Convert from backend country currency (QAR, AED, SAR, etc.) to USD
   const price = convertToUsd(rawPrice, rawCurrency);
   const liquidatingPrice = rawLiquidatingPrice > 0 ? convertToUsd(rawLiquidatingPrice, rawCurrency) : price;
@@ -279,7 +279,7 @@ export function mapApiProductToProductItem(item: any, index: number): ProductIte
   if (Array.isArray(item.images) && item.images.length > 0) {
     rawImages = item.images.map((img: any) => sanitizeImageUrl(typeof img === 'string' ? img : img?.url)).filter(Boolean);
   }
-  
+
   let primaryImage = sanitizeImageUrl(item.image || item.image_url || item.photo || item.thumbnail);
   if (!primaryImage && rawImages.length > 0) {
     primaryImage = rawImages[0];
@@ -295,7 +295,7 @@ export function mapApiProductToProductItem(item: any, index: number): ProductIte
   const subCategoryName = extractStringValue(item.subcategory || item.subCategory, '');
   const brandName = extractStringValue(item.brand_name || item.brand || item.manufacturer, '');
   const conditionName = extractStringValue(item.condition || item.stock_condition, 'Brand New Surplus');
-  
+
   const rawCountry = extractStringValue(item.inventory_country || item.country, '');
   const rawLocation = extractStringValue(item.inventory_location || item.location, '');
   const rawLoc = rawLocation;
@@ -316,7 +316,7 @@ export function mapApiProductToProductItem(item: any, index: number): ProductIte
   const rawOffer = item.offer !== undefined && item.offer !== null && String(item.offer).trim() !== '' ? String(item.offer).trim() : undefined;
   const discountTarget = liquidatingPrice > 0 ? liquidatingPrice : price;
   const discountVal = previousPrice > discountTarget ? Math.round(((previousPrice - discountTarget) / previousPrice) * 100) : (msrpPrice > discountTarget ? Math.round(((msrpPrice - discountTarget) / msrpPrice) * 100) : 0);
-  
+
   const rawApiProductDiscount = Number(
     item.discount_percent ??
     item.discount_percentage ??
@@ -421,7 +421,7 @@ export function mapApiProductToProductItem(item: any, index: number): ProductIte
 export function mapApiLotToLotItem(raw: any, index: number): LotItem {
   const item = raw?.lot || raw?.data || raw || {};
   const rawCurrency = (item.currency || 'USD').toUpperCase().trim();
-  
+
   const rawLiquidationPrice = Number(
     item.liquidation_price ||
     item.liquidating_price ||
@@ -429,7 +429,7 @@ export function mapApiLotToLotItem(raw: any, index: number): LotItem {
     item.asking_price ||
     0
   );
-  
+
   const rawMsrp = Number(
     item.msrp ||
     item.total_est_retail_value_msrp ||
@@ -437,19 +437,19 @@ export function mapApiLotToLotItem(raw: any, index: number): LotItem {
     item.retail_price ||
     0
   );
-  
+
   const rawPrice = Number(
     item.price ||
     item.total_price ||
     item.priceUsd ||
-    (rawLiquidationPrice ? Number(rawLiquidationPrice.toFixed(2)) : 0)
+    (rawLiquidationPrice ? Number(rawLiquidationPrice.toFixed(3)) : 0)
   );
 
   // Convert raw lot prices to USD
   const price = convertToUsd(rawPrice, rawCurrency);
   const liquidationPrice = rawLiquidationPrice > 0 ? convertToUsd(rawLiquidationPrice, rawCurrency) : price;
   const msrp = rawMsrp > 0 ? convertToUsd(rawMsrp, rawCurrency) : 0;
-  
+
   let image = item.image || item.image_url || item.photo || item.thumbnail || '';
   if (Array.isArray(item.images) && item.images.length > 0) {
     image = item.images[0]?.url || item.images[0] || image;
@@ -480,7 +480,7 @@ export function mapApiLotToLotItem(raw: any, index: number): LotItem {
 
   const discountTarget = liquidationPrice > 0 ? liquidationPrice : price;
   const discount = !isOpenForOffers && msrp > discountTarget && msrp > 0 ? Math.round(((msrp - discountTarget) / msrp) * 100) : 0;
-  
+
   let categoryName = 'General Inventory';
   if (Array.isArray(item.category_allocations) && item.category_allocations.length > 0) {
     categoryName = item.category_allocations[0]?.category_name || categoryName;
@@ -489,7 +489,7 @@ export function mapApiLotToLotItem(raw: any, index: number): LotItem {
   }
 
   const conditionName = extractStringValue(item.condition, 'New');
-  
+
   const rawCountry = extractStringValue(item.inventory_country || item.country, '');
   const rawLoc = extractStringValue(item.inventory_location || item.location, '');
   const inventoryCountry = rawCountry || detectCountryFromLocation(rawLoc) || '';
@@ -553,7 +553,7 @@ export function mapApiLotToLotItem(raw: any, index: number): LotItem {
     item.total_units_quantity ||
     item.total_units ||
     item.quantity ||
-    (productsList.length > 0 
+    (productsList.length > 0
       ? productsList.reduce((acc: number, p: any) => acc + Number(p.available_quantity || p.quantity || 1), 0)
       : 100)
   );
@@ -599,11 +599,11 @@ export function mapApiLotToLotItem(raw: any, index: number): LotItem {
     image: image,
     warehouse_images: Array.isArray(item.warehouse_images)
       ? item.warehouse_images.map((wh: string) => {
-          if (typeof wh === 'string' && wh.startsWith('/')) {
-            return wh;
-          }
+        if (typeof wh === 'string' && wh.startsWith('/')) {
           return wh;
-        })
+        }
+        return wh;
+      })
       : [],
     category: categoryName,
     category_allocations: Array.isArray(item.category_allocations) ? item.category_allocations : [],
@@ -669,7 +669,7 @@ export const catalogService = {
    */
   async getProducts(params?: { category?: string; search?: string; vendor_id?: string; collection?: string; limit?: number; page?: number }): Promise<ProductItem[]> {
     const isDefaultQuery = (!params?.category || params.category === 'All' || params.category === 'all') && !params?.search && !params?.vendor_id && !params?.collection && !params?.limit && !params?.page;
-    
+
     if (isDefaultQuery && allProductsCache && (Date.now() - lastProductsFetchTime < CACHE_TTL_MS)) {
       return allProductsCache;
     }

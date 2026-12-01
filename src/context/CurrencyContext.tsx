@@ -117,8 +117,8 @@ interface CurrencyContextType {
   setCurrency: (code: string) => void;
   setSelectedRegion: (region: string) => void;
   setRegionAndCurrency: (region: string, code: string) => void;
-  convertToUsd: (amount: number | string | undefined | null, fromCurrency?: string) => number;
-  formatPrice: (amount: number | string | undefined | null, fromCurrency?: string) => string;
+  convertToUsd: (amount: number | string | undefined | null, fromCurrency?: string, decimals?: number) => number;
+  formatPrice: (amount: number | string | undefined | null, fromCurrency?: string, decimals?: number) => string;
   activeOption: CurrencyOption;
 }
 
@@ -199,13 +199,23 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const activeOption = INITIAL_CURRENCY_OPTIONS[0]; // Always USD ($)
 
-  const convertPriceToUsd = useCallback((amount: number | string | undefined | null, fromCurrency?: string): number => {
-    return convertToUsd(amount, fromCurrency, exchangeRates);
+  const convertPriceToUsd = useCallback((amount: number | string | undefined | null, fromCurrency?: string, decimals: number = 3): number => {
+    return convertToUsd(amount, fromCurrency, exchangeRates, decimals);
   }, [exchangeRates]);
 
-  const formatPrice = useCallback((amount: number | string | undefined | null, fromCurrency?: string): string => {
-    const usdAmount = convertToUsd(amount, fromCurrency, exchangeRates);
-    
+  const formatPrice = useCallback((amount: number | string | undefined | null, fromCurrency?: string, decimals?: number): string => {
+    const precision = typeof decimals === 'number' ? decimals : 2;
+    const usdAmount = convertToUsd(amount, fromCurrency, exchangeRates, precision);
+
+    if (typeof decimals === 'number') {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      }).format(usdAmount);
+    }
+
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: 'USD',
@@ -248,9 +258,18 @@ export const useCurrency = () => {
       setCurrency: () => {},
       setSelectedRegion: () => {},
       setRegionAndCurrency: () => {},
-      convertToUsd: (amount: number | string | undefined | null, fromCurrency?: string) => convertToUsd(amount, fromCurrency),
-      formatPrice: (amount: number | string | undefined | null, fromCurrency?: string) => {
-        const usdAmount = convertToUsd(amount, fromCurrency);
+      convertToUsd: (amount: number | string | undefined | null, fromCurrency?: string, decimals: number = 3) => convertToUsd(amount, fromCurrency, undefined, decimals),
+      formatPrice: (amount: number | string | undefined | null, fromCurrency?: string, decimals?: number) => {
+        const precision = typeof decimals === 'number' ? decimals : 2;
+        const usdAmount = convertToUsd(amount, fromCurrency, undefined, precision);
+        if (typeof decimals === 'number') {
+          return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals
+          }).format(usdAmount);
+        }
         return new Intl.NumberFormat('en-US', {
           style: 'currency',
           currency: 'USD',
