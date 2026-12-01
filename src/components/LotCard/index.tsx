@@ -112,8 +112,9 @@ const LotCard: React.FC<LotCardProps> = ({
     rawSaleMethod.includes('negotiat') ||
     rawSaleMethod.includes('offer');
 
-  const effectiveMsrp = Number(msrp || originalPrice || 0);
-  const effectivePrice = Number(price || liquidation_price || liquidationPrice || liquidating_price || 0);
+  const effectiveCurrency = (typeof rest?.sourceCurrency === 'string' && rest.sourceCurrency.trim()) ? rest.sourceCurrency.trim() : (currency || 'USD');
+  const effectiveMsrp = rest?.sourceMsrp !== undefined ? Number(rest.sourceMsrp) : Number(msrp || originalPrice || 0);
+  const effectivePrice = rest?.sourcePrice !== undefined ? Number(rest.sourcePrice) : Number(price || liquidation_price || liquidationPrice || liquidating_price || 0);
 
   const handleAddLot = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -130,7 +131,7 @@ const LotCard: React.FC<LotCardProps> = ({
       title,
       category: category || 'Surplus Lot',
       quantity: 1,
-      unitPrice: cartPrice > 0 ? convertToUsd(cartPrice, currency) : 0,
+      unitPrice: cartPrice > 0 ? convertToUsd(cartPrice, effectiveCurrency) : 0,
       image,
       moq: 1,
       estQty: 1,
@@ -389,7 +390,7 @@ const LotCard: React.FC<LotCardProps> = ({
               </div>
               {effectiveMsrp > 0 ? (
                 <span suppressHydrationWarning className="text-[11px] xl:text-[12px] text-gray-500 font-medium mt-1">
-                  Est. Retail Value (MSRP): <strong className="text-gray-700 font-semibold">{formatPrice(effectiveMsrp, currency)}</strong>
+                  Est. Retail Value (MSRP): <strong className="text-gray-700 font-semibold">{formatPrice(effectiveMsrp, effectiveCurrency)}</strong>
                 </span>
               ) : (
                 <span className="text-[11px] xl:text-[12px] text-gray-500 font-medium mt-1">
@@ -401,11 +402,11 @@ const LotCard: React.FC<LotCardProps> = ({
             <div className="flex flex-col">
               <div className="flex items-baseline gap-2 flex-wrap">
                 <span suppressHydrationWarning className="text-[18px] xl:text-[22px] font-extrabold text-[#0f7a61] leading-none">
-                  {formatPrice(effectivePrice, currency)}
+                  {formatPrice(effectivePrice, effectiveCurrency)}
                 </span>
                 {effectiveMsrp > effectivePrice && (
                   <span suppressHydrationWarning className="text-sm text-gray-500 line-through font-medium">
-                    {formatPrice(effectiveMsrp, currency)}
+                    {formatPrice(effectiveMsrp, effectiveCurrency)}
                   </span>
                 )}
               </div>

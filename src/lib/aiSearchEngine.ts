@@ -1,5 +1,5 @@
 import type { SurplusItem } from '../data/surplusInventory';
-import { convertToUsd } from './currency';
+import { convertToUsd, ensureLiveExchangeRates } from './currency';
 
 export interface ParsedAiIntent {
   rawQuery: string;
@@ -26,6 +26,10 @@ export interface AiSearchResultItem extends Omit<SurplusItem, 'condition'> {
   pallet_count?: number;
   inventory_country?: string;
   inventory_location?: string;
+  sourceCurrency?: string;
+  sourcePrice?: number;
+  sourceOriginalPrice?: number;
+  sourceMsrp?: number;
   offer?: string;
   open_for_offers?: boolean;
   openForOffers?: boolean;
@@ -299,6 +303,8 @@ export async function fetchInstantSuggestions(query: string, limit = 5): Promise
     return cached.data;
   }
 
+  await ensureLiveExchangeRates();
+
   // 1. Try Typesense suggestions endpoint
   try {
     const res = await fetch(`/api/search/suggestions/?q=${encodeURIComponent(trimmed)}&limit=${limit}`, {
@@ -544,6 +550,9 @@ export function mapBackendProductToAiItem(p: any): AiSearchResultItem {
     inventory_location: rawInvLoc || resolvedLoc,
     inventory_country: resolvedCountry,
     country: resolvedCountry,
+    sourceCurrency: rawCurrency,
+    sourcePrice: rawPrice,
+    sourceOriginalPrice: rawMsrp > rawPrice ? rawMsrp : undefined,
     offer: typeof p.offer === 'string' && p.offer.trim() ? p.offer.trim() : undefined,
     isCertified: Boolean(p.third_party_certificate ?? p.certificate ?? p.isCertified ?? p.is_certified ?? false),
     isVerifiedSeller: Boolean(p.isVerifiedSeller ?? p.is_verified_seller ?? false),
@@ -624,6 +633,9 @@ function mapBackendLotToAiItem(lot: any): AiSearchResultItem {
     inventory_location: rawInvLoc || resolvedLocation,
     inventory_country: resolvedCountry,
     country: resolvedCountry,
+    sourceCurrency: rawLotCurrency,
+    sourcePrice: isOpenForOffers ? 0 : rawLotPrice,
+    sourceMsrp: rawLotMsrp > 0 ? rawLotMsrp : 0,
     pallets: resolvedPallets,
     pallet_count: resolvedPallets,
     offer: typeof lot.offer === 'string' && lot.offer.trim() ? lot.offer.trim() : undefined,
@@ -745,6 +757,7 @@ export async function fetchSemanticSearchResults(
   }
 
   try {
+    await ensureLiveExchangeRates();
     let liveResults: AiSearchResultItem[] = [];
     let parsedIntentFromApi: any = null;
 

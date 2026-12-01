@@ -97,6 +97,7 @@ import {
   DEFAULT_EXCHANGE_RATES,
   updateGlobalExchangeRates,
   getGlobalExchangeRates,
+  ensureLiveExchangeRates,
   convertToUsd,
   formatUsdPrice
 } from '../lib/currency';
@@ -134,43 +135,29 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [exchangeRates, setExchangeRates] = useState<Record<string, number>>(DEFAULT_EXCHANGE_RATES);
   const [isLiveRates, setIsLiveRates] = useState<boolean>(false);
 
-  // Enforce USD globally on mount & fetch live forex rates without triggering immediate full-tree re-renders
+  // Sync live forex rates on mount from localStorage and refresh via shared ensureLiveExchangeRates
   useEffect(() => {
-    const RATE_TS_KEY = 'surplus_live_exchange_rates_ts';
-    const lastFetched = typeof window !== 'undefined' ? Number(localStorage.getItem(RATE_TS_KEY) || 0) : 0;
-    const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
+    let isCancelled = false;
+    const cached = getGlobalExchangeRates();
+    React.startTransition(() => {
+      setExchangeRates({ ...cached });
+    });
 
-    if (lastFetched > 0 && Date.now() - lastFetched < SIX_HOURS_MS) {
-      return;
-    }
+    ensureLiveExchangeRates()
+      .then((rates) => {
+        if (isCancelled) return;
+        React.startTransition(() => {
+          setExchangeRates({ ...rates });
+          setIsLiveRates(true);
+        });
+      })
+      .catch((err) => {
+        console.warn('Live forex exchange rates unavailable, using cached/default rates.', err);
+      });
 
-    const timer = setTimeout(async () => {
-      try {
-        const response = await fetch('https://open.er-api.com/v6/latest/USD');
-        if (response.ok) {
-          const data = await response.json();
-          if (data && data.rates) {
-            updateGlobalExchangeRates(data.rates);
-            if (typeof window !== 'undefined') {
-              try {
-                localStorage.setItem(RATE_TS_KEY, String(Date.now()));
-              } catch {}
-            }
-            React.startTransition(() => {
-              setExchangeRates(prev => ({
-                ...prev,
-                ...data.rates
-              }));
-              setIsLiveRates(true);
-            });
-          }
-        }
-      } catch (err) {
-        console.warn('Live forex exchange rates unavailable, using default rates.', err);
-      }
-    }, 6500);
-
-    return () => clearTimeout(timer);
+    return () => {
+      isCancelled = true;
+    };
   }, []);
 
   const setCurrency = useCallback((_code: string) => {

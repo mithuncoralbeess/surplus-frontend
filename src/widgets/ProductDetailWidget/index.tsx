@@ -161,7 +161,8 @@ export default function ProductDetailWidget({ productId, category, initialProduc
     const catName = typeof product.category === 'object' && product.category !== null
       ? (product.category as any)?.name || (product.category as any)?.title || 'Surplus Inventory'
       : String(product.category || 'Surplus Inventory');
-    const unitPrice = product.currentPrice || product.liquidatingPrice || product.price || 0;
+    const unitPrice = product.sourcePrice !== undefined ? product.sourcePrice : (product.currentPrice || product.liquidatingPrice || product.price || 0);
+    const addCurrencyCode = product.sourceCurrency || product.currency || 'USD';
     const minQty = Math.max(1, Number(product.moq || 1));
     const maxQty = product.quantity || product.estQty || 9999;
     const prodImage = activeImage || product.image || (product.images && product.images[0]) || '';
@@ -175,7 +176,7 @@ export default function ProductDetailWidget({ productId, category, initialProduc
       title: displayTitle,
       category: catName,
       quantity: finalQty,
-      unitPrice: convertToUsd(unitPrice, currencyCode),
+      unitPrice: convertToUsd(unitPrice, addCurrencyCode),
       image: prodImage,
       moq: minQty,
       estQty: maxQty,
@@ -307,8 +308,8 @@ export default function ProductDetailWidget({ productId, category, initialProduc
     : [product.image];
 
   const currentImage = activeImage || product.image;
-  const currencyCode = product.currency || 'USD';
-  const unitPrice = product.currentPrice || product.price;
+  const currencyCode = product.sourceCurrency || product.currency || 'USD';
+  const unitPrice = product.sourcePrice !== undefined ? product.sourcePrice : (product.currentPrice || product.price);
   const totalPrice = unitPrice * quantity;
   const formatDropString = (raw?: string) => {
     if (!raw) return null;
@@ -330,7 +331,7 @@ export default function ProductDetailWidget({ productId, category, initialProduc
     return null;
   };
 
-  const msrpPrice = product.originalPrice;
+  const msrpPrice = product.sourceOriginalPrice !== undefined ? product.sourceOriginalPrice : product.originalPrice;
   const discountPercent = msrpPrice && msrpPrice > unitPrice
     ? Math.round(((msrpPrice - unitPrice) / msrpPrice) * 100)
     : 0;
@@ -373,8 +374,8 @@ export default function ProductDetailWidget({ productId, category, initialProduc
           name={displayTitle}
           description={displayDescription || `Verified wholesale surplus lot: ${displayTitle}`}
           image={currentImage}
-          price={unitPrice}
-          priceCurrency={currencyCode}
+          price={convertToUsd(unitPrice, currencyCode)}
+          priceCurrency="USD"
           sku={product.sku || String(product.id)}
           brand={product.brand || 'Surplus Market'}
           condition={product.condition || 'New / Overstock'}
@@ -1011,6 +1012,9 @@ export default function ProductDetailWidget({ productId, category, initialProduc
                   originalPrice={relProduct.originalPrice || relProduct.previousPrice}
                   offer={relProduct.offer}
                   currency={relProduct.currency}
+                  sourcePrice={relProduct.sourcePrice}
+                  sourceOriginalPrice={relProduct.sourceOriginalPrice}
+                  sourceCurrency={relProduct.sourceCurrency}
                   location={relProduct.inventory_location || relProduct.location}
                   country={(relProduct as any).inventory_country || (relProduct as any).country}
                   inventory_country={(relProduct as any).inventory_country || (relProduct as any).country}

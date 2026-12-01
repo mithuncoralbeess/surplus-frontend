@@ -267,6 +267,9 @@ const BrowseResults = () => {
                       category={item.category}
                       offer={item.offer || (item.discountPercent >= 10 ? `${item.discountPercent}% DROP` : undefined)}
                       currency="USD"
+                      sourcePrice={item.sourcePrice}
+                      sourceMsrp={item.sourceMsrp}
+                      sourceCurrency={item.sourceCurrency}
                       isLoading={false}
                       open_for_offers={item.open_for_offers}
                       openForOffers={item.openForOffers}
@@ -291,10 +294,13 @@ const BrowseResults = () => {
                     originalPrice={item.retailPrice}
                     offer={item.discountPercent >= 10 ? `${item.discountPercent}% DROP` : undefined}
                     location={item.location}
-                    country={(item as any).country || (item as any).inventory_country}
-                    inventory_country={(item as any).inventory_country || (item as any).country}
-                    inventory_location={(item as any).inventory_location || item.location}
+                    country={item.country || item.inventory_country}
+                    inventory_country={item.inventory_country || item.country}
+                    inventory_location={item.inventory_location || item.location}
                     currency="USD"
+                    sourcePrice={item.sourcePrice}
+                    sourceOriginalPrice={item.sourceOriginalPrice}
+                    sourceCurrency={item.sourceCurrency}
                     isCertified={item.isCertified}
                     isNew={Boolean(item.condition?.toLowerCase().includes('new'))}
                     isLoading={false}

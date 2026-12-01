@@ -1,6 +1,6 @@
 import { apiClient, ApiResponse } from './apiClient';
 import { slugify } from '../lib/slugs';
-import { convertToUsd } from '../lib/currency';
+import { convertToUsd, ensureLiveExchangeRates } from '../lib/currency';
 
 export interface ProductSeo {
   meta_title?: string;
@@ -34,6 +34,9 @@ export interface ProductItem {
   estQty: number;
   quantity?: number;
   currency?: string;
+  sourceCurrency?: string;
+  sourcePrice?: number;
+  sourceOriginalPrice?: number;
   image: string;
   images?: string[];
   isCertified?: boolean;
@@ -109,6 +112,9 @@ export interface LotItem {
   lot_size?: string;
   shipping_terms?: string;
   currency?: string;
+  sourceCurrency?: string;
+  sourcePrice?: number;
+  sourceMsrp?: number;
   excluded_export_countries?: string[];
   sale_method?: string;
   saleMethod?: string;
@@ -380,6 +386,9 @@ export function mapApiProductToProductItem(item: any, index: number): ProductIte
     previousPrice: previousPrice > 0 ? previousPrice : (msrpPrice > 0 ? msrpPrice : undefined),
     msrp: msrpPrice > 0 ? msrpPrice : undefined,
     currency: 'USD',
+    sourceCurrency: rawCurrency,
+    sourcePrice: rawPrice,
+    sourceOriginalPrice: rawMsrpPrice > rawPrice ? rawMsrpPrice : undefined,
     moq: Number(item.moq ?? item.minimum_order_quantity ?? item.min_qty ?? 0),
     estQty: Number(item.quantity ?? item.estQty ?? item.available_qty ?? item.stock ?? 0),
     quantity: Number(item.quantity ?? item.estQty ?? item.available_qty ?? item.stock ?? 0),
@@ -614,6 +623,9 @@ export function mapApiLotToLotItem(raw: any, index: number): LotItem {
     lot_size: item.lot_size || `${palletsCount} Pallets`,
     shipping_terms: item.shipping_terms || 'Buyer Arranges Freight',
     currency: 'USD',
+    sourceCurrency: rawCurrency,
+    sourcePrice: isOpenForOffers ? 0 : (rawPrice || rawLiquidationPrice),
+    sourceMsrp: rawMsrp > 0 ? rawMsrp : 0,
     excluded_export_countries: Array.isArray(item.excluded_export_countries) ? item.excluded_export_countries : [],
     sale_method: item.sale_method || item.saleMethod || (isOpenForOffers ? 'offer' : ''),
     saleMethod: item.sale_method || item.saleMethod || (isOpenForOffers ? 'offer' : ''),
@@ -710,7 +722,10 @@ export const catalogService = {
         endpoint += `?${queryParts.join('&')}`;
       }
 
-      const response = await apiClient(endpoint, { silent: true, cacheTtl: CACHE_TTL_MS, staleWhileRevalidate: true });
+      const [response] = await Promise.all([
+        apiClient(endpoint, { silent: true, cacheTtl: CACHE_TTL_MS, staleWhileRevalidate: true }),
+        ensureLiveExchangeRates(),
+      ]);
       if (!response.success || !response.data) {
         return isDefaultQuery ? (allProductsCache || []) : [];
       }
@@ -848,7 +863,10 @@ export const catalogService = {
         endpoint += `?${queryParts.join('&')}`;
       }
 
-      const response = await apiClient(endpoint, { silent: true, cacheTtl: CACHE_TTL_MS, staleWhileRevalidate: true });
+      const [response] = await Promise.all([
+        apiClient(endpoint, { silent: true, cacheTtl: CACHE_TTL_MS, staleWhileRevalidate: true }),
+        ensureLiveExchangeRates(),
+      ]);
       if (!response.success || !response.data) {
         return isDefaultQuery ? (allLotsCache || []) : [];
       }
@@ -1013,6 +1031,7 @@ export const catalogService = {
 
     const fetchPromise = (async (): Promise<ProductItem | null> => {
       try {
+        await ensureLiveExchangeRates();
         const searchPromises: Promise<ProductItem | null>[] = [];
 
         // A) Category-scoped fetch if categoryHint is present
@@ -1155,6 +1174,7 @@ export const catalogService = {
 
     const fetchPromise = (async (): Promise<LotItem | null> => {
       try {
+        await ensureLiveExchangeRates();
         const isNumericId = /^\d+$/.test(key);
         const isLotNum = /^lot-?\d+/i.test(key);
         const [singleRes, listRes] = await Promise.allSettled([

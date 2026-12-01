@@ -12,6 +12,8 @@ export const DEFAULT_EXCHANGE_RATES: Record<string, number> = {
 };
 
 let globalExchangeRates: Record<string, number> = { ...DEFAULT_EXCHANGE_RATES };
+let serverRatesLastFetchedAt = 0;
+let inFlightRatesFetch: Promise<Record<string, number>> | null = null;
 
 // Initialize cached rates from localStorage in browser (if in browser)
 if (typeof window !== 'undefined') {
@@ -31,12 +33,74 @@ export function updateGlobalExchangeRates(rates: Record<string, number>) {
   if (typeof window !== 'undefined') {
     try {
       localStorage.setItem('surplus_live_exchange_rates', JSON.stringify(globalExchangeRates));
+      localStorage.setItem('surplus_live_exchange_rates_ts', String(Date.now()));
     } catch {}
+  } else {
+    serverRatesLastFetchedAt = Date.now();
   }
 }
 
 export function getGlobalExchangeRates(): Record<string, number> {
   return globalExchangeRates;
+}
+
+/**
+ * Ensures live forex exchange rates are loaded identically on both server (SSR)
+ * and client (browser), using cached rates within the TTL window.
+ */
+export async function ensureLiveExchangeRates(): Promise<Record<string, number>> {
+  const isBrowser = typeof window !== 'undefined';
+  const ttlMs = isBrowser ? 6 * 60 * 60 * 1000 : 60 * 60 * 1000;
+
+  if (isBrowser) {
+    try {
+      const lastFetched = Number(localStorage.getItem('surplus_live_exchange_rates_ts') || 0);
+      const saved = localStorage.getItem('surplus_live_exchange_rates');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') {
+          globalExchangeRates = { ...globalExchangeRates, ...parsed };
+        }
+      }
+      if (lastFetched > 0 && Date.now() - lastFetched < ttlMs && saved) {
+        return globalExchangeRates;
+      }
+    } catch {}
+  } else if (serverRatesLastFetchedAt > 0 && Date.now() - serverRatesLastFetchedAt < ttlMs) {
+    return globalExchangeRates;
+  }
+
+  if (inFlightRatesFetch) {
+    return inFlightRatesFetch;
+  }
+
+  inFlightRatesFetch = (async () => {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller
+      ? setTimeout(() => controller.abort(), isBrowser ? 3500 : 1500)
+      : null;
+
+    try {
+      const response = await fetch('https://open.er-api.com/v6/latest/USD', {
+        signal: controller?.signal,
+        ...(isBrowser ? {} : ({ next: { revalidate: 3600 } } as any)),
+      });
+      if (response.ok) {
+        const data = await response.json();
+        if (data && data.rates && typeof data.rates === 'object') {
+          updateGlobalExchangeRates(data.rates);
+        }
+      }
+    } catch {
+      // Keep existing rates if external forex API is unreachable or timed out
+    } finally {
+      if (timer) clearTimeout(timer);
+      inFlightRatesFetch = null;
+    }
+    return globalExchangeRates;
+  })();
+
+  return inFlightRatesFetch;
 }
 
 /**

@@ -29,7 +29,7 @@ interface LotDetailWidgetProps {
 
 export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetProps) {
   const router = useRouter();
-  const { formatPrice } = useCurrency();
+  const { formatPrice, convertToUsd } = useCurrency();
   const { addToCart, openCartDrawer, isInCart } = useCart();
 
   const [lot, setLot] = useState<LotItem | null>(initialLot || null);
@@ -89,7 +89,8 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
       openCartDrawer();
       return;
     }
-    const lotPrice = Number(lot.price) || 0;
+    const lotRawPrice = lot.sourcePrice !== undefined ? Number(lot.sourcePrice) : (Number(lot.price) || 0);
+    const lotCurr = lot.sourceCurrency || lot.currency || 'USD';
     const lotUnits = Number(lot.units) || 0;
     const lotPallets = Number(lot.pallets) || 1;
     const lotLocation = (lot.inventory_city && lot.inventory_country)
@@ -104,7 +105,7 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
       title: lot.listing_title || lot.title || `Wholesale Surplus Lot #${lot.lot_number || lotId}`,
       category: lot.category || 'Surplus Lot',
       quantity: 1,
-      unitPrice: isOpenForOffers ? 0 : lotPrice,
+      unitPrice: isOpenForOffers ? 0 : convertToUsd(lotRawPrice, lotCurr),
       image: lotImage,
       moq: 1,
       estQty: 1,
@@ -216,8 +217,11 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
   }
 
   const location = displayLocation || 'Warehouse';
-  const buyerSavings = msrp > price ? msrp - price : 0;
-  const unitCost = units > 0 ? price / units : 0;
+  const lotCurrencyCode = lot.sourceCurrency || lot.currency || 'USD';
+  const displayPrice = lot.sourcePrice !== undefined ? lot.sourcePrice : price;
+  const displayMsrp = lot.sourceMsrp !== undefined ? lot.sourceMsrp : msrp;
+  const buyerSavings = displayMsrp > displayPrice ? displayMsrp - displayPrice : 0;
+  const unitCost = units > 0 ? displayPrice / units : 0;
   const brandsList = lot.key_brands_included 
     ? lot.key_brands_included.split(',').map(b => b.trim()).filter(Boolean)
     : [];
@@ -471,13 +475,13 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
                           No fixed asking price — add this lot to your RFQ basket and propose your target offer.
                         </p>
                       </div>
-                      {msrp > 0 && (
+                      {displayMsrp > 0 && (
                         <div className="bg-white/90 border border-gray-200/80 rounded-xl px-3.5 py-2 text-left sm:text-right shrink-0">
                           <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
                             Est. Retail Value (MSRP)
                           </span>
                           <span suppressHydrationWarning className="text-base sm:text-lg font-extrabold text-gray-700">
-                            {formatPrice(msrp, currencyCode)}
+                            {formatPrice(displayMsrp, lotCurrencyCode)}
                           </span>
                         </div>
                       )}
@@ -491,17 +495,17 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
                       </div>
                       {buyerSavings > 0 && (
                         <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100/70 px-2.5 py-0.5 rounded-full">
-                          Buyer Saves: {formatPrice(buyerSavings, currencyCode)}
+                          Buyer Saves: {formatPrice(buyerSavings, lotCurrencyCode)}
                         </span>
                       )}
                     </div>
                     <div className="flex items-baseline gap-2.5 sm:gap-3 flex-wrap">
                       <span suppressHydrationWarning className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0f7a61]">
-                        {formatPrice(price, currencyCode)}
+                        {formatPrice(displayPrice, lotCurrencyCode)}
                       </span>
-                      {msrp > price && (
+                      {displayMsrp > displayPrice && (
                         <span suppressHydrationWarning className="text-sm sm:text-base text-gray-500 line-through font-semibold">
-                          MSRP {formatPrice(msrp, currencyCode)}
+                          MSRP {formatPrice(displayMsrp, lotCurrencyCode)}
                         </span>
                       )}
                       {statusBadgeText && (
@@ -517,7 +521,7 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
                     </div>
                     {unitCost > 0 && (
                       <div className="text-xs text-gray-500 font-medium pt-1">
-                        Effective Unit Cost: <strong className="text-gray-900 font-bold">{formatPrice(unitCost, currencyCode)}</strong> / {unitTypeSingular} ({units.toLocaleString()} total {unitTypeLabel.toLowerCase()})
+                        Effective Unit Cost: <strong className="text-gray-900 font-bold">{formatPrice(unitCost, lotCurrencyCode)}</strong> / {unitTypeSingular} ({units.toLocaleString()} total {unitTypeLabel.toLowerCase()})
                       </div>
                     )}
                   </>

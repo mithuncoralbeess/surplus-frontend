@@ -50,6 +50,7 @@ export const metadata: Metadata = {
 };
 
 import { fetchWithFailover } from "../lib/loadBalancer";
+import { ensureLiveExchangeRates } from "../lib/currency";
 
 async function getHomepageInitialData(): Promise<{
   initialProducts: ProductItem[];
@@ -67,6 +68,7 @@ async function getHomepageInitialData(): Promise<{
         timeoutMs: 1500,
         maxRetries: 0,
       }),
+      ensureLiveExchangeRates(),
     ]);
 
     let initialProducts: ProductItem[] = [];

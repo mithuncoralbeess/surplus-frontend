@@ -87,8 +87,12 @@ const ProductCard: React.FC<ProductCardProps> = ({
     return null;
   };
 
-  const calculatedDrop = originalPrice && originalPrice > price
-    ? `${Math.round(((originalPrice - price) / originalPrice) * 100)}% DROP`
+  const effectiveCurrency = (typeof rest?.sourceCurrency === 'string' && rest.sourceCurrency.trim()) ? rest.sourceCurrency.trim() : (currency || 'USD');
+  const effectivePrice = rest?.sourcePrice !== undefined ? Number(rest.sourcePrice) : price;
+  const effectiveOriginalPrice = rest?.sourceOriginalPrice !== undefined ? Number(rest.sourceOriginalPrice) : originalPrice;
+
+  const calculatedDrop = effectiveOriginalPrice && effectiveOriginalPrice > effectivePrice
+    ? `${Math.round(((effectiveOriginalPrice - effectivePrice) / effectiveOriginalPrice) * 100)}% DROP`
     : null;
   const displayDrop = formatDropString(offer) || calculatedDrop;
 
@@ -109,7 +113,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
         title: title || 'Wholesale Surplus Lot',
         category: resolvedCategory,
         quantity: effectiveMoq,
-        unitPrice: convertToUsd(price, currency),
+        unitPrice: convertToUsd(effectivePrice, effectiveCurrency),
         image: image || 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=400&auto=format&fit=crop&q=80',
         moq: effectiveMoq,
         estQty: estQty,
@@ -316,11 +320,11 @@ const ProductCard: React.FC<ProductCardProps> = ({
         {/* Price Row */}
         <div className="flex items-baseline flex-wrap gap-1.5 mb-4">
           <span suppressHydrationWarning className="text-xl sm:text-2xl font-black text-[#0f172a] leading-none">
-            {formatPrice(price, currency)}
+            {formatPrice(effectivePrice, effectiveCurrency)}
           </span>
-          {originalPrice && originalPrice > price && (
+          {effectiveOriginalPrice && effectiveOriginalPrice > effectivePrice && (
             <span suppressHydrationWarning className="text-xs sm:text-sm text-slate-400 line-through font-medium ml-1">
-              {formatPrice(originalPrice, currency)}
+              {formatPrice(effectiveOriginalPrice, effectiveCurrency)}
             </span>
           )}
           <span className="text-xs text-slate-500 ml-1">per unit</span>
