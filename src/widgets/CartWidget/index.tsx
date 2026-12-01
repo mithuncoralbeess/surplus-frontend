@@ -410,7 +410,7 @@ export default function CartWidget() {
             Quotation Request Received
           </span>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold !text-black !text-black text-black mb-2">
+          <h1 className="!text-2xl sm:!text-[28px] lg:!text-[32px] !font-extrabold !text-black text-black mb-2">
             Official RFQ Submitted Successfully!
           </h1>
           <p className="text-sm text-gray-600 max-w-lg mx-auto mb-6">
@@ -522,7 +522,7 @@ export default function CartWidget() {
               {totalUnits.toLocaleString()} Total Units
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold !text-gray-900 text-gray-900 tracking-tight">
+          <h1 className="!text-2xl sm:!text-[28px] lg:!text-[32px] !font-extrabold !text-gray-900 text-gray-900 tracking-tight">
             Wholesale RFQ Enquiry Basket
           </h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-1 max-w-2xl">
