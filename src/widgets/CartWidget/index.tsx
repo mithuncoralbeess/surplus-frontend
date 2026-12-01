@@ -755,19 +755,12 @@ export default function CartWidget() {
           </div>
 
           {/* Assurance info */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="p-4 bg-white rounded-2xl border border-gray-100 shadow-2xs flex items-center gap-3">
               <ShieldCheck className="w-5 h-5 text-[#0f7a61] shrink-0" />
               <div>
                 <div className="text-xs font-bold text-gray-900">Verified Vendors</div>
                 <p className="text-[11px] text-gray-500">Stock authenticated &amp; manifests checked</p>
-              </div>
-            </div>
-            <div className="p-4 bg-white rounded-2xl border border-gray-100 shadow-2xs flex items-center gap-3">
-              <Truck className="w-5 h-5 text-[#0f7a61] shrink-0" />
-              <div>
-                <div className="text-xs font-bold text-gray-900">Global Logistics</div>
-                <p className="text-[11px] text-gray-500">EXW, FOB, CIF, DDP delivery options</p>
               </div>
             </div>
             <div className="p-4 bg-white rounded-2xl border border-gray-100 shadow-2xs flex items-center gap-3">
