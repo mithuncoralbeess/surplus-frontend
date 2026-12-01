@@ -850,17 +850,13 @@ export default function BuyFeaturedLots({ defaultMode = 'product' }: BuyFeatured
                 </div>
 
                 {remainingProductsCount > 0 && (
-                  <div className="mt-10 flex flex-col items-center gap-3">
-                    <p className="text-xs sm:text-sm text-slate-500 font-medium">
-                      Showing <strong className="text-slate-900">{displayedProducts.length}</strong> of{' '}
-                      <strong className="text-slate-900">{sortedProducts.length}</strong> products
-                    </p>
+                  <div className="mt-10 flex justify-center">
                     <button
                       type="button"
                       onClick={() => setVisibleProductCount((prev) => prev + 8)}
                       className="inline-flex items-center gap-2 px-8 py-3 bg-[#0a5c48] hover:bg-[#074737] text-white rounded-full text-xs sm:text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
                     >
-                      <span>Load More (+{Math.min(8, remainingProductsCount)})</span>
+                      <span>Load More</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
