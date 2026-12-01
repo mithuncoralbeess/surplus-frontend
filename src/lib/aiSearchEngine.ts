@@ -15,12 +15,18 @@ export interface ParsedAiIntent {
   confidence: number;
 }
 
-export interface AiSearchResultItem extends SurplusItem {
+export interface AiSearchResultItem extends Omit<SurplusItem, 'condition'> {
+  condition: string;
   aiMatchScore: number; // 0 - 100
   matchReasons: string[];
   isLot?: boolean;
   lotNumber?: string;
   totalUnits?: number;
+  pallets?: number;
+  pallet_count?: number;
+  inventory_country?: string;
+  inventory_location?: string;
+  offer?: string;
   open_for_offers?: boolean;
   openForOffers?: boolean;
   sale_method?: string;
@@ -602,6 +608,9 @@ export async function fetchInstantSuggestions(query: string, limit = 5): Promise
           let img = p.image || (Array.isArray(p.images) && p.images[0]) || '';
           if (typeof img === 'object' && img?.url) img = img.url;
 
+          const prodInvCountry = typeof p.inventory_country === 'object' && p.inventory_country ? (p.inventory_country.name || '') : String(p.inventory_country || p.country || '').trim();
+          const prodInvLoc = typeof p.inventory_location === 'object' && p.inventory_location ? (p.inventory_location.name || p.inventory_location.city || '') : String(p.inventory_location || p.location || '').trim();
+
           liveItems.push({
             id: String(p.id || p.product_id),
             title: p.product_name || p.title || 'Surplus Item',
@@ -611,6 +620,10 @@ export async function fetchInstantSuggestions(query: string, limit = 5): Promise
             retailPrice: msrpUsd,
             discountPercent: discount,
             currency: p.currency || 'USD',
+            location: prodInvLoc || prodInvCountry,
+            inventory_location: prodInvLoc,
+            country: prodInvCountry,
+            inventory_country: prodInvCountry,
             image: img,
             sku: p.sku || p.model_no || `PRO-${p.id}`,
             isLot: false
@@ -633,14 +646,22 @@ export async function fetchInstantSuggestions(query: string, limit = 5): Promise
           const discount = msrpUsd > pUsd && msrpUsd > 0 ? Math.round(((msrpUsd - pUsd) / msrpUsd) * 100) : 0;
 
           let catName = 'Wholesale Lot';
-          if (typeof l.category === 'object' && l.category) catName = l.category.name || l.category.title || 'Wholesale Lot';
-          else if (l.category) catName = String(l.category);
+          if (Array.isArray(l.category_allocations) && l.category_allocations.length > 0) {
+            catName = l.category_allocations[0]?.category_name || l.category_allocations[0]?.category || l.category_allocations[0]?.name || catName;
+          } else if (typeof l.category === 'object' && l.category) {
+            catName = l.category.name || l.category.title || 'Wholesale Lot';
+          } else if (l.category) {
+            catName = String(l.category);
+          }
 
           let brandName = l.key_brands_included || '';
           if (typeof l.brand === 'object' && l.brand) brandName = l.brand.name || brandName;
 
           let img = l.image || (Array.isArray(l.warehouse_images) && l.warehouse_images[0]) || (Array.isArray(l.images) && l.images[0]) || '';
           if (typeof img === 'object' && img?.url) img = img.url;
+
+          const lotInvCountry = typeof l.inventory_country === 'object' && l.inventory_country ? (l.inventory_country.name || '') : String(l.inventory_country || l.country || '').trim();
+          const lotInvLoc = typeof l.inventory_location === 'object' && l.inventory_location ? (l.inventory_location.name || l.inventory_location.city || '') : String(l.inventory_location || l.location || '').trim();
 
           liveItems.push({
             id: String(l.id),
@@ -651,6 +672,12 @@ export async function fetchInstantSuggestions(query: string, limit = 5): Promise
             retailPrice: msrpUsd,
             discountPercent: discount,
             currency: l.currency || 'USD',
+            location: lotInvLoc || lotInvCountry,
+            inventory_location: lotInvLoc,
+            country: lotInvCountry,
+            inventory_country: lotInvCountry,
+            pallets: Number(l.pallets || l.pallet_count || 0) || undefined,
+            pallet_count: Number(l.pallet_count || l.pallets || 0) || undefined,
             image: img,
             sku: l.lot_number || l.sku || `LOT-${l.id}`,
             isLot: true,
@@ -733,8 +760,10 @@ export function mapBackendProductToAiItem(p: any): AiSearchResultItem {
   const catName = typeof p.category === 'object' && p.category ? (p.category.name || p.category.title || p.category.slug || 'Surplus Inventory') : String(p.category || 'Surplus Inventory');
   const brandName = typeof p.brand === 'object' && p.brand ? (p.brand.name || p.brand.title || 'Enterprise') : String(p.brand || 'Enterprise');
   const subCatName = typeof p.subcategory === 'object' && p.subcategory ? (p.subcategory.name || p.subcategory.title || '') : String(p.subcategory || '');
-  const resolvedLoc = typeof p.inventory_location === 'object' ? (p.inventory_location.name || p.inventory_location.city || 'Warehouse') : String(p.inventory_location || p.location || p.inventory_country || 'Warehouse');
-  const resolvedCountry = typeof p.inventory_country === 'object' ? (p.inventory_country.name || 'UAE') : String(p.inventory_country || p.country || 'UAE');
+  const rawInvCountry = p.inventory_country && typeof p.inventory_country === 'object' ? (p.inventory_country.name || '') : String(p.inventory_country || '').trim();
+  const resolvedCountry = rawInvCountry || (p.country && typeof p.country === 'object' ? (p.country.name || '') : String(p.country || '').trim());
+  const rawInvLoc = p.inventory_location && typeof p.inventory_location === 'object' ? (p.inventory_location.name || p.inventory_location.city || '') : String(p.inventory_location || '').trim();
+  const resolvedLoc = rawInvLoc || (p.location && typeof p.location === 'object' ? (p.location.name || p.location.city || '') : String(p.location || '').trim()) || resolvedCountry;
 
   return {
     id: String(p.id || p.product_id || sku),
@@ -750,7 +779,10 @@ export function mapBackendProductToAiItem(p: any): AiSearchResultItem {
     moq: Math.max(1, Number(p.moq || p.minimum_order_quantity || 1)),
     estQty: Number(p.quantity || p.estQty || p.available_qty || 1),
     location: resolvedLoc,
+    inventory_location: rawInvLoc || resolvedLoc,
+    inventory_country: resolvedCountry,
     country: resolvedCountry,
+    offer: typeof p.offer === 'string' && p.offer.trim() ? p.offer.trim() : undefined,
     isCertified: Boolean(p.third_party_certificate ?? p.isCertified ?? true),
     isVerifiedSeller: true,
     sellerRating: 4.9,
@@ -799,7 +831,7 @@ function mapBackendLotToAiItem(lot: any): AiSearchResultItem {
   const sku = lot.lot_number || (lot.id ? `LOT-${lot.id}` : 'LOT-SURPLUS');
   let catName = 'Wholesale Lot';
   if (Array.isArray(lot.category_allocations) && lot.category_allocations.length > 0) {
-    catName = lot.category_allocations[0]?.category_name || catName;
+    catName = lot.category_allocations[0]?.category_name || lot.category_allocations[0]?.category || lot.category_allocations[0]?.name || catName;
   } else if (typeof lot.category === 'object' && lot.category) {
     catName = lot.category.name || lot.category.title || 'Wholesale Lot';
   } else if (lot.category) {
@@ -808,6 +840,12 @@ function mapBackendLotToAiItem(lot: any): AiSearchResultItem {
 
   const brandName = lot.key_brands_included || lot.brand || 'Multiple Brands';
   const totalUnits = lot.total_units_quantity || lot.quantity || 1;
+  const resolvedCondition = lot.condition && String(lot.condition).trim() ? String(lot.condition).trim() : 'New';
+  const rawInvCountry = lot.inventory_country && typeof lot.inventory_country === 'object' ? (lot.inventory_country.name || '') : String(lot.inventory_country || '').trim();
+  const resolvedCountry = rawInvCountry || (lot.country && typeof lot.country === 'object' ? (lot.country.name || '') : String(lot.country || '').trim());
+  const rawInvLoc = lot.inventory_location && typeof lot.inventory_location === 'object' ? (lot.inventory_location.name || lot.inventory_location.city || '') : String(lot.inventory_location || '').trim();
+  const resolvedLocation = rawInvLoc || String(lot.location || '').trim() || resolvedCountry;
+  const resolvedPallets = Number(lot.pallets || lot.pallet_count || 0) || 0;
 
   return {
     id: String(lot.id || sku),
@@ -816,14 +854,19 @@ function mapBackendLotToAiItem(lot: any): AiSearchResultItem {
     brand: brandName,
     category: catName,
     subCategory: 'Wholesale Lot',
-    condition: 'Liquidation Lot',
+    condition: resolvedCondition,
     price: price,
     retailPrice: retailPrice,
     discountPercent: discountPercent,
     moq: 1,
     estQty: totalUnits,
-    location: lot.inventory_location || 'Warehouse Location',
-    country: lot.country || 'UAE / GCC',
+    location: resolvedLocation,
+    inventory_location: rawInvLoc || resolvedLocation,
+    inventory_country: resolvedCountry,
+    country: resolvedCountry,
+    pallets: resolvedPallets,
+    pallet_count: resolvedPallets,
+    offer: typeof lot.offer === 'string' && lot.offer.trim() ? lot.offer.trim() : undefined,
     isCertified: Boolean(lot.third_party_certificate_available || lot.third_party_certificate),
     isVerifiedSeller: true,
     sellerRating: 4.9,

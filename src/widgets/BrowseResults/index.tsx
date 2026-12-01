@@ -256,14 +256,16 @@ const BrowseResults = () => {
                       title={item.title}
                       condition={item.condition}
                       units={item.totalUnits || item.estQty || 1}
-                      pallets={Math.max(1, Math.round((item.totalUnits || item.estQty || 1) / 50))}
+                      pallets={Number(item.pallets || item.pallet_count) || Math.max(1, Math.round((item.totalUnits || item.estQty || 1) / 50))}
                       price={item.price}
                       msrp={item.retailPrice}
                       originalPrice={item.retailPrice}
                       location={item.location}
-                      inventory_country={(item as any).inventory_country || (item as any).country}
-                      country={(item as any).country || (item as any).inventory_country}
+                      inventory_location={item.inventory_location || item.location}
+                      inventory_country={item.inventory_country || item.country}
+                      country={item.country || item.inventory_country}
                       category={item.category}
+                      offer={item.offer || (item.discountPercent >= 10 ? `${item.discountPercent}% DROP` : undefined)}
                       currency="USD"
                       isLoading={false}
                       open_for_offers={item.open_for_offers}
