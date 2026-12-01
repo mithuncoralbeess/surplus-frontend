@@ -104,7 +104,7 @@ const BuyMegamenu = () => {
                 <p className="text-[11px] font-bold text-primary tracking-widest uppercase mb-1">
                   {t('megamenu.browseMarketplace', 'Browse Marketplace')}
                 </p>
-                <h3 className="text-2xl font-extrabold text-gray-900 tracking-tight">
+                <h3 className="text-2xl font-extrabold !text-black !text-black text-black tracking-tight">
                   {t('megamenu.shopByCategory', 'Shop by Category')}
                 </h3>
               </div>
@@ -181,7 +181,7 @@ const BuyMegamenu = () => {
               <p className="text-[11px] font-bold text-primary tracking-widest uppercase mb-1">
                 {t('megamenu.specialFormats', 'Special Formats')}
               </p>
-              <h3 className="text-xl font-extrabold text-gray-900 tracking-tight mb-5">
+              <h3 className="text-xl font-extrabold !text-black !text-black text-black tracking-tight mb-5">
                 {t('megamenu.howYouWantToBuy', 'How You Want to Buy')}
               </h3>
 

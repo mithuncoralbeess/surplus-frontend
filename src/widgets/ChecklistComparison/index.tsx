@@ -109,7 +109,7 @@ export default function ChecklistComparisonWidget() {
               <div className="flex items-center gap-2 text-xs font-bold text-[#0a5c48] uppercase tracking-wider mb-2">
                 <Scale className="w-4 h-4" /> Practical Market Analysis
               </div>
-              <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight">
+              <h2 className="text-3xl font-extrabold !text-black !text-black text-black tracking-tight">
                 Comparison Guides
               </h2>
             </div>
@@ -133,7 +133,7 @@ export default function ChecklistComparisonWidget() {
                     <span className="text-xs font-semibold text-gray-400">{guide.tag}</span>
                   </div>
 
-                  <h3 className="text-xl font-bold text-gray-900 leading-snug mb-3 hover:text-[#0a5c48] transition-colors">
+                  <h3 className="text-xl font-bold !text-black !text-black text-black leading-snug mb-3 hover:!text-[#0a5c48] transition-colors">
                     {guide.title}
                   </h3>
 
@@ -162,7 +162,7 @@ export default function ChecklistComparisonWidget() {
               <CheckSquare className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Checklists</h2>
+              <h2 className="text-2xl sm:text-3xl font-extrabold !text-black !text-black text-black">Checklists</h2>
               <p className="text-xs sm:text-sm text-gray-500 font-medium">Step-by-step guidance for surplus inventory operations</p>
             </div>
           </div>
@@ -170,7 +170,7 @@ export default function ChecklistComparisonWidget() {
           {/* Notice Box */}
           <div className="bg-[#e0f0e9]/50 border border-[#0a5c48]/20 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div className="space-y-1">
-              <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+              <h3 className="text-lg font-bold !text-black !text-black text-black flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-[#0a5c48]" /> Interactive Checklists Coming Soon
               </h3>
               <p className="text-sm text-gray-700 leading-relaxed">
@@ -199,7 +199,7 @@ export default function ChecklistComparisonWidget() {
                       {chk.status}
                     </span>
                   </div>
-                  <h4 className="text-base font-bold text-gray-900 mb-2">{chk.title}</h4>
+                  <h4 className="text-base font-bold !text-black !text-black text-black mb-2">{chk.title}</h4>
                   <p className="text-xs text-gray-600 leading-relaxed">{chk.desc}</p>
                 </div>
 

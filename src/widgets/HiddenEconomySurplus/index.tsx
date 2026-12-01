@@ -76,7 +76,7 @@ export default function HiddenEconomySurplus() {
             
             {/* Why Re-Commerce is Redefining Value */}
             <section className="space-y-4">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Why Re-Commerce is Redefining Value
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -84,7 +84,7 @@ export default function HiddenEconomySurplus() {
               </p>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   The Value-Seeker Shift
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -93,7 +93,7 @@ export default function HiddenEconomySurplus() {
               </div>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   The Rise of Certified Re-Commerce
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -102,7 +102,7 @@ export default function HiddenEconomySurplus() {
               </div>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   Sustainability Meets Profitability
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -113,7 +113,7 @@ export default function HiddenEconomySurplus() {
 
             {/* The B2B Surge */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 The B2B Surge: Industrial Re-Commerce at Scale
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -121,7 +121,7 @@ export default function HiddenEconomySurplus() {
               </p>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   High-Value Industrial Categories
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -130,7 +130,7 @@ export default function HiddenEconomySurplus() {
               </div>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   APAC as the Growth Engine
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -141,7 +141,7 @@ export default function HiddenEconomySurplus() {
 
             {/* Inventory is the New Liquidity */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Inventory is the New Liquidity
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -149,7 +149,7 @@ export default function HiddenEconomySurplus() {
               </p>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   From Cost Center to Cash Flow
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -158,7 +158,7 @@ export default function HiddenEconomySurplus() {
               </div>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   Why Surplus is the New Strategic Asset
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -169,7 +169,7 @@ export default function HiddenEconomySurplus() {
 
             {/* How Digital Marketplaces Power the Surplus Economy */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 How Digital Marketplaces Power the Surplus Economy
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -177,7 +177,7 @@ export default function HiddenEconomySurplus() {
               </p>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   Demand-Driven Buying
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -186,7 +186,7 @@ export default function HiddenEconomySurplus() {
               </div>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   Expanding Across Global Markets
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -197,7 +197,7 @@ export default function HiddenEconomySurplus() {
 
             {/* The Future of Re-Commerce */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 The Future of Re-Commerce
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -207,14 +207,14 @@ export default function HiddenEconomySurplus() {
 
             {/* Frequently Asked Questions */}
             <section className="space-y-6 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Frequently Asked Questions
               </h2>
               
               <div className="space-y-6 pt-2">
                 {faqs.map((faq, idx) => (
                   <div key={idx} className="space-y-2">
-                    <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+                    <h3 className="text-lg sm:text-xl font-bold !text-black !text-black text-black">
                       {faq.q}
                     </h3>
                     <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">

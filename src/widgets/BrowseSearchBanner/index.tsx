@@ -426,7 +426,7 @@ const BrowseSearchBanner = () => {
         </div>
 
         {/* Main Title & Natural Subtitle */}
-        <h1 className="text-3xl md:text-[44px] font-extrabold text-gray-900 mb-2 tracking-tight leading-tight">
+        <h1 className="text-3xl md:text-[44px] font-extrabold !text-black !text-black text-black mb-2 tracking-tight leading-tight">
           Verified Surplus Inventory, <span className="text-[#0a5c48]">Intelligently Found.</span>
         </h1>
         <p className="text-gray-600 text-sm md:text-[17px] mb-6 max-w-3xl leading-relaxed">

@@ -297,7 +297,7 @@ export default function VirtualWarehouseExplorer({
               60 FPS SKU Grid
             </span>
           </div>
-          <h3 className="text-xl sm:text-2xl font-black !text-gray-900 text-gray-900 tracking-tight">
+          <h3 className="text-xl sm:text-2xl font-black !text-black text-black tracking-tight">
             Itemized Manifest Overview
           </h3>
           <p className="text-xs sm:text-sm text-gray-500 max-w-2xl leading-relaxed">
@@ -466,7 +466,7 @@ export default function VirtualWarehouseExplorer({
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <div className="text-xs sm:text-sm font-black uppercase tracking-wider text-gray-900">
+            <div className="text-xs sm:text-sm font-black uppercase tracking-wider !text-black text-black">
               Manifest Overview
             </div>
           </div>
@@ -495,7 +495,7 @@ export default function VirtualWarehouseExplorer({
                     </span>
                   </div>
 
-                  <div className="font-bold text-gray-900 text-xs sm:text-sm line-clamp-2 leading-snug group-hover:text-[#0a5c48] transition-colors" title={item.product_name}>
+                  <div className="font-bold !text-black text-black text-xs sm:text-sm line-clamp-2 leading-snug group-hover:!text-[#0a5c48] transition-colors" title={item.product_name}>
                     {item.product_name}
                   </div>
 
@@ -680,7 +680,7 @@ export default function VirtualWarehouseExplorer({
           /* Empty Search State */
           <div className="py-12 text-center bg-gray-50 rounded-2xl border border-gray-100">
             <AlertCircle className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-            <h4 className="text-sm font-bold text-gray-700">No SKUs match the active search or filters</h4>
+            <div className="text-sm font-bold !text-black text-black">No SKUs match the active search or filters</div>
             <p className="text-xs text-gray-500 mt-1">Try relaxing your keyword search or selected brand.</p>
             <button
               type="button"

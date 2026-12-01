@@ -377,7 +377,7 @@ export default function BuyFeaturedLots({ defaultMode = 'product' }: BuyFeatured
               </div>
             </div>
 
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold !text-black !text-black text-black tracking-tight">
               {purchaseMode === 'lot' ? 'Verified Wholesale Lots & Pallets' : 'Verified Surplus Products'}
             </h2>
             <p className="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl">
@@ -838,7 +838,7 @@ export default function BuyFeaturedLots({ defaultMode = 'product' }: BuyFeatured
               /* Empty State */
               <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 max-w-lg mx-auto shadow-xs">
                 <ShoppingBag className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                <h3 className="text-lg font-bold text-slate-800 mb-1">No products found</h3>
+                <h3 className="text-lg font-bold !text-black !text-black text-black mb-1">No products found</h3>
                 <p className="text-xs text-slate-500 mb-6">
                   No products matched the current category or search criteria.
                 </p>
@@ -882,7 +882,7 @@ export default function BuyFeaturedLots({ defaultMode = 'product' }: BuyFeatured
               /* Empty State */
               <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 max-w-lg mx-auto shadow-xs">
                 <Package className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                <h3 className="text-lg font-bold text-slate-800 mb-1">No liquidation lots available</h3>
+                <h3 className="text-lg font-bold !text-black !text-black text-black mb-1">No liquidation lots available</h3>
                 <p className="text-xs text-slate-500 mb-6">
                   There are currently no active lots matching this criteria. Check back soon or browse single wholesale products.
                 </p>
@@ -927,7 +927,7 @@ export default function BuyFeaturedLots({ defaultMode = 'product' }: BuyFeatured
                       {selectedLotForManifest.id}
                     </span>
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 leading-tight">
+                  <h3 className="text-lg font-bold !text-black !text-black text-black leading-tight">
                     {selectedLotForManifest.title}
                   </h3>
                 </div>

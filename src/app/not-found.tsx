@@ -24,7 +24,7 @@ export default function NotFound() {
 
         {/* Heading */}
         <div className="space-y-3">
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-gray-900 tracking-tight">
+          <h1 className="text-4xl sm:text-5xl font-extrabold !text-black !text-black text-black tracking-tight">
             Page Not Found
           </h1>
           <p className="text-gray-600 text-base sm:text-lg max-w-lg mx-auto leading-relaxed font-normal">

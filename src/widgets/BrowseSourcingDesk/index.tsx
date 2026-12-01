@@ -312,7 +312,7 @@ Search Query Context: ${searchQuery || 'Direct Form'}
                 </div>
 
                 {/* Title */}
-                <h3 className="text-xl sm:text-2xl font-black text-gray-950 tracking-tight mb-1.5">
+                <h3 className="text-xl sm:text-2xl font-black !text-black !text-black text-black tracking-tight mb-1.5">
                   Can&apos;t Find It? Contact Us For Fast Sourcing
                 </h3>
 
@@ -328,7 +328,7 @@ Search Query Context: ${searchQuery || 'Direct Form'}
                       <CheckCircle2 className="w-7 h-7" />
                     </div>
                     <div className="space-y-1">
-                      <h4 className="text-lg font-extrabold text-gray-900">
+                      <h4 className="text-lg font-extrabold !text-black !text-black text-black">
                         Sourcing Inquiry Received!
                       </h4>
                       <p className="text-xs sm:text-sm text-gray-600 max-w-sm mx-auto">

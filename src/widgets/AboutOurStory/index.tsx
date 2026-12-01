@@ -26,7 +26,7 @@ export default function AboutOurStory() {
               <span className="text-xs font-bold text-[#0a5c48] uppercase tracking-widest block">
                 OUR STORY
               </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight leading-tight">
+              <h2 className="text-3xl sm:text-4xl font-extrabold !text-black !text-black text-black tracking-tight leading-tight">
                 Turning "slow and obsolete" into something valuable.
               </h2>
               <p className="text-base sm:text-lg text-gray-600 leading-relaxed font-normal">

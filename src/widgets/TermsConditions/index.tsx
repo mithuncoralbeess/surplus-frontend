@@ -48,7 +48,7 @@ export default function TermsConditionsWidget() {
 
             {/* 1. User Registration & Account Responsibilities */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <UserCheck className="w-6 h-6 text-[#0a5c48]" /> 1. User Registration & Account Responsibilities
               </h2>
               <div className="space-y-4 text-sm sm:text-base text-gray-600 leading-relaxed">
@@ -80,7 +80,7 @@ export default function TermsConditionsWidget() {
 
             {/* 2. Seller Obligations & Product Listings */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <FileText className="w-6 h-6 text-[#0a5c48]" /> 2. Seller Obligations & Product Listings
               </h2>
               <div className="space-y-4 text-sm sm:text-base text-gray-600 leading-relaxed">
@@ -91,7 +91,7 @@ export default function TermsConditionsWidget() {
                   The seller must provide commercially accurate information for each listing of products, including quantity and condition (in the 'Description'). Surplus Market has no responsibility for the items' 'Description.' Surplus Market reserves the right to reject any products from being posted on the site if our team finds any irregularities.
                 </p>
                 <div className="p-5 bg-gray-50 border border-gray-200 rounded-2xl">
-                  <h3 className="font-bold text-gray-900 mb-2">Resale Terms & Special Conditions</h3>
+                  <h3 className="font-bold !text-black !text-black text-black mb-2">Resale Terms & Special Conditions</h3>
                   <p className="text-sm text-gray-600">
                     Any resale restrictions, taxes, fees, or special conditions required by the seller must be clearly set forth in the description. Since the terms of any sale of products are strictly between the buyer and the seller, the enforcement of any resale restrictions shall be as agreed between the seller and buyer.
                   </p>
@@ -101,12 +101,12 @@ export default function TermsConditionsWidget() {
 
             {/* 3. Condition Updates & Disclaimer of Sales Guarantee */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <AlertCircle className="w-6 h-6 text-[#0a5c48]" /> 3. Condition Updates & Sales Disclaimer
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                 <div className="p-6 bg-gray-50 border border-gray-200 rounded-2xl">
-                  <h3 className="font-bold text-gray-900 mb-2 flex items-center gap-2">
+                  <h3 className="font-bold !text-black !text-black text-black mb-2 flex items-center gap-2">
                     <Mail className="w-4 h-4 text-[#0a5c48]" /> Mandatory Condition Updates
                   </h3>
                   <p className="text-sm text-gray-600 leading-relaxed">
@@ -119,7 +119,7 @@ export default function TermsConditionsWidget() {
                 </div>
 
                 <div className="p-6 bg-gray-50 border border-gray-200 rounded-2xl">
-                  <h3 className="font-bold text-gray-900 mb-2 flex items-center gap-2">
+                  <h3 className="font-bold !text-black !text-black text-black mb-2 flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-[#0a5c48]" /> Sales Guarantee Disclaimer
                   </h3>
                   <p className="text-sm text-gray-600 leading-relaxed">
@@ -131,7 +131,7 @@ export default function TermsConditionsWidget() {
 
             {/* 4. Tax Responsibilities */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <Receipt className="w-6 h-6 text-[#0a5c48]" /> 4. Tax Responsibilities
               </h2>
               <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
@@ -144,27 +144,27 @@ export default function TermsConditionsWidget() {
 
             {/* 5. Prohibited Conduct & Content Restrictions */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <Ban className="w-6 h-6 text-[#0a5c48]" /> 5. Prohibited Conduct & User Compliance
               </h2>
 
               <div className="space-y-4 pt-2">
                 <div className="p-5 bg-gray-50 border border-gray-200 rounded-2xl">
-                  <h3 className="font-bold text-gray-900 mb-2">Legal Compliance</h3>
+                  <h3 className="font-bold !text-black !text-black text-black mb-2">Legal Compliance</h3>
                   <p className="text-sm text-gray-600">
                     Each buyer and seller agree to comply with all applicable laws and regulations regarding the sale or purchase of products on this site.
                   </p>
                 </div>
 
                 <div className="p-5 bg-gray-50 border border-gray-200 rounded-2xl">
-                  <h3 className="font-bold text-gray-900 mb-2">Illegal & Inappropriate Activities</h3>
+                  <h3 className="font-bold !text-black !text-black text-black mb-2">Illegal & Inappropriate Activities</h3>
                   <p className="text-sm text-gray-600">
                     Each buyer and seller agree not to use this site or any content contained in it for any illegal or inappropriate activities, which include harassing or bribing others, misappropriating or copying the contents of this site or any listing, or selling non-existent, fraudulent, stolen, or counterfeit products.
                   </p>
                 </div>
 
                 <div className="p-5 bg-gray-50 border border-gray-200 rounded-2xl">
-                  <h3 className="font-bold text-gray-900 mb-2">Content Transmission Rules</h3>
+                  <h3 className="font-bold !text-black !text-black text-black mb-2">Content Transmission Rules</h3>
                   <p className="text-sm text-gray-600 mb-3">
                     No buyer or seller shall submit, publish, distribute, or transmit through this site or its email links any content that is libelous, defamatory, obscene, pornographic, threatening, invasive of privacy or publicity rights, abusive, illegal, hateful, racially or ethnically discriminatory, or that would constitute or encourage a criminal or civil offense, or that would otherwise give rise to liability or violate any law.
                   </p>
@@ -177,7 +177,7 @@ export default function TermsConditionsWidget() {
 
             {/* 6. International Trade & Import/Export Due Diligence */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <Globe className="w-6 h-6 text-[#0a5c48]" /> 6. Import & Export Due Diligence
               </h2>
               <p className="text-sm sm:text-base text-gray-600 leading-relaxed">

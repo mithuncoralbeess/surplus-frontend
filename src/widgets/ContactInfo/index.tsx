@@ -112,7 +112,7 @@ export default function ContactInfo() {
             <Globe2 className="w-4 h-4 text-[#0a5c48]" />
             <span className="text-xs font-bold text-[#0a5c48] uppercase tracking-wider">Global Support & Presence</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight mb-4">
+          <h2 className="text-3xl sm:text-4xl font-extrabold !text-black !text-black text-black tracking-tight mb-4">
             We’re Here to Help You Navigate Surplus Inventory
           </h2>
           <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
@@ -145,7 +145,7 @@ export default function ContactInfo() {
                   <Building2 className="w-6 h-6" />
                 </div>
                 
-                <h3 className="text-xl font-bold text-gray-900 mb-1">{office.city}</h3>
+                <h3 className="text-xl font-bold !text-black !text-black text-black mb-1">{office.city}</h3>
                 <p className="text-sm font-semibold text-[#0a5c48] mb-6">{office.country}</p>
                 
                 <div className="space-y-3 text-sm text-gray-600 mb-8">
@@ -174,7 +174,7 @@ export default function ContactInfo() {
 
         {/* Quick Contact Support Channels */}
         <div className="mb-12">
-          <h3 className="text-2xl font-bold text-gray-900 text-center mb-10">Dedicated Department Support Desks</h3>
+          <h3 className="text-2xl font-bold !text-black !text-black text-black text-center mb-10">Dedicated Department Support Desks</h3>
           <motion.div 
             variants={containerVariants}
             initial="hidden"
@@ -200,7 +200,7 @@ export default function ContactInfo() {
                       </span>
                     </div>
 
-                    <h4 className="text-lg font-bold text-gray-900 mb-2">{channel.title}</h4>
+                    <h4 className="text-lg font-bold !text-black !text-black text-black mb-2">{channel.title}</h4>
                     <p className="text-sm text-gray-600 mb-6 leading-relaxed">{channel.description}</p>
                   </div>
 

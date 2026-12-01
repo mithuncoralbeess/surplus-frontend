@@ -164,7 +164,7 @@ export default function MobileNavDrawer({
               <p className="text-xs font-bold uppercase tracking-wider text-[#0f7a61] mb-1">
                 B2B Liquidation Portal
               </p>
-              <h4 className="text-sm font-extrabold text-gray-900 mb-3">
+              <h4 className="text-sm font-extrabold !text-black !text-black text-black mb-3">
                 {t('mobile.welcomeHeading', 'Access verified surplus lots and direct bids')}
               </h4>
               <div className="grid grid-cols-2 gap-2.5">

@@ -53,7 +53,7 @@ export default function GccLocalSourcing() {
             
             {/* Why GCC Businesses Are Rethinking Global Surplus Imports */}
             <section className="space-y-4">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Why GCC Businesses Are Rethinking Global Surplus Imports
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -66,7 +66,7 @@ export default function GccLocalSourcing() {
 
             {/* The Environmental Cost of Shipping from Europe and Asia */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 The Environmental Cost of Shipping from Europe and Asia
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -76,7 +76,7 @@ export default function GccLocalSourcing() {
 
             {/* Fuel Emissions and Long Supply Chains in Global Surplus */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Fuel Emissions and Long Supply Chains in Global Surplus
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -86,7 +86,7 @@ export default function GccLocalSourcing() {
 
             {/* Delays, Duties, and Hidden Costs of Overseas Sourcing */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Delays, Duties, and Hidden Costs of Overseas Sourcing
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -96,7 +96,7 @@ export default function GccLocalSourcing() {
 
             {/* How Local Surplus Sourcing Benefits GCC Businesses */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 How Local Surplus Sourcing Benefits GCC Businesses
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -106,7 +106,7 @@ export default function GccLocalSourcing() {
 
             {/* Regional Market Opportunities */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Regional Market Opportunities
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">

@@ -27,7 +27,7 @@ export default function ErrorBoundary({
 
         {/* Heading */}
         <div className="space-y-2">
-          <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">
+          <h1 className="text-3xl font-extrabold !text-black !text-black text-black tracking-tight">
             Something went wrong
           </h1>
           <p className="text-gray-600 text-sm sm:text-base leading-relaxed">

@@ -48,7 +48,7 @@ export default function PrivacyPolicyWidget() {
 
             {/* 1. Information We Collect */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <FileText className="w-6 h-6 text-[#0a5c48]" /> 1. Information We Collect
               </h2>
               <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
@@ -57,7 +57,7 @@ export default function PrivacyPolicyWidget() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
                 <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
-                  <h3 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                  <h3 className="text-base font-bold !text-black !text-black text-black mb-3 flex items-center gap-2">
                     <UserCheck className="w-4 h-4 text-[#0a5c48]" /> 1.1 Personal Information
                   </h3>
                   <ul className="text-xs sm:text-sm text-gray-600 space-y-2 list-disc list-inside">
@@ -70,7 +70,7 @@ export default function PrivacyPolicyWidget() {
                 </div>
 
                 <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
-                  <h3 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                  <h3 className="text-base font-bold !text-black !text-black text-black mb-3 flex items-center gap-2">
                     <Database className="w-4 h-4 text-[#0a5c48]" /> 1.2 Non-Personal Information
                   </h3>
                   <ul className="text-xs sm:text-sm text-gray-600 space-y-2 list-disc list-inside">
@@ -82,7 +82,7 @@ export default function PrivacyPolicyWidget() {
                 </div>
 
                 <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
-                  <h3 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                  <h3 className="text-base font-bold !text-black !text-black text-black mb-3 flex items-center gap-2">
                     <Eye className="w-4 h-4 text-[#0a5c48]" /> 1.3 Information You Provide
                   </h3>
                   <ul className="text-xs sm:text-sm text-gray-600 space-y-2 list-disc list-inside">
@@ -96,7 +96,7 @@ export default function PrivacyPolicyWidget() {
 
             {/* 2. How We Use Your Information */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <Lock className="w-6 h-6 text-[#0a5c48]" /> 2. How We Use Your Information
               </h2>
               <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
@@ -120,7 +120,7 @@ export default function PrivacyPolicyWidget() {
 
             {/* 3. Sharing Your Information */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <Share2 className="w-6 h-6 text-[#0a5c48]" /> 3. Sharing Your Information
               </h2>
               <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
@@ -144,7 +144,7 @@ export default function PrivacyPolicyWidget() {
 
             {/* 4. Data Security */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <ShieldCheck className="w-6 h-6 text-[#0a5c48]" /> 4. Data Security
               </h2>
               <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
@@ -154,7 +154,7 @@ export default function PrivacyPolicyWidget() {
 
             {/* 5. Your Choices and Rights */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <UserCheck className="w-6 h-6 text-[#0a5c48]" /> 5. Your Choices and Rights
               </h2>
               <div className="space-y-3 pt-2 text-sm text-gray-700">
@@ -166,7 +166,7 @@ export default function PrivacyPolicyWidget() {
 
             {/* 6. Children's Privacy */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <Eye className="w-6 h-6 text-[#0a5c48]" /> 6. Children's Privacy
               </h2>
               <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
@@ -176,7 +176,7 @@ export default function PrivacyPolicyWidget() {
 
             {/* 7. International Users */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <Globe className="w-6 h-6 text-[#0a5c48]" /> 7. International Users
               </h2>
               <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
@@ -186,7 +186,7 @@ export default function PrivacyPolicyWidget() {
 
             {/* 8. Changes to This Privacy Policy */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <Clock className="w-6 h-6 text-[#0a5c48]" /> 8. Changes to This Privacy Policy
               </h2>
               <p className="text-sm sm:text-base text-gray-600 leading-relaxed">

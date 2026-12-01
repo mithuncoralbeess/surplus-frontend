@@ -238,7 +238,7 @@ export default function CategoryExplorer() {
                   {totalCategories} Categories &amp; {totalSubcategories} Specialized Subcategories
                 </span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-extrabold !text-black !text-black text-black tracking-tight">
                 {searchQuery ? `Search Results for "${searchQuery}"` : 'Browse by Product Category'}
               </h2>
             </div>
@@ -324,7 +324,7 @@ export default function CategoryExplorer() {
 
                       {/* Category Title */}
                       <Link href={categoryUrl} className="block mb-4 cursor-pointer">
-                        <h3 className="text-base sm:text-lg font-bold text-gray-900 group-hover:text-[#0f7a61] transition-colors leading-snug line-clamp-2">
+                        <h3 className="text-base sm:text-lg font-bold !text-black !text-black text-black group-hover:!text-[#0f7a61] transition-colors leading-snug line-clamp-2">
                           {tCategory(cat.name)}
                         </h3>
                       </Link>
@@ -377,7 +377,7 @@ export default function CategoryExplorer() {
               <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-[#0f7a61] flex items-center justify-center mx-auto mb-4 border border-emerald-100">
                 <Search className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-extrabold text-gray-900 mb-2">No matching categories found</h3>
+              <h3 className="text-xl font-extrabold !text-black !text-black text-black mb-2">No matching categories found</h3>
               <p className="text-sm text-gray-500 mb-6 leading-relaxed">
                 We couldn&apos;t find any categories matching <strong className="text-gray-800">&quot;{searchQuery}&quot;</strong>. Try searching for a broader term like &quot;tools&quot;, &quot;materials&quot;, or &quot;electronics&quot;.
               </p>

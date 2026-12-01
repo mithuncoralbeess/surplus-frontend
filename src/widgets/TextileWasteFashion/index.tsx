@@ -55,7 +55,7 @@ export default function TextileWasteFashion() {
             
             {/* What is Textile Waste? */}
             <section className="space-y-4">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 What is Textile Waste?
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -63,7 +63,7 @@ export default function TextileWasteFashion() {
               </p>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   Definition and Types of Textile Waste
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -72,7 +72,7 @@ export default function TextileWasteFashion() {
               </div>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   Pre-consumer vs Post-consumer Textile Waste
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -81,7 +81,7 @@ export default function TextileWasteFashion() {
               </div>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   Common Materials Contributing to Waste
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -92,7 +92,7 @@ export default function TextileWasteFashion() {
 
             {/* Textile Waste Statistics & Global Impact */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Textile Waste Statistics &amp; Global Impact
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -100,7 +100,7 @@ export default function TextileWasteFashion() {
               </p>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   How Much Textile Waste is Produced Each Year?
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -109,7 +109,7 @@ export default function TextileWasteFashion() {
               </div>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   Textile Waste in India and Global Markets
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -120,7 +120,7 @@ export default function TextileWasteFashion() {
 
             {/* Causes of Textile Waste in the Fashion Industry */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Causes of Textile Waste in the Fashion Industry
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -128,7 +128,7 @@ export default function TextileWasteFashion() {
               </p>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   Fast Fashion and Textile Waste Growth
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -137,7 +137,7 @@ export default function TextileWasteFashion() {
               </div>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   Overstock, Unsold Inventory, and Production Waste
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -148,7 +148,7 @@ export default function TextileWasteFashion() {
 
             {/* Environmental Impact of Textile Waste */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Environmental Impact of Textile Waste
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -158,7 +158,7 @@ export default function TextileWasteFashion() {
 
             {/* Where Does Textile Waste Go? */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Where Does Textile Waste Go?
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -166,7 +166,7 @@ export default function TextileWasteFashion() {
               </p>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   Landfills vs Recycling vs Resale Markets
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -177,7 +177,7 @@ export default function TextileWasteFashion() {
 
             {/* How to Reduce Textile Waste */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 How to Reduce Textile Waste
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -185,7 +185,7 @@ export default function TextileWasteFashion() {
               </p>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   Reuse, Resell, and Circular Economy
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -194,7 +194,7 @@ export default function TextileWasteFashion() {
               </div>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   Role of Surplus Marketplaces in Waste Reduction
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">

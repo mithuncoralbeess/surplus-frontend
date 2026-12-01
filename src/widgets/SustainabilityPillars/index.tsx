@@ -31,7 +31,7 @@ export default function SustainabilityPillars() {
           <div className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0a5c48] mb-2">
             The Three Commitments
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-950">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight !text-black !text-black text-black">
             Built for enterprise circularity.
           </h2>
         </div>
@@ -48,7 +48,7 @@ export default function SustainabilityPillars() {
                 <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#0a5c48] flex items-center justify-center">
                   <Icon className="w-5 h-5" />
                 </div>
-                <h3 className="text-lg font-bold text-gray-900">
+                <h3 className="text-lg font-bold !text-black !text-black text-black">
                   {pillar.title}
                 </h3>
                 <p className="text-sm text-gray-600 leading-relaxed font-normal">

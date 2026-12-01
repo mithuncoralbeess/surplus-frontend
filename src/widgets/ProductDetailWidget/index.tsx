@@ -286,7 +286,7 @@ export default function ProductDetailWidget({ productId, category, initialProduc
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-2xl text-center">
           <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-200 p-8 sm:p-12 shadow-sm">
             <AlertCircle className="w-12 h-12 sm:w-16 sm:h-16 text-rose-500 mx-auto mb-4" />
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-gray-900 mb-2">Product Listing Not Found</h2>
+            <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold !text-black text-black mb-2">Product Listing Not Found</h2>
             <p className="text-gray-500 text-xs sm:text-sm md:text-base max-w-md mx-auto mb-6">
               The product you requested (ID: {productId}) is unavailable or may have been removed.
             </p>
@@ -949,7 +949,7 @@ export default function ProductDetailWidget({ productId, category, initialProduc
                 </div>
 
                 <div className="bg-[#f4f7f9]/80 border border-gray-100 rounded-2xl p-5 sm:p-6 space-y-3">
-                  <h4 className="font-extrabold text-gray-900 text-xs sm:text-sm md:text-base">Freight Dispatch & Payment Protection Policy</h4>
+                  <h4 className="font-extrabold !text-black !text-black text-black text-xs sm:text-sm md:text-base">Freight Dispatch & Payment Protection Policy</h4>
                   <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
                     All orders placed through Surplus Market include verified freight routing and buyer protection.
                   </p>
@@ -980,7 +980,7 @@ export default function ProductDetailWidget({ productId, category, initialProduc
           <div className="space-y-6 pt-4 sm:pt-6">
             <div className="flex items-center justify-between gap-4 flex-wrap">
               <div>
-                <h3 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-gray-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold !text-black text-black tracking-tight">
                   Similar Wholesale Deals
                 </h3>
                 <p className="text-xs sm:text-sm text-gray-500 font-medium">

@@ -34,7 +34,7 @@ export default function AboutWhatWeDo() {
           <span className="text-xs font-bold text-[#0a5c48] uppercase tracking-widest block">
             WHAT WE DO
           </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-extrabold !text-black !text-black text-black tracking-tight">
             A flexible, circular marketplace for surplus stock.
           </h2>
           <p className="text-base text-gray-600 leading-relaxed font-normal">
@@ -51,7 +51,7 @@ export default function AboutWhatWeDo() {
                   <div className="w-12 h-12 rounded-2xl bg-[#e0f0e9] text-[#0a5c48] flex items-center justify-center font-bold mb-6">
                     <IconComponent className="w-6 h-6" />
                   </div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">{item.title}</h3>
+                  <h3 className="text-lg font-bold !text-black !text-black text-black mb-2">{item.title}</h3>
                   <p className="text-xs sm:text-sm text-gray-600 leading-relaxed font-normal">{item.desc}</p>
                 </div>
               </div>

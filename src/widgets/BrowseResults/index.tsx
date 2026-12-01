@@ -108,7 +108,7 @@ const BrowseResults = () => {
           <div className="w-16 h-16 bg-emerald-50 text-[#0f7a61] rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Search className="w-8 h-8" />
           </div>
-          <h3 className="text-xl md:text-2xl font-extrabold text-gray-900 mb-2">
+          <h3 className="text-xl md:text-2xl font-extrabold !text-black !text-black text-black mb-2">
             Search Surplus Inventory & Wholesale Lots
           </h3>
           <p className="text-gray-500 text-sm max-w-lg mx-auto mb-6">

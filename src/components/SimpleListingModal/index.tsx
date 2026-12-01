@@ -1157,7 +1157,7 @@ export default function SimpleListingModal({ isOpen, onClose }: SimpleListingMod
                 <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mb-5 text-[#0a5c48]">
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
-                <h3 className="text-2xl md:text-3xl font-extrabold text-gray-900 mb-3">
+                <h3 className="text-2xl md:text-3xl font-extrabold !text-black !text-black text-black mb-3">
                   Listing Submitted Successfully!
                 </h3>
                 <p className="text-gray-600 text-base mb-8 max-w-md">
@@ -1196,7 +1196,7 @@ export default function SimpleListingModal({ isOpen, onClose }: SimpleListingMod
                       <Eye className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="text-xl md:text-2xl font-extrabold text-gray-900 tracking-tight">
+                      <h3 className="text-xl md:text-2xl font-extrabold !text-black !text-black text-black tracking-tight">
                         Review Your Listing Details
                       </h3>
                       <p className="text-xs md:text-sm text-gray-500 mt-0.5">

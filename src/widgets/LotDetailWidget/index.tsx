@@ -180,7 +180,7 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-2xl text-center">
           <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-200 p-8 sm:p-12 shadow-sm">
             <AlertCircle className="w-12 h-12 sm:w-16 sm:h-16 text-rose-500 mx-auto mb-4" />
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-gray-900 mb-2">Lot Listing Not Found</h2>
+            <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold !text-black text-black mb-2">Lot Listing Not Found</h2>
             <p className="text-gray-500 text-xs sm:text-sm md:text-base max-w-md mx-auto mb-6">
               The lot you requested (ID: {lotId}) is unavailable or may have been removed.
             </p>
@@ -733,7 +733,7 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
                   </div>
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-sm sm:text-base font-extrabold text-gray-900">Third-Party Certificates & Inspection Documents</h3>
+                      <div className="text-sm sm:text-base font-extrabold !text-black text-black">Third-Party Certificates & Inspection Documents</div>
                       <span className="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border border-emerald-300 flex items-center gap-1">
                         <Check className="w-3 h-3 text-emerald-700" /> Verified Audit
                       </span>

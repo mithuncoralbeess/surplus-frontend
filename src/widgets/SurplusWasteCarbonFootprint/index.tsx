@@ -71,12 +71,12 @@ export default function SurplusWasteCarbonFootprint() {
             
             {/* Understanding Surplus Market and Sustainability */}
             <section className="space-y-4">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Understanding Surplus Market and Sustainability
               </h2>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   What is Surplus Market?
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -85,7 +85,7 @@ export default function SurplusWasteCarbonFootprint() {
               </div>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   Why Surplus Market Matters for Waste Reduction
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -96,7 +96,7 @@ export default function SurplusWasteCarbonFootprint() {
 
             {/* How Surplus Market Lowers Carbon Emissions */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 How Surplus Market Lowers Carbon Emissions
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -104,7 +104,7 @@ export default function SurplusWasteCarbonFootprint() {
               </p>
 
               <div className="pt-3 space-y-3">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold !text-black !text-black text-black tracking-tight">
                   Eco-Friendly Solutions for Businesses on Surplus Market
                 </h3>
                 <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -115,7 +115,7 @@ export default function SurplusWasteCarbonFootprint() {
 
             {/* Environmental Benefits of Surplus Market */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Environmental Benefits of Surplus Market
               </h2>
               <ul className="list-disc pl-6 space-y-2.5 text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -129,7 +129,7 @@ export default function SurplusWasteCarbonFootprint() {
 
             {/* Surplus Market and Carbon Footprint Reduction */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Surplus Market and Carbon Footprint Reduction
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -139,7 +139,7 @@ export default function SurplusWasteCarbonFootprint() {
 
             {/* Steps for Businesses to Use Surplus Market Effectively */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Steps for Businesses to Use Surplus Market Effectively
               </h2>
               <ol className="list-decimal pl-6 space-y-3 text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -153,7 +153,7 @@ export default function SurplusWasteCarbonFootprint() {
 
             {/* Future of Surplus Market and Sustainability */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Future of Surplus Market and Sustainability
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">

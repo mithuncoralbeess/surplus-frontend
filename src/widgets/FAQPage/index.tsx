@@ -253,7 +253,7 @@ export default function FAQPageWidget() {
                         <span className="text-[10px] font-bold text-[#0a5c48] uppercase tracking-wider block">
                           {faq.category}
                         </span>
-                        <h3 className="text-base sm:text-lg font-bold text-gray-900">
+                        <h3 className="text-base sm:text-lg font-bold !text-black !text-black text-black">
                           {faq.question}
                         </h3>
                       </div>
@@ -281,7 +281,7 @@ export default function FAQPageWidget() {
             ) : (
               <div className="bg-white rounded-3xl p-12 text-center border border-gray-200 shadow-sm">
                 <HelpCircle className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                <h3 className="text-lg font-bold text-gray-900 mb-1">No matching questions found</h3>
+                <h3 className="text-lg font-bold !text-black !text-black text-black mb-1">No matching questions found</h3>
                 <p className="text-xs sm:text-sm text-gray-500 mb-6">Try adjusting your search term or selecting another category.</p>
                 <button 
                   onClick={() => { setSelectedCategory("All"); setSearchQuery(""); }}

@@ -410,7 +410,7 @@ export default function CartWidget() {
             Quotation Request Received
           </span>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold !text-black !text-black text-black mb-2">
             Official RFQ Submitted Successfully!
           </h1>
           <p className="text-sm text-gray-600 max-w-lg mx-auto mb-6">

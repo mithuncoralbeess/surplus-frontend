@@ -53,7 +53,7 @@ export default function TrackSurplusTrends() {
             
             {/* Blog Section */}
             <section className="space-y-4">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Blog Section
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -63,7 +63,7 @@ export default function TrackSurplusTrends() {
 
             {/* Resources For Smarter Surplus */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Resources For Smarter Surplus
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -73,7 +73,7 @@ export default function TrackSurplusTrends() {
 
             {/* Surplus Newsletter */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Surplus Newsletter
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -83,7 +83,7 @@ export default function TrackSurplusTrends() {
 
             {/* Follow Surplus Market Social Media Accounts */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Follow Surplus Market Social Media Accounts
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -93,7 +93,7 @@ export default function TrackSurplusTrends() {
 
             {/* Analyze Demand Through Product Requests */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Analyze Demand Through Product Requests
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">
@@ -103,7 +103,7 @@ export default function TrackSurplusTrends() {
 
             {/* Monitor High-Movement Categories */}
             <section className="space-y-4 pt-4 border-t border-slate-100">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold !text-black !text-black text-black tracking-tight">
                 Monitor High-Movement Categories
               </h2>
               <p className="text-base sm:text-lg leading-relaxed font-normal text-slate-600">

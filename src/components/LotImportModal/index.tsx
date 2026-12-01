@@ -1570,7 +1570,7 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
             <div className="w-24 h-24 bg-[#e0f0e9] rounded-full flex items-center justify-center mb-6">
               <CheckCircle2 className="w-12 h-12 text-[#0a5c48]" />
             </div>
-            <h3 className="text-3xl font-bold text-gray-900 mb-4">Listing Submitted Successfully!</h3>
+            <h3 className="text-3xl font-bold !text-black !text-black text-black mb-4">Listing Submitted Successfully!</h3>
             <p className="text-gray-500 text-lg mb-8 max-w-md">
               Your lot import request has been received. Our team will review the details and publish it shortly.
             </p>
@@ -1586,7 +1586,7 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
             {/* Header & Stepper */}
             <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100 bg-white sticky top-0 z-20 shrink-0">
               <div>
-                <h3 className="text-xl font-bold text-gray-900">Lot Inventory Listing</h3>
+                <h3 className="text-xl font-bold !text-black !text-black text-black">Lot Inventory Listing</h3>
                 <p className="text-sm text-gray-500 mt-1">Step {currentStep} of {STEPS.length} • {STEPS[currentStep - 1]?.title || 'Complete'}</p>
               </div>
               <button
@@ -1619,7 +1619,7 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
           {/* STEP 1: Upload */}
           {currentStep === 1 && (
             <div className="max-w-4xl mx-auto flex flex-col items-center justify-center py-6">
-              <h3 className="text-2xl font-bold text-gray-900 mb-2 text-center">Upload your inventory manifest</h3>
+              <h3 className="text-2xl font-bold !text-black !text-black text-black mb-2 text-center">Upload your inventory manifest</h3>
               <p className="text-gray-500 text-center mb-6 max-w-xl">
                 Upload your .xlsx or .csv file. Our system will automatically detect the <strong>Inventory</strong> sheet tab and validate mandatory columns.
               </p>
@@ -1695,7 +1695,7 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
                   <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
                     <div className="p-4 bg-gray-50 border-b border-gray-200 flex flex-wrap justify-between items-center gap-3">
                       <div>
-                        <h4 className="text-base font-bold text-gray-900">Parsed Excel Data Preview ('Inventory' Sheet)</h4>
+                        <h4 className="text-base font-bold !text-black !text-black text-black">Parsed Excel Data Preview ('Inventory' Sheet)</h4>
                         <p className="text-xs text-gray-500">{manifestData.length} valid item(s) parsed and validated</p>
                       </div>
                       <div className="flex gap-3 text-xs">
@@ -1814,7 +1814,7 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
               
               {/* Core Listing Details */}
               <section className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
-                <h4 className="text-lg font-bold text-gray-900 border-b border-gray-100 pb-3 mb-6">Listing Details</h4>
+                <h4 className="text-lg font-bold !text-black !text-black text-black border-b border-gray-100 pb-3 mb-6">Listing Details</h4>
                 <div className="space-y-5">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1.5">Listing Title <span className="text-red-500">*</span></label>
@@ -1931,7 +1931,7 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
 
               {/* Category & Percentage Breakdown */}
               <section className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
-                <h4 className="text-lg font-bold text-gray-900 border-b border-gray-100 pb-3 mb-6 flex items-center gap-2">
+                <h4 className="text-lg font-bold !text-black !text-black text-black border-b border-gray-100 pb-3 mb-6 flex items-center gap-2">
                   <Tag className="w-5 h-5 text-[#0a5c48]" /> Category & Percentage Breakdown
                 </h4>
                 <p className="text-[15px] text-gray-500 mb-4">Select categories with their inventory percentage allocations</p>
@@ -2016,7 +2016,7 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
 
               {/* Source & Condition */}
               <section className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
-                <h4 className="text-lg font-bold text-gray-900 border-b border-gray-100 pb-3 mb-6 flex items-center gap-2">
+                <h4 className="text-lg font-bold !text-black !text-black text-black border-b border-gray-100 pb-3 mb-6 flex items-center gap-2">
                   <Check className="w-5 h-5 text-[#0a5c48]" /> Condition & Source
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
@@ -2136,7 +2136,7 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
 
               {/* Logistics & Metrics */}
               <section className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
-                <h4 className="text-lg font-bold text-gray-900 border-b border-gray-100 pb-3 mb-6 flex items-center gap-2">
+                <h4 className="text-lg font-bold !text-black !text-black text-black border-b border-gray-100 pb-3 mb-6 flex items-center gap-2">
                   <svg className="w-5 h-5 text-[#0a5c48]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
                   Metrics & Logistics
                 </h4>
@@ -2355,7 +2355,7 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
 
               {/* Pricing & Terms */}
               <section className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
-                <h4 className="text-lg font-bold text-gray-900 border-b border-gray-100 pb-3 mb-5 flex items-center justify-between">
+                <h4 className="text-lg font-bold !text-black !text-black text-black border-b border-gray-100 pb-3 mb-5 flex items-center justify-between">
                   <span className="flex items-center gap-2">
                     <DollarSign className="w-5 h-5 text-[#0a5c48]" /> Pricing & Terms
                   </span>
@@ -2578,7 +2578,7 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
               {/* Section 1: Manifest File Overview */}
               <section className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
                 <div className="flex justify-between items-center border-b border-gray-100 pb-3 mb-4">
-                  <h4 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                  <h4 className="text-lg font-bold !text-black !text-black text-black flex items-center gap-2">
                     <FileSpreadsheet className="w-5 h-5 text-[#0a5c48]" /> Inventory Manifest File
                   </h4>
                   <button
@@ -2609,7 +2609,7 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
               {/* Section 2: Listing Information & Media */}
               <section className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
                 <div className="flex justify-between items-center border-b border-gray-100 pb-3 mb-4">
-                  <h4 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                  <h4 className="text-lg font-bold !text-black !text-black text-black flex items-center gap-2">
                     <Tag className="w-5 h-5 text-[#0a5c48]" /> Listing Details & Media
                   </h4>
                   <button
@@ -2670,7 +2670,7 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
                 <section className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
                   <div>
                     <div className="flex justify-between items-center border-b border-gray-100 pb-3 mb-4">
-                      <h4 className="text-base font-bold text-gray-900 flex items-center gap-2">
+                      <h4 className="text-base font-bold !text-black !text-black text-black flex items-center gap-2">
                         <Check className="w-4 h-4 text-[#0a5c48]" /> Categories & Condition
                       </h4>
                       <button
@@ -2721,7 +2721,7 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
                 <section className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
                   <div>
                     <div className="flex justify-between items-center border-b border-gray-100 pb-3 mb-4">
-                      <h4 className="text-base font-bold text-gray-900 flex items-center gap-2">
+                      <h4 className="text-base font-bold !text-black !text-black text-black flex items-center gap-2">
                         <DollarSign className="w-4 h-4 text-[#0a5c48]" /> Pricing & Logistics Summary
                       </h4>
                       <button
@@ -2861,7 +2861,7 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
                   </span>
                   <span className="text-xs text-gray-500 font-medium">Parsed Manifest Item Details</span>
                 </div>
-                <h3 className="text-base font-bold text-gray-900 mt-1 line-clamp-1">{selectedPreviewItem.title}</h3>
+                <h3 className="text-base font-bold !text-black !text-black text-black mt-1 line-clamp-1">{selectedPreviewItem.title}</h3>
               </div>
               <button
                 type="button"

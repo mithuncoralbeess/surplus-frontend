@@ -15,7 +15,7 @@ export default function AboutMissionVision() {
               <div className="w-12 h-12 rounded-full bg-[#0a5c48] text-white flex items-center justify-center">
                 <Target className="w-6 h-6" />
               </div>
-              <h3 className="text-2xl font-extrabold text-gray-900">Our Mission</h3>
+              <h3 className="text-2xl font-extrabold !text-black !text-black text-black">Our Mission</h3>
               <p className="text-base text-gray-700 leading-relaxed font-normal">
                 Transform inventory liquidation by turning distressed assets into growth opportunities.
               </p>
@@ -26,7 +26,7 @@ export default function AboutMissionVision() {
               <div className="w-12 h-12 rounded-full bg-[#0a5c48] text-white flex items-center justify-center">
                 <Eye className="w-6 h-6" />
               </div>
-              <h3 className="text-2xl font-extrabold text-gray-900">Our Vision</h3>
+              <h3 className="text-2xl font-extrabold !text-black !text-black text-black">Our Vision</h3>
               <p className="text-base text-gray-700 leading-relaxed font-normal">
                 A world where excess inventory fuels sustainable business and community ecosystems.
               </p>

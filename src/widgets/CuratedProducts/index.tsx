@@ -186,7 +186,7 @@ const CuratedProducts: React.FC<CuratedProductsProps> = ({ initialProducts = [],
         ) : (
           <div className="col-span-full py-20 flex flex-col items-center justify-center text-center bg-white rounded-2xl border border-gray-100 shadow-sm">
             <PackageSearch className="w-16 h-16 text-gray-300 mb-4" />
-            <h3 className="text-xl font-bold text-gray-900 mb-2">No {activeTab.toLowerCase()} products found</h3>
+            <h3 className="text-xl font-bold !text-black !text-black text-black mb-2">No {activeTab.toLowerCase()} products found</h3>
             <p className="text-gray-500 text-sm max-w-sm">No products currently match this curation filter. Please check back later or explore our full marketplace catalog.</p>
           </div>
         )}

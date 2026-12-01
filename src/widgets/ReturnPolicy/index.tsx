@@ -48,12 +48,12 @@ export default function ReturnPolicyWidget() {
 
             {/* 1. Return Eligibility & Non-Returnable Items */}
             <section className="space-y-6">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <CheckCircle2 className="w-6 h-6 text-[#0a5c48]" /> 1. Return Eligibility & Exclusions
               </h2>
 
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-4">Eligibility Criteria</h3>
+                <h3 className="text-lg font-bold !text-black !text-black text-black mb-4">Eligibility Criteria</h3>
                 <p className="text-sm sm:text-base text-gray-600 mb-4">
                   To be eligible for a return, your item must meet the following conditions:
                 </p>
@@ -85,7 +85,7 @@ export default function ReturnPolicyWidget() {
               </div>
 
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-3">Non-Returnable Items</h3>
+                <h3 className="text-lg font-bold !text-black !text-black text-black mb-3">Non-Returnable Items</h3>
                 <p className="text-sm sm:text-base text-gray-600 mb-4">
                   Certain types of items cannot be returned:
                 </p>
@@ -107,7 +107,7 @@ export default function ReturnPolicyWidget() {
 
             {/* 2. Step-by-Step Return Process */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <RotateCcw className="w-6 h-6 text-[#0a5c48]" /> 2. Return Process (RMA)
               </h2>
               <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
@@ -120,7 +120,7 @@ export default function ReturnPolicyWidget() {
                     1
                   </span>
                   <div>
-                    <h3 className="text-base font-bold text-gray-900 mb-1">Request RMA Number</h3>
+                    <h3 className="text-base font-bold !text-black !text-black text-black mb-1">Request RMA Number</h3>
                     <p className="text-xs sm:text-sm text-gray-600">
                       Contact our support team via email at{' '}
                       <a href="mailto:contact@surplusmarket.com" className="text-[#0a5c48] font-semibold underline">
@@ -140,7 +140,7 @@ export default function ReturnPolicyWidget() {
                     2
                   </span>
                   <div>
-                    <h3 className="text-base font-bold text-gray-900 mb-1">Pack Item Securely</h3>
+                    <h3 className="text-base font-bold !text-black !text-black text-black mb-1">Pack Item Securely</h3>
                     <p className="text-xs sm:text-sm text-gray-600">
                       Once you receive your RMA number, pack the item securely in its original packaging, including all manuals, accessories, and documentation.
                     </p>
@@ -152,7 +152,7 @@ export default function ReturnPolicyWidget() {
                     3
                   </span>
                   <div>
-                    <h3 className="text-base font-bold text-gray-900 mb-1">Ship to Return Address</h3>
+                    <h3 className="text-base font-bold !text-black !text-black text-black mb-1">Ship to Return Address</h3>
                     <p className="text-xs sm:text-sm text-gray-600 mb-2">
                       Write the RMA number clearly on the outside of the package and ship the item to:
                     </p>
@@ -166,7 +166,7 @@ export default function ReturnPolicyWidget() {
 
             {/* 3. Shipping Costs & Tracking */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <Truck className="w-6 h-6 text-[#0a5c48]" /> 3. Shipping Costs
               </h2>
               <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
@@ -179,7 +179,7 @@ export default function ReturnPolicyWidget() {
 
             {/* 4. Refunds & Processing Timeline */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <CreditCard className="w-6 h-6 text-[#0a5c48]" /> 4. Refunds & Processing
               </h2>
               <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
@@ -187,7 +187,7 @@ export default function ReturnPolicyWidget() {
               </p>
 
               <div className="pt-2">
-                <h3 className="text-base font-bold text-gray-900 mb-3">Partial Refunds</h3>
+                <h3 className="text-base font-bold !text-black !text-black text-black mb-3">Partial Refunds</h3>
                 <p className="text-sm text-gray-600 mb-3">
                   In some cases, only partial refunds are granted. This includes but is not limited to:
                 </p>
@@ -208,7 +208,7 @@ export default function ReturnPolicyWidget() {
               </div>
 
               <div className="pt-4">
-                <h3 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                <h3 className="text-base font-bold !text-black !text-black text-black mb-3 flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 text-amber-500" /> Late or Missing Refunds
                 </h3>
                 <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
@@ -222,13 +222,13 @@ export default function ReturnPolicyWidget() {
 
             {/* 5. Exchanges & Promotional Items */}
             <section className="space-y-6">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <RefreshCw className="w-6 h-6 text-[#0a5c48]" /> 5. Exchanges & Promotional Items
               </h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="p-5 bg-gray-50 border border-gray-200 rounded-2xl">
-                  <h3 className="font-bold text-gray-900 mb-2 flex items-center gap-2">
+                  <h3 className="font-bold !text-black !text-black text-black mb-2 flex items-center gap-2">
                     <RefreshCw className="w-4 h-4 text-[#0a5c48]" /> Product Exchanges
                   </h3>
                   <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
@@ -241,7 +241,7 @@ export default function ReturnPolicyWidget() {
                 </div>
 
                 <div className="p-5 bg-gray-50 border border-gray-200 rounded-2xl">
-                  <h3 className="font-bold text-gray-900 mb-2 flex items-center gap-2">
+                  <h3 className="font-bold !text-black !text-black text-black mb-2 flex items-center gap-2">
                     <Gift className="w-4 h-4 text-[#0a5c48]" /> Promotional Items
                   </h3>
                   <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">

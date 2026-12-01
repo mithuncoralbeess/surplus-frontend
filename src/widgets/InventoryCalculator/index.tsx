@@ -138,7 +138,7 @@ export default function InventoryCalculatorWidget() {
             <span className="text-[11px] font-extrabold text-[#0a5c48] uppercase tracking-widest bg-[#e0f0e9] px-3 py-1 rounded-full inline-block mb-1">
               FREE TOOL
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-black !text-black !text-black text-black tracking-tight">
               Inventory Ageing Calculator
             </h2>
             <p className="text-sm sm:text-base text-gray-600 leading-relaxed font-normal">
@@ -153,7 +153,7 @@ export default function InventoryCalculatorWidget() {
             <div className="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm space-y-6">
               
               <div className="flex items-center justify-between border-b border-gray-100 pb-4">
-                <h3 className="text-lg font-bold text-gray-900">Your inventory</h3>
+                <h3 className="text-lg font-bold !text-black !text-black text-black">Your inventory</h3>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-gray-500">Currency</span>
                   <select

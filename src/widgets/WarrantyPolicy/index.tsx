@@ -44,7 +44,7 @@ export default function WarrantyPolicyWidget() {
 
             {/* 1. Service Overview */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <Wrench className="w-6 h-6 text-[#0a5c48]" /> 1. Service Overview
               </h2>
               <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
@@ -63,7 +63,7 @@ export default function WarrantyPolicyWidget() {
 
             {/* 2. Warranty Information */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <ShieldCheck className="w-6 h-6 text-[#0a5c48]" /> 2. Warranty Information
               </h2>
               
@@ -128,7 +128,7 @@ export default function WarrantyPolicyWidget() {
 
             {/* 3. Repair and Replacement Policy */}
             <section className="space-y-4">
-              <h2 className="text-2xl font-extrabold text-gray-900 pb-2 border-b border-gray-200 flex items-center gap-3">
+              <h2 className="text-2xl font-extrabold !text-black !text-black text-black pb-2 border-b border-gray-200 flex items-center gap-3">
                 <RefreshCcw className="w-6 h-6 text-[#0a5c48]" /> 3. Repair and Replacement Policy
               </h2>
 

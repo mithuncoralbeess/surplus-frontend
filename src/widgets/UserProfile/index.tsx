@@ -1446,7 +1446,7 @@ export default function UserProfileWidget() {
 
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-2xl font-bold text-gray-900">{fullName || (session?.user ? 'User Profile' : 'Guest Account')}</h1>
+                  <h1 className="text-2xl font-bold !text-black !text-black text-black">{fullName || (session?.user ? 'User Profile' : 'Guest Account')}</h1>
                   {session?.user ? (
                     <span className="bg-[#e6f7ef] text-[#0f7a61] text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
                       <Sparkles className="w-3 h-3" /> {userType === 'BUYER' ? 'Verified Buyer' : (accountEntityType === 'INDIVIDUAL' ? 'Verified Individual' : 'Verified Business')}
@@ -2159,7 +2159,7 @@ export default function UserProfileWidget() {
                     <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-[#0f7a61] flex items-center justify-center mx-auto mb-4">
                       <FileText className="w-8 h-8" />
                     </div>
-                    <h3 className="text-base font-bold text-gray-900 mb-1">No RFQs or Quotations Yet</h3>
+                    <h3 className="text-base font-bold !text-black !text-black text-black mb-1">No RFQs or Quotations Yet</h3>
                     <p className="text-xs text-gray-500 max-w-md mx-auto mb-6">
                       You haven't requested any quotations yet. Browse our verified wholesale lots and industrial equipment, add items to your RFQ basket, and submit a quote request to receive competitive proforma pricing from certified sellers.
                     </p>
@@ -2193,7 +2193,7 @@ export default function UserProfileWidget() {
                                 </span>
                               )}
                             </div>
-                            <h4 className="text-sm font-semibold text-gray-900 mt-1.5 truncate">{titleSnippet}</h4>
+                            <h4 className="text-sm font-semibold !text-black !text-black text-black mt-1.5 truncate">{titleSnippet}</h4>
                             <p className="text-xs text-gray-400 mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
                               <span className="flex items-center gap-1">
                                 <Clock className="w-3 h-3 text-gray-400" /> {rfq.date}
@@ -2317,7 +2317,7 @@ export default function UserProfileWidget() {
                       <ShieldCheck className="w-5 h-5 text-[#0f7a61]" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-gray-900">2-Tier Quality & Authenticity Verification</h4>
+                      <h4 className="text-xs font-bold !text-black !text-black text-black">2-Tier Quality & Authenticity Verification</h4>
                       <p className="text-[11px] text-gray-600 mt-0.5">
                         Our engineering and valuation team verifies specifications, manifest lines, and compliance documents before moving items to your live catalog.
                       </p>
@@ -2338,7 +2338,7 @@ export default function UserProfileWidget() {
                     <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-4">
                       <UploadCloud className="w-8 h-8" />
                     </div>
-                    <h3 className="text-base font-bold text-gray-900 mb-1">No Product Submissions Found</h3>
+                    <h3 className="text-base font-bold !text-black !text-black text-black mb-1">No Product Submissions Found</h3>
                     <p className="text-xs text-gray-500 max-w-md mx-auto mb-6">
                       You haven't submitted any surplus inventory for curation yet. Upload manifest spreadsheets or enter single product specs to list your liquidation assets across our global institutional buyer network.
                     </p>
@@ -2419,7 +2419,7 @@ export default function UserProfileWidget() {
                             </div>
 
                             {/* Title & Metadata */}
-                            <h4 className="text-sm font-bold text-gray-900 truncate">{item.title}</h4>
+                            <h4 className="text-sm font-bold !text-black !text-black text-black truncate">{item.title}</h4>
                             
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-gray-500">
                               <span className="flex items-center gap-1">
@@ -2508,7 +2508,7 @@ export default function UserProfileWidget() {
                         <Clock className="w-5 h-5 text-amber-700" />
                       </div>
                       <div>
-                        <h4 className="text-xs font-bold text-gray-900">
+                        <h4 className="text-xs font-bold !text-black !text-black text-black">
                           You have {submissionsList.length} product submission{submissionsList.length > 1 ? 's' : ''} under verification
                         </h4>
                         <p className="text-[11px] text-gray-600">
@@ -2609,7 +2609,7 @@ export default function UserProfileWidget() {
                       <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-[#0f7a61] flex items-center justify-center mx-auto mb-4">
                         <Boxes className="w-8 h-8" />
                       </div>
-                      <h3 className="text-base font-bold text-gray-900 mb-1">Registered as Verified Buyer</h3>
+                      <h3 className="text-base font-bold !text-black !text-black text-black mb-1">Registered as Verified Buyer</h3>
                       <p className="text-xs text-gray-500 max-w-md mx-auto mb-6">
                         You do not currently have any listed liquidation assets. Buyers explore wholesale lots and submit RFQ purchase orders. Have surplus inventory or equipment you want to monetize?
                       </p>
@@ -2633,7 +2633,7 @@ export default function UserProfileWidget() {
                       <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-4">
                         <Clock className="w-8 h-8" />
                       </div>
-                      <h3 className="text-base font-bold text-gray-900 mb-1">
+                      <h3 className="text-base font-bold !text-black !text-black text-black mb-1">
                         {submissionsList.length > 0 ? 'Submissions Under Verification' : 'No Live Surplus Inventory Listed Yet'}
                       </h3>
                       <p className="text-xs text-gray-500 max-w-md mx-auto mb-6">
@@ -2704,7 +2704,7 @@ export default function UserProfileWidget() {
                               </span>
                             </div>
                             
-                            <h4 className="text-sm font-semibold text-gray-800 mt-1 truncate max-w-md">{item.title}</h4>
+                            <h4 className="text-sm font-semibold !text-black !text-black text-black mt-1 truncate max-w-md">{item.title}</h4>
                             <p className="text-xs text-gray-400 mt-0.5">
                               {item.condition} &bull; {item.units} {item.units === 1 ? 'Unit' : 'Units'}
                               {item.location ? ` • ${item.location}` : ''}
@@ -2751,7 +2751,7 @@ export default function UserProfileWidget() {
                     <div className="w-16 h-16 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-4">
                       <Heart className="w-8 h-8" />
                     </div>
-                    <h3 className="text-base font-bold text-gray-900 mb-1">No Saved Deals Yet</h3>
+                    <h3 className="text-base font-bold !text-black !text-black text-black mb-1">No Saved Deals Yet</h3>
                     <p className="text-xs text-gray-500 max-w-md mx-auto mb-6">
                       You haven't bookmarked any surplus lots or equipment yet. Explore our marketplace to discover verified surplus assets and bookmark them for quick access.
                     </p>
@@ -2776,7 +2776,7 @@ export default function UserProfileWidget() {
                           />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h4 className="text-xs font-semibold text-gray-900 truncate mb-1">{item.title}</h4>
+                          <h4 className="text-xs font-semibold !text-black !text-black text-black truncate mb-1">{item.title}</h4>
                           <p className="text-[11px] text-gray-400 mb-2">{item.location || 'UAE Liquidation Center'}</p>
                           <div className="flex items-center justify-between">
                             <span className="font-extrabold text-sm text-[#0f7a61]">{formatPrice(item.priceUsd)}</span>
@@ -2858,7 +2858,7 @@ export default function UserProfileWidget() {
 
                 {/* Account Details & Data Management */}
                 <div>
-                  <h3 className="text-sm font-bold text-gray-900 mb-3">Account Security & Data Management</h3>
+                  <h3 className="text-sm font-bold !text-black !text-black text-black mb-3">Account Security & Data Management</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100">
                       <span className="text-[11px] text-gray-400 font-semibold uppercase tracking-wider block mb-1">Account Role & Identifier</span>
@@ -2927,7 +2927,7 @@ export default function UserProfileWidget() {
             <div className="flex items-center justify-between pb-4 border-b border-gray-100">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-xl font-bold text-gray-900">{selectedRfqDetail.reference}</h3>
+                  <h3 className="text-xl font-bold !text-black !text-black text-black">{selectedRfqDetail.reference}</h3>
                   <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${getStatusBadge(selectedRfqDetail.status).bg}`}>
                     {selectedRfqDetail.status}
                   </span>
@@ -3026,7 +3026,7 @@ export default function UserProfileWidget() {
             <div className="flex items-center justify-between pb-4 border-b border-gray-100">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-xl font-bold text-gray-900">{selectedSubmissionDetail.reference}</h3>
+                  <h3 className="text-xl font-bold !text-black !text-black text-black">{selectedSubmissionDetail.reference}</h3>
                   <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${getSubmissionStatusBadge(selectedSubmissionDetail.status).bg}`}>
                     {selectedSubmissionDetail.status}
                   </span>
@@ -3049,7 +3049,7 @@ export default function UserProfileWidget() {
 
             {/* Title & Core Specs */}
             <div className="my-5">
-              <h4 className="text-base font-bold text-gray-900">{selectedSubmissionDetail.title}</h4>
+              <h4 className="text-base font-bold !text-black !text-black text-black">{selectedSubmissionDetail.title}</h4>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 p-4 rounded-2xl bg-gray-50 border border-gray-100 text-xs">
                 <div>
                   <span className="text-gray-400 block font-medium">Quantity</span>

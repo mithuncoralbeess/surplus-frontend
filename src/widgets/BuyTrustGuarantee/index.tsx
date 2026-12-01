@@ -81,7 +81,7 @@ export default function BuyTrustGuarantee() {
             <ShieldCheck className="w-3.5 h-3.5 text-[#14b875]" />
             <span>BUYER PROTECTION CHARTER</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold !text-black !text-black text-black tracking-tight">
             Institutional Trust & Risk-Free B2B Liquidation
           </h2>
           <p className="text-slate-600 text-sm sm:text-base mt-2">
@@ -101,7 +101,7 @@ export default function BuyTrustGuarantee() {
                 <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-[#0a5c48] flex items-center justify-center border border-emerald-100 mb-5">
                   <Icon className="w-6 h-6" />
                 </div>
-                <h3 className="text-base font-bold text-slate-900 mb-2 leading-snug">
+                <h3 className="text-base font-bold !text-black !text-black text-black mb-2 leading-snug">
                   {pillar.title}
                 </h3>
                 <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">

@@ -30,7 +30,7 @@ export default function SustainabilityCycle() {
           <div className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0a5c48] mb-2">
             The Circular Mechanism
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-950">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight !text-black !text-black text-black">
             How surplus inventory stays out of landfills.
           </h2>
         </div>
@@ -42,7 +42,7 @@ export default function SustainabilityCycle() {
               <span className="text-sm font-mono font-bold text-[#0a5c48]">
                 {step.number}
               </span>
-              <h3 className="text-lg font-bold text-gray-900">
+              <h3 className="text-lg font-bold !text-black !text-black text-black">
                 {step.title}
               </h3>
               <p className="text-sm text-gray-600 leading-relaxed font-normal">

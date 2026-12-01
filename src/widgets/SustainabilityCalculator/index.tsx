@@ -43,7 +43,7 @@ export default function SustainabilityCalculator() {
           <div className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0a5c48] mb-2">
             Interactive Estimator
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-950">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight !text-black !text-black text-black">
             Estimate your lot's environmental &amp; economic return.
           </h2>
         </div>

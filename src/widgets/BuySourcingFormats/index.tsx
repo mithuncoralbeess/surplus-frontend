@@ -82,7 +82,7 @@ export default function BuySourcingFormats() {
             <Sparkles className="w-3.5 h-3.5 text-[#14b875]" />
             <span>FLEXIBLE SOURCING CHANNELS</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold !text-black !text-black text-black tracking-tight">
             How Enterprises Buy Liquidation on Surplus Market
           </h2>
           <p className="text-slate-600 text-sm sm:text-base mt-2">
@@ -109,7 +109,7 @@ export default function BuySourcingFormats() {
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-bold text-slate-900 mb-2 leading-snug group-hover:text-[#0a5c48] transition-colors">
+                  <h3 className="text-lg font-bold !text-black !text-black text-black mb-2 leading-snug group-hover:!text-[#0a5c48] transition-colors">
                     {channel.title}
                   </h3>
 

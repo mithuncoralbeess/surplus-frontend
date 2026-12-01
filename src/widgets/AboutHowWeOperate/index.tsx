@@ -29,7 +29,7 @@ export default function AboutHowWeOperate() {
           <span className="text-xs font-bold text-[#0a5c48] uppercase tracking-widest block">
             HOW WE OPERATE
           </span>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold !text-black !text-black text-black tracking-tight">
             Transparent, efficient, built for scale.
           </h2>
         </div>
@@ -43,7 +43,7 @@ export default function AboutHowWeOperate() {
                   <div className="w-12 h-12 rounded-2xl bg-[#e0f0e9] text-[#0a5c48] flex items-center justify-center font-bold mb-6">
                     <IconComp className="w-6 h-6" />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-3">{item.title}</h3>
+                  <h3 className="text-xl font-bold !text-black !text-black text-black mb-3">{item.title}</h3>
                   <p className="text-sm text-gray-600 leading-relaxed font-normal">{item.desc}</p>
                 </div>
               </div>

@@ -34,7 +34,7 @@ export default function SustainabilitySDG() {
           <div className="text-xs font-mono font-semibold uppercase tracking-wider text-gray-500 mb-1">
             Global &amp; Regional Alignment
           </div>
-          <h3 className="text-lg sm:text-xl font-bold text-gray-900">
+          <h3 className="text-lg sm:text-xl font-bold !text-black !text-black text-black">
             Aligned with international climate frameworks
           </h3>
         </div>
