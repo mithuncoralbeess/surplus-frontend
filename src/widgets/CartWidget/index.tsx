@@ -908,7 +908,7 @@ export default function CartWidget() {
 
               <div>
                 <label className="block text-xs font-bold text-gray-700 mb-1">
-                  Corporate Email *
+                  Email *
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
