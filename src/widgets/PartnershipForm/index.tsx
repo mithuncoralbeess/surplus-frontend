@@ -270,9 +270,9 @@ const PartnershipForm = () => {
                 <span className="text-xs font-semibold tracking-wide text-white/90">Collaboration Gateway</span>
               </div>
 
-              <h2 className="text-3xl font-bold mb-4 leading-tight !text-white text-white">
+              <div role="heading" aria-level={2} className="text-2xl sm:text-3xl font-bold mb-4 leading-tight !text-white text-white">
                 Tell us how you work and how we can collaborate
-              </h2>
+              </div>
 
               <p className="text-white/70 text-sm mb-8 leading-relaxed">
                 Whether you're a referral agent, logistics provider, liquidation partner, or corporate enterprise, we create custom collaboration models that align incentives and accelerate growth.

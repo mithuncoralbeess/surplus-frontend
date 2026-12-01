@@ -19,9 +19,9 @@ export default function RegionalSellCTA({
         
         {/* Left Column: Title & Description */}
         <div className="max-w-2xl">
-          <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-[32px] font-black !text-black text-black tracking-tight leading-tight mb-2.5 sm:mb-3">
+          <div role="heading" aria-level={2} className="text-xl sm:text-2xl md:text-3xl font-bold !text-black text-black tracking-tight leading-tight mb-2.5 sm:mb-3">
             Sitting on excess stock in {countryFormatted}?
-          </h2>
+          </div>
           <p className="text-slate-600 text-xs sm:text-sm md:text-base leading-relaxed">
             Turn unsold inventory into cash. List with Surplus Market for faster listings and verified buyers. Not sure of the cost of holding it? Try the Inventory Aging Calculator.
           </p>

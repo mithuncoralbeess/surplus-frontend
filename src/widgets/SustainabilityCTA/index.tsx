@@ -18,9 +18,9 @@ export default function SustainabilityCTA() {
               <span>Get Involved</span>
             </div>
 
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold !text-white text-white max-w-3xl mx-auto">
+            <div role="heading" aria-level={2} className="text-2xl sm:text-3xl font-bold !text-white text-white max-w-3xl mx-auto leading-tight">
               Join Us in Making a Difference
-            </h2>
+            </div>
 
             <p className="mx-auto max-w-2xl text-emerald-100/90 text-base sm:text-lg leading-relaxed font-normal">
               Every business has the power to make a positive impact. By joining Surplus Market, you&apos;re supporting a marketplace that values sustainability, reduces waste, and offers significant savings. Let&apos;s turn surplus into success, one transaction at a time.

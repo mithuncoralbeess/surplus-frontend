@@ -11,9 +11,9 @@ export default function AboutCTA() {
         <div className="bg-gradient-to-r from-[#0a5c48] to-[#0f3d32] text-white rounded-3xl p-8 sm:p-14 shadow-xl flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="max-w-2xl space-y-2">
             <span className="text-xs font-bold text-green-300 uppercase tracking-widest block">Join the Circular Economy</span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            <div role="heading" aria-level={2} className="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight">
               Partner with Surplus Market Today
-            </h2>
+            </div>
             <p className="text-base text-gray-200 leading-relaxed font-normal">
               Whether you are an enterprise clearing warehouse space or a buyer looking for discounted wholesale stock, our team is here to support you.
             </p>

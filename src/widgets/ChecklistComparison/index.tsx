@@ -215,9 +215,9 @@ export default function ChecklistComparisonWidget() {
         <section className="bg-gradient-to-r from-[#0a5c48] to-[#0f3d32] text-white rounded-3xl p-8 sm:p-12 shadow-xl flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="max-w-2xl">
             <span className="text-xs font-bold text-green-300 uppercase tracking-widest block mb-2">Surplus Market</span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight mb-3">
+            <div role="heading" aria-level={2} className="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight mb-3">
               Ready to turn surplus into working capital?
-            </h2>
+            </div>
             <p className="text-sm sm:text-base text-gray-200 leading-relaxed font-normal">
               List your excess inventory or source verified surplus stock - buyers and sellers connect through Surplus Market's B2B marketplace across the GCC and India.
             </p>

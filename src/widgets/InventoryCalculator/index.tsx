@@ -345,9 +345,9 @@ export default function InventoryCalculatorWidget() {
           <section className="bg-gradient-to-r from-[#0a5c48] to-[#0f3d32] text-white rounded-3xl p-8 sm:p-12 shadow-xl flex flex-col md:flex-row items-center justify-between gap-8">
             <div className="max-w-2xl">
               <span className="text-xs font-bold text-green-300 uppercase tracking-widest block mb-2">Turn Idle Stock Into Cash</span>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight mb-3">
+              <div role="heading" aria-level={2} className="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight mb-3">
                 Is your inventory losing value right now?
-              </h2>
+              </div>
               <p className="text-sm sm:text-base text-gray-200 leading-relaxed font-normal">
                 List your excess inventory before storage and depreciation eat into your gross margins. Connect with verified bulk buyers on Surplus Market.
               </p>

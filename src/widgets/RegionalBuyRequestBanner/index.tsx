@@ -30,9 +30,9 @@ export default function RegionalBuyRequestBanner({
         
         {/* Left Column: Title & Description */}
         <div className="max-w-2xl">
-          <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-[32px] font-black text-white tracking-tight leading-tight mb-2.5 sm:mb-3">
+          <div role="heading" aria-level={2} className="text-xl sm:text-2xl md:text-3xl font-bold text-white tracking-tight leading-tight mb-2.5 sm:mb-3">
             Can&apos;t find what you need? Let sellers come to you.
-          </h2>
+          </div>
           <p className="text-slate-300 text-xs sm:text-sm md:text-base leading-relaxed">
             Post a buy request with your quantity and target price. Verified {countryName} and international sellers reply with offers.
           </p>

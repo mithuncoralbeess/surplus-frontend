@@ -21,9 +21,9 @@ const PartnershipCTA = () => {
           <div className="absolute bottom-0 left-0 w-80 h-80 bg-accent/10 blur-[80px] rounded-full pointer-events-none transform -translate-x-1/3 translate-y-1/3"></div>
 
           <div className="relative z-10 max-w-3xl mx-auto flex flex-col items-center">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-4 sm:mb-6 leading-tight">
+            <div role="heading" aria-level={2} className="text-2xl sm:text-3xl font-bold text-white tracking-tight mb-4 sm:mb-6 leading-tight">
               Ready to grow together?
-            </h2>
+            </div>
             
             <p className="text-sm sm:text-base md:text-lg text-white/70 mb-6 sm:mb-10 leading-relaxed max-w-2xl">
               Join our network of elite partners and unlock new opportunities for your business. Let's discuss how we can integrate and create mutual value.

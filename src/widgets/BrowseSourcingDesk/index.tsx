@@ -237,7 +237,7 @@ Search Query Context: ${searchQuery || 'Direct Form'}
               </div>
 
               {/* Headline */}
-              <h2 className="text-2xl sm:text-[26px] font-black text-gray-950 tracking-tight leading-snug mb-3">
+              <div role="heading" aria-level={2} className="text-2xl sm:text-[26px] font-bold text-gray-950 tracking-tight leading-snug mb-3">
                 {currentDisplayQuery ? (
                   <>
                     No exact matches found for &quot;<span className="text-gray-900">{currentDisplayQuery}</span>&quot;
@@ -245,7 +245,7 @@ Search Query Context: ${searchQuery || 'Direct Form'}
                 ) : (
                   <>Can&apos;t find what you&apos;re looking for?</>
                 )}
-              </h2>
+              </div>
 
               {/* Description */}
               <p className="text-xs sm:text-sm text-gray-600 leading-relaxed mb-7 max-w-md">
