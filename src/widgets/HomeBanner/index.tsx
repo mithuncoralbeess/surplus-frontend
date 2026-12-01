@@ -284,9 +284,9 @@ const HomeBanner = () => {
                       <BarChart2 className="w-6 h-6 text-accent" />
                     </div>
                     <div>
-                      <h3 className="text-[16px] text-white font-medium leading-tight mb-1">
+                      <div className="text-[16px] text-white font-medium leading-tight mb-1">
                         Live Market Intelligence
-                      </h3>
+                      </div>
                       <p className="text-dashboard-text text-[12px] xxl:text-xs font-bold tracking-wider uppercase">
                         Operating Dashboard
                       </p>
@@ -312,9 +312,9 @@ const HomeBanner = () => {
                 {/* How it works section */}
                 <div className="flex-1 flex flex-col pt-2 min-h-0">
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-[14px] xxl:text-base text-white font-medium tracking-widest uppercase">
+                    <div className="text-[14px] xxl:text-base text-white font-medium tracking-widest uppercase">
                       How Surplus Market Works
-                    </h3>
+                    </div>
                     <span className="text-accent text-[12px] xxl:text-xs font-medium tracking-wider uppercase">
                       2 Min Tour
                     </span>
@@ -462,7 +462,7 @@ const HomeBanner = () => {
                   1
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-white">Manifest Ingestion &amp; AI Matching</h4>
+                  <div className="text-sm font-semibold text-white">Manifest Ingestion &amp; AI Matching</div>
                   <p className="text-xs text-gray-400 leading-relaxed mt-0.5">
                     Enterprises upload excess inventories via Excel or API. Our AI engine parses SKUs, specifications, and values in sub-seconds.
                   </p>
@@ -474,7 +474,7 @@ const HomeBanner = () => {
                   2
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-white">Physical Warehouse Inspection</h4>
+                  <div className="text-sm font-semibold text-white">Physical Warehouse Inspection</div>
                   <p className="text-xs text-gray-400 leading-relaxed mt-0.5">
                     Certified technicians inspect condition, serial numbers, and packaging to verify 100% manifest accuracy.
                   </p>
@@ -486,7 +486,7 @@ const HomeBanner = () => {
                   3
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-white">Secure Protected Transactions</h4>
+                  <div className="text-sm font-semibold text-white">Secure Protected Transactions</div>
                   <p className="text-xs text-gray-400 leading-relaxed mt-0.5">
                     Buyer payments are protected with bank-grade security and verified shipment tracking.
                   </p>
@@ -498,7 +498,7 @@ const HomeBanner = () => {
                   4
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-white">Insured 48-Hour Logistics &amp; Settlement</h4>
+                  <div className="text-sm font-semibold text-white">Insured 48-Hour Logistics &amp; Settlement</div>
                   <p className="text-xs text-gray-400 leading-relaxed mt-0.5">
                     Automated freight dispatch with real-time tracking, customs clearance, and instant seller settlement upon delivery.
                   </p>

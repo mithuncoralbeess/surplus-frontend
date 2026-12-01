@@ -74,7 +74,7 @@ const CartDrawer: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold !text-black text-black text-base">RFQ Basket</h3>
+                <span className="font-bold !text-black text-black text-base">RFQ Basket</span>
                 <span className="bg-[#e6f7ef] text-[#0f7a61] text-xs font-bold px-2 py-0.5 rounded-full">
                   {items.length} {items.length === 1 ? 'item' : 'items'}
                 </span>
@@ -97,7 +97,7 @@ const CartDrawer: React.FC = () => {
             <div className="w-16 h-16 rounded-2xl bg-gray-100 text-gray-400 flex items-center justify-center mb-4">
               <Package className="w-8 h-8" />
             </div>
-            <h4 className="text-base font-bold !text-black text-black mb-1">Your RFQ basket is empty</h4>
+            <p className="text-base font-bold !text-black text-black mb-1">Your RFQ basket is empty</p>
             <p className="text-xs text-gray-500 max-w-xs mb-6">
               Explore wholesale lots and surplus liquidation products to add them to your quotation request.
             </p>
@@ -146,9 +146,9 @@ const CartDrawer: React.FC = () => {
                           <span className="text-[10px] font-bold text-[#0f7a61] uppercase tracking-wider block">
                             {item.category}
                           </span>
-                          <h4 className="text-xs font-bold text-gray-900 line-clamp-1 group-hover:text-[#0f7a61] transition-colors">
+                          <div className="text-xs font-bold text-gray-900 line-clamp-1 group-hover:text-[#0f7a61] transition-colors">
                             {item.title}
-                          </h4>
+                          </div>
                         </div>
                         <button
                           onClick={() => removeFromCart(item.id)}

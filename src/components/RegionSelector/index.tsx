@@ -72,7 +72,7 @@ const RegionSelector = () => {
           onWheel={(e) => e.stopPropagation()}
         >
           <div className="p-4 bg-gray-50/50">
-            <h3 className="font-semibold !text-black text-black text-[15px] mb-1">{t('selectors.selectRegion', 'Shopping region')}</h3>
+            <div className="font-semibold !text-black text-black text-[15px] mb-1">{t('selectors.selectRegion', 'Shopping region')}</div>
             <p className="text-gray-500 text-xs leading-relaxed">
               {t('selectors.regionSubtitle', 'We prioritize listings and shipping availability from your region.')}
             </p>

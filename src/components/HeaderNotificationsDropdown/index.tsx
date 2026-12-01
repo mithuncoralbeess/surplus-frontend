@@ -190,7 +190,7 @@ export default function HeaderNotificationsDropdown() {
           {/* Header */}
           <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-white sticky top-0 z-10 shrink-0">
             <div className="flex items-center gap-2">
-              <h3 className="text-base font-bold !text-black text-black">Notifications</h3>
+              <div className="text-base font-bold !text-black text-black">Notifications</div>
               {unreadCount > 0 && (
                 <span className="bg-[#e6f7ef] text-[#0f7a61] text-xs font-bold px-2 py-0.5 rounded-full">
                   {unreadCount} new
@@ -263,13 +263,13 @@ export default function HeaderNotificationsDropdown() {
                   {/* Body */}
                   <div className="flex-1 min-w-0 pr-6">
                     <div className="flex items-center gap-1.5">
-                      <h4
+                      <div
                         className={`text-xs leading-tight truncate ${
                           item.read ? 'font-semibold text-gray-800' : 'font-bold text-gray-900'
                         }`}
                       >
                         {item.title}
-                      </h4>
+                      </div>
                       {!item.read && (
                         <span className="w-1.5 h-1.5 rounded-full bg-[#0f7a61] flex-shrink-0" />
                       )}

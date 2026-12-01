@@ -95,9 +95,9 @@ export default function RegionalCategoryGrid() {
               <span className="inline-flex items-center justify-center px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg bg-[#e8f5f1] text-[#0f7a61] font-bold text-[10px] sm:text-xs mb-2 sm:mb-3 group-hover:bg-[#0f7a61] group-hover:text-white transition-colors">
                 {cat.abbr}
               </span>
-              <h3 className="text-xs sm:text-sm md:text-base font-bold !text-black text-black group-hover:text-[#0f7a61] transition-colors leading-snug line-clamp-2">
+              <div className="text-xs sm:text-sm md:text-base font-bold !text-black text-black group-hover:text-[#0f7a61] transition-colors leading-snug line-clamp-2">
                 {cat.name}
-              </h3>
+              </div>
             </div>
             <p className="text-[11px] sm:text-xs text-slate-400 font-medium mt-2 sm:mt-3">
               {cat.count}

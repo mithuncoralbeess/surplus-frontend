@@ -48,7 +48,7 @@ const CurrencySelector = () => {
         >
           <div className="p-3 bg-gray-50/50 flex items-center justify-between">
             <div>
-              <h3 className="font-semibold !text-black text-black text-[14px]">{t('selectors.selectCurrency', 'Select Currency')}</h3>
+              <div className="font-semibold !text-black text-black text-[14px]">{t('selectors.selectCurrency', 'Select Currency')}</div>
               <p className="text-gray-500 text-[11px] mt-0.5">{t('selectors.currencySubtitle', 'All prices update dynamically.')}</p>
             </div>
             {isLiveRates && (

@@ -164,9 +164,9 @@ const Footer = () => {
             
             {/* Column 1 */}
             <div>
-              <h4 className="text-[11px] font-bold !text-white text-white tracking-widest uppercase mb-6">
+              <p className="text-[11px] font-bold !text-white text-white tracking-widest uppercase mb-6">
                 {t('footer.categories', 'Marketplace')}
-              </h4>
+              </p>
               <ul className="flex flex-col gap-4 text-[14px]">
                 <li><FooterLink href="/browse">{t('nav.browse', 'Browse Inventory')}</FooterLink></li>
                 <li><FooterLink href="/buy/lot">{t('megamenu.wholesaleLots', 'Wholesale Lots')}</FooterLink></li>
@@ -176,9 +176,9 @@ const Footer = () => {
 
             {/* Column 2 */}
             <div>
-              <h4 className="text-[11px] font-bold !text-white text-white tracking-widest uppercase mb-6">
+              <p className="text-[11px] font-bold !text-white text-white tracking-widest uppercase mb-6">
                 {t('footer.quickLinks', 'Company')}
-              </h4>
+              </p>
               <ul className="flex flex-col gap-4 text-[14px]">
                 <li><FooterLink href="/about-us">About</FooterLink></li>
                 <li><FooterLink href="/partnership">{t('nav.partner', 'Partner with us')}</FooterLink></li>
@@ -190,9 +190,9 @@ const Footer = () => {
 
             {/* Column 3 */}
             <div>
-              <h4 className="text-[11px] font-bold !text-white text-white tracking-widest uppercase mb-6">
+              <p className="text-[11px] font-bold !text-white text-white tracking-widest uppercase mb-6">
                 Resource
-              </h4>
+              </p>
               <ul className="flex flex-col gap-4 text-[14px]">
                 <li><FooterLink href="/blog">Blogs</FooterLink></li>
                 <li><FooterLink href="/webinars">Webinars</FooterLink></li>
@@ -205,9 +205,9 @@ const Footer = () => {
 
             {/* Column 4 */}
             <div>
-              <h4 className="text-[11px] font-bold !text-white text-white tracking-widest uppercase mb-6">
+              <p className="text-[11px] font-bold !text-white text-white tracking-widest uppercase mb-6">
                 Legal
-              </h4>
+              </p>
               <ul className="flex flex-col gap-4 text-[14px]">
                 <li><FooterLink href="/privacy">{t('footer.privacy', 'Privacy Policy')}</FooterLink></li>
                 <li><FooterLink href="/terms">{t('footer.terms', 'Terms & Conditions')}</FooterLink></li>
@@ -218,9 +218,9 @@ const Footer = () => {
 
             {/* Column 5 */}
             <div>
-              <h4 className="text-[11px] font-bold !text-white text-white tracking-widest uppercase mb-6">
+              <p className="text-[11px] font-bold !text-white text-white tracking-widest uppercase mb-6">
                 {t('common.region', 'Regions')}
-              </h4>
+              </p>
               <ul className="flex flex-col gap-4 text-[14px]">
                 <li><FooterLink href="/uae">UAE</FooterLink></li>
                 <li><FooterLink href="/qatar">Qatar</FooterLink></li>

@@ -516,7 +516,7 @@ export default function CartWidget() {
               {totalUnits.toLocaleString()} Total Units
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold !text-gray-900 text-gray-900 tracking-tight">
             Wholesale RFQ Enquiry Basket
           </h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-1 max-w-2xl">
@@ -587,9 +587,9 @@ export default function CartWidget() {
                             <span className="text-[10px] font-bold text-[#0f7a61] uppercase tracking-wider block">
                               {item.category}
                             </span>
-                            <h3 className="text-sm sm:text-base font-bold text-gray-900 hover:text-[#0f7a61] transition-colors">
+                            <div className="text-sm sm:text-base font-bold text-gray-900 hover:text-[#0f7a61] transition-colors">
                               {item.title}
-                            </h3>
+                            </div>
                           </div>
                           <button
                             type="button"
@@ -721,21 +721,21 @@ export default function CartWidget() {
             <div className="p-4 bg-white rounded-2xl border border-gray-100 shadow-2xs flex items-center gap-3">
               <ShieldCheck className="w-5 h-5 text-[#0f7a61] shrink-0" />
               <div>
-                <h4 className="text-xs font-bold text-gray-900">Verified Vendors</h4>
+                <div className="text-xs font-bold text-gray-900">Verified Vendors</div>
                 <p className="text-[11px] text-gray-500">Stock authenticated &amp; manifests checked</p>
               </div>
             </div>
             <div className="p-4 bg-white rounded-2xl border border-gray-100 shadow-2xs flex items-center gap-3">
               <Truck className="w-5 h-5 text-[#0f7a61] shrink-0" />
               <div>
-                <h4 className="text-xs font-bold text-gray-900">Global Logistics</h4>
+                <div className="text-xs font-bold text-gray-900">Global Logistics</div>
                 <p className="text-[11px] text-gray-500">EXW, FOB, CIF, DDP delivery options</p>
               </div>
             </div>
             <div className="p-4 bg-white rounded-2xl border border-gray-100 shadow-2xs flex items-center gap-3">
               <DollarSign className="w-5 h-5 text-[#0f7a61] shrink-0" />
               <div>
-                <h4 className="text-xs font-bold text-gray-900">Secure Payments</h4>
+                <div className="text-xs font-bold text-gray-900">Secure Payments</div>
                 <p className="text-[11px] text-gray-500">Protected B2B transaction processing</p>
               </div>
             </div>
@@ -746,9 +746,9 @@ export default function CartWidget() {
         <div className="lg:col-span-5 xl:col-span-4 space-y-6">
           {/* Summary Card */}
           <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 space-y-4">
-            <h3 className="font-extrabold text-base text-gray-900 pb-3 border-b border-gray-100">
+            <div className="font-extrabold text-base text-gray-900 pb-3 border-b border-gray-100">
               Quotation Summary
-            </h3>
+            </div>
 
             <div className="space-y-2 text-xs">
               <div className="flex justify-between text-gray-600">
@@ -783,7 +783,7 @@ export default function CartWidget() {
                 <Send className="w-3.5 h-3.5" />
               </div>
               <div>
-                <h3 className="font-bold text-sm text-gray-900">Commercial RFQ Enquiry</h3>
+                <div className="font-bold text-sm text-gray-900">Commercial RFQ Enquiry</div>
                 <p className="text-[11px] text-gray-500">Submit to receive official proforma bid</p>
               </div>
             </div>

@@ -419,7 +419,7 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
                   )}
                 </div>
 
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-gray-900 leading-tight tracking-tight mb-2 sm:mb-3">
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold !text-gray-900 text-gray-900 leading-tight tracking-tight mb-2 sm:mb-3">
                   {title}
                 </h1>
                 

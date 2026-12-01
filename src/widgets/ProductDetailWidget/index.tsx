@@ -488,7 +488,7 @@ export default function ProductDetailWidget({ productId, category, initialProduc
                   )}
                 </div>
 
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-gray-900 leading-tight tracking-tight mb-2 sm:mb-3">
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold !text-gray-900 text-gray-900 leading-tight tracking-tight mb-2 sm:mb-3">
                   {displayTitle}
                 </h1>
 
@@ -773,15 +773,15 @@ export default function ProductDetailWidget({ productId, category, initialProduc
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-gray-200/80">
                   <div className="p-4 sm:p-5 bg-white rounded-2xl border border-gray-200/90 shadow-xs">
-                    <h4 className="font-bold text-gray-900 text-xs sm:text-sm uppercase tracking-wider mb-1">Authenticity</h4>
+                    <div className="font-bold text-gray-900 text-xs sm:text-sm uppercase tracking-wider mb-1">Authenticity</div>
                     <p className="text-xs sm:text-sm text-gray-600">Guaranteed authentic surplus sourced directly from authorized suppliers.</p>
                   </div>
                   <div className="p-4 sm:p-5 bg-white rounded-2xl border border-gray-200/90 shadow-xs">
-                    <h4 className="font-bold text-gray-900 text-xs sm:text-sm uppercase tracking-wider mb-1">Packaging</h4>
+                    <div className="font-bold text-gray-900 text-xs sm:text-sm uppercase tracking-wider mb-1">Packaging</div>
                     <p className="text-xs sm:text-sm text-gray-600">Original manufacturer master cartons or standardized liquidation packaging.</p>
                   </div>
                   <div className="p-4 sm:p-5 bg-white rounded-2xl border border-gray-200/90 shadow-xs">
-                    <h4 className="font-bold text-gray-900 text-xs sm:text-sm uppercase tracking-wider mb-1">Inspection Status</h4>
+                    <div className="font-bold text-gray-900 text-xs sm:text-sm uppercase tracking-wider mb-1">Inspection Status</div>
                     <p className="text-xs sm:text-sm text-gray-600">Grade A pre-screened condition ready for immediate freight dispatch.</p>
                   </div>
                 </div>

@@ -466,9 +466,9 @@ export default function VirtualWarehouseExplorer({
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-gray-900">
+            <div className="text-xs sm:text-sm font-black uppercase tracking-wider text-gray-900">
               Manifest Overview
-            </h3>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -495,9 +495,9 @@ export default function VirtualWarehouseExplorer({
                     </span>
                   </div>
 
-                  <h4 className="font-bold text-gray-900 text-xs sm:text-sm line-clamp-2 leading-snug group-hover:text-[#0a5c48] transition-colors" title={item.product_name}>
+                  <div className="font-bold text-gray-900 text-xs sm:text-sm line-clamp-2 leading-snug group-hover:text-[#0a5c48] transition-colors" title={item.product_name}>
                     {item.product_name}
-                  </h4>
+                  </div>
 
                   {item.model_part_number && (
                     <div className="font-mono text-[10px] text-gray-400 mt-1 truncate">

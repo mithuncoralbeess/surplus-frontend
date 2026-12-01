@@ -2816,7 +2816,7 @@ export default function UserProfileWidget() {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between p-4 rounded-2xl border border-gray-100 bg-gray-50/50 hover:bg-gray-50 transition-colors">
                     <div>
-                      <h4 className="text-sm font-semibold text-gray-900">Email Notifications</h4>
+                      <div className="text-sm font-semibold text-gray-900">Email Notifications</div>
                       <p className="text-xs text-gray-500">Receive proforma quotes and replies directly to {email || 'your email'}.</p>
                     </div>
                     <input 
@@ -2829,7 +2829,7 @@ export default function UserProfileWidget() {
 
                   <div className="flex items-center justify-between p-4 rounded-2xl border border-gray-100 bg-gray-50/50 hover:bg-gray-50 transition-colors">
                     <div>
-                      <h4 className="text-sm font-semibold text-gray-900">RFQ Status Alerts</h4>
+                      <div className="text-sm font-semibold text-gray-900">RFQ Status Alerts</div>
                       <p className="text-xs text-gray-500">Get notified when an RFQ is reviewed, approved, or proforma quote is ready.</p>
                     </div>
                     <input 
@@ -2842,7 +2842,7 @@ export default function UserProfileWidget() {
 
                   <div className="flex items-center justify-between p-4 rounded-2xl border border-gray-100 bg-gray-50/50 hover:bg-gray-50 transition-colors">
                     <div>
-                      <h4 className="text-sm font-semibold text-gray-900">Price Drop Alerts</h4>
+                      <div className="text-sm font-semibold text-gray-900">Price Drop Alerts</div>
                       <p className="text-xs text-gray-500">Alert me when saved liquidation inventory lots drop in payout price.</p>
                     </div>
                     <input 

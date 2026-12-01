@@ -53,7 +53,7 @@ const HeaderCartDropdown: React.FC = () => {
           <div className="p-4 bg-gray-50/70 border-b border-gray-100 flex items-center justify-between">
             <div className="flex items-center space-x-2 rtl:space-x-reverse">
               <Package className="w-4 h-4 text-[#0f7a61]" />
-              <h3 className="font-semibold !text-black text-black text-[15px]">{t('cartDropdown.rfqBasket', 'RFQ Basket')}</h3>
+              <span className="font-semibold !text-black text-black text-[15px]">{t('cartDropdown.rfqBasket', 'RFQ Basket')}</span>
               <span className="bg-[#e6f7ef] text-[#0f7a61] text-xs font-bold px-2 py-0.5 rounded-full">
                 {items.length} {items.length === 1 ? t('cartDropdown.item', 'item') : t('cartDropdown.items', 'items')}
               </span>
@@ -103,9 +103,9 @@ const HeaderCartDropdown: React.FC = () => {
                         <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
                           {item.category}
                         </span>
-                        <h4 className="text-xs font-semibold text-gray-900 truncate mb-1">
+                        <div className="text-xs font-semibold text-gray-900 truncate mb-1">
                           {item.title}
-                        </h4>
+                        </div>
                         <div className="flex items-center justify-between text-xs">
                           <span className="text-gray-500 font-medium">Qty: {item.quantity} units</span>
                           <span className="font-bold text-[#0f7a61]">

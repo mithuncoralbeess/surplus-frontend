@@ -667,9 +667,9 @@ const BrowseSearchBanner = () => {
                                     SKU: {item.sku}
                                   </span>
                                 </div>
-                                <h4 className="text-sm font-semibold text-gray-900 group-hover:text-[#0f7a61] truncate">
+                                <div className="text-sm font-semibold text-gray-900 group-hover:text-[#0f7a61] truncate">
                                   {item.title}
-                                </h4>
+                                </div>
                               </div>
                             </div>
 

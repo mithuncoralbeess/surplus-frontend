@@ -46,9 +46,9 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
           />
         </div>
         <div>
-          <h3 className="font-bold !text-black text-black text-[14px] leading-tight">
+          <div className="font-bold !text-black text-black text-[14px] leading-tight">
             {name}
-          </h3>
+          </div>
           <p className="text-[12px] text-gray-600 mt-0.5">
             {role}, <span className="font-medium text-gray-800">{company}</span>
           </p>

@@ -47,7 +47,7 @@ export default function ToastContainer({ toasts, onDismiss }: ToastContainerProp
             <div className="flex items-start gap-3">
               <div className="pt-0.5">{iconElem}</div>
               <div className="flex-1 min-w-0 pr-2">
-                <h4 className="text-sm font-bold leading-tight text-gray-900">{toast.title}</h4>
+                <div className="text-sm font-bold leading-tight text-gray-900">{toast.title}</div>
                 {toast.message && (
                   <p className="mt-1 text-xs text-gray-600 leading-relaxed break-words">
                     {toast.message}
