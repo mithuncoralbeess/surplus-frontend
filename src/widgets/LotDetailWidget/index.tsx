@@ -427,7 +427,7 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
                   )}
                 </div>
 
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold !text-gray-900 text-gray-900 leading-tight tracking-tight mb-2 sm:mb-3">
+                <h1 className="!text-2xl sm:!text-[28px] lg:!text-[32px] !font-extrabold !text-gray-900 text-gray-900 leading-tight tracking-tight mb-2 sm:mb-3">
                   {title}
                 </h1>
                 
@@ -468,7 +468,7 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
                     </div>
                     <div className="flex items-baseline justify-between gap-4 flex-wrap">
                       <div>
-                        <span className="text-2xl sm:text-3xl font-black text-[#0f7a61] leading-tight block">
+                        <span className="text-xl sm:text-2xl lg:text-[28px] font-black text-[#0f7a61] leading-tight block">
                           Open for Offers
                         </span>
                         <p className="text-xs text-gray-600 font-medium mt-1">
@@ -500,11 +500,11 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
                       )}
                     </div>
                     <div className="flex items-baseline gap-2.5 sm:gap-3 flex-wrap">
-                      <span suppressHydrationWarning className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0f7a61]">
+                      <span suppressHydrationWarning className="text-xl sm:text-2xl lg:text-[30px] font-black text-[#0f7a61]">
                         {formatPrice(displayPrice, lotCurrencyCode)}
                       </span>
                       {displayMsrp > displayPrice && (
-                        <span suppressHydrationWarning className="text-sm sm:text-base text-gray-500 line-through font-semibold">
+                        <span suppressHydrationWarning className="text-xs sm:text-sm text-gray-500 line-through font-semibold">
                           MSRP {formatPrice(displayMsrp, lotCurrencyCode)}
                         </span>
                       )}

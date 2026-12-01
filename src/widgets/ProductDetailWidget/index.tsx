@@ -489,7 +489,7 @@ export default function ProductDetailWidget({ productId, category, initialProduc
                   )}
                 </div>
 
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold !text-gray-900 text-gray-900 leading-tight tracking-tight mb-2 sm:mb-3">
+                <h1 className="!text-2xl sm:!text-[28px] lg:!text-[32px] !font-extrabold !text-gray-900 text-gray-900 leading-tight tracking-tight mb-2 sm:mb-3">
                   {displayTitle}
                 </h1>
 
@@ -525,12 +525,12 @@ export default function ProductDetailWidget({ productId, category, initialProduc
                 <div>
                   <div className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Price</div>
                   <div className="flex items-baseline gap-2.5 sm:gap-3 flex-wrap">
-                    <span suppressHydrationWarning className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0f7a61]">
+                    <span suppressHydrationWarning className="text-xl sm:text-2xl lg:text-[30px] font-black text-[#0f7a61]">
                       {formatPrice(unitPrice, currencyCode)}
                     </span>
                     <span className="text-xs sm:text-sm text-gray-500 font-bold">/ unit</span>
                     {msrpPrice && msrpPrice > unitPrice && (
-                      <span suppressHydrationWarning className="text-sm sm:text-base text-gray-500 line-through font-semibold">
+                      <span suppressHydrationWarning className="text-xs sm:text-sm text-gray-500 line-through font-semibold">
                         MSRP {formatPrice(msrpPrice, currencyCode)}
                       </span>
                     )}
@@ -588,7 +588,7 @@ export default function ProductDetailWidget({ productId, category, initialProduc
                   {/* Computed Price */}
                   <div className="text-right">
                     <span className="text-[10px] sm:text-xs md:text-sm text-gray-400 block font-medium">Subtotal ({quantity} units):</span>
-                    <span suppressHydrationWarning className="text-xl sm:text-2xl md:text-3xl lg:text-3xl xl:text-4xl font-black text-gray-900">
+                    <span suppressHydrationWarning className="text-lg sm:text-xl md:text-2xl xl:text-[28px] font-black text-gray-900">
                       {formatPrice(totalPrice, currencyCode)}
                     </span>
                   </div>
