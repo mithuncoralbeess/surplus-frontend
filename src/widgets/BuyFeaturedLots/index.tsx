@@ -57,6 +57,7 @@ export default function BuyFeaturedLots({ defaultMode = 'product' }: BuyFeatured
   const [lots, setLots] = useState<LotItem[]>([]);
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [visibleProductCount, setVisibleProductCount] = useState<number>(20);
 
   // Interactive UI State
   const [selectedLotForManifest, setSelectedLotForManifest] = useState<LotItem | null>(null);
@@ -202,6 +203,11 @@ export default function BuyFeaturedLots({ defaultMode = 'product' }: BuyFeatured
     fetchData();
   }, [fetchData]);
 
+  // Reset visible count back to initial 20 whenever filters, category, search, or sort change
+  useEffect(() => {
+    setVisibleProductCount(20);
+  }, [purchaseMode, selectedCategory, debouncedSearch, sortBy, minPrice, maxPrice, selectedCondition, selectedCountry, minDiscount, moqFilter, selectedCuration]);
+
   // Filter & Sort Dynamic Products
   const sortedProducts = useMemo(() => {
     let filtered = products.filter(product => {
@@ -271,6 +277,12 @@ export default function BuyFeaturedLots({ defaultMode = 'product' }: BuyFeatured
       return 0;
     });
   }, [products, sortBy, minPrice, maxPrice, selectedCondition, selectedCountry, minDiscount, moqFilter, selectedCuration]);
+
+  const displayedProducts = useMemo(
+    () => sortedProducts.slice(0, visibleProductCount),
+    [sortedProducts, visibleProductCount]
+  );
+  const remainingProductsCount = Math.max(0, sortedProducts.length - displayedProducts.length);
 
   // Filter & Sort Dynamic Lots
   const sortedLots = useMemo(() => {
@@ -825,16 +837,35 @@ export default function BuyFeaturedLots({ defaultMode = 'product' }: BuyFeatured
               </div>
             ) : sortedProducts.length > 0 ? (
               /* Dynamic Products from API */
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {sortedProducts.map((product) => (
-                  <div key={product.id} className="h-full">
-                    <ProductCard 
-                      {...product} 
-                      isLoading={false} 
-                    />
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {displayedProducts.map((product) => (
+                    <div key={product.id} className="h-full">
+                      <ProductCard 
+                        {...product} 
+                        isLoading={false} 
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                {remainingProductsCount > 0 && (
+                  <div className="mt-10 flex flex-col items-center gap-3">
+                    <p className="text-xs sm:text-sm text-slate-500 font-medium">
+                      Showing <strong className="text-slate-900">{displayedProducts.length}</strong> of{' '}
+                      <strong className="text-slate-900">{sortedProducts.length}</strong> products
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setVisibleProductCount((prev) => prev + 8)}
+                      className="inline-flex items-center gap-2 px-8 py-3 bg-[#0a5c48] hover:bg-[#074737] text-white rounded-full text-xs sm:text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
+                    >
+                      <span>Load More (+{Math.min(8, remainingProductsCount)})</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
                   </div>
-                ))}
-              </div>
+                )}
+              </>
             ) : (
               /* Empty State */
               <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 max-w-lg mx-auto shadow-xs">
