@@ -39,7 +39,7 @@ export default function TermsConditionsWidget() {
             <div className="bg-[#e0f0e9]/50 border border-[#0a5c48]/20 rounded-2xl p-6 sm:p-8">
               <div className="flex items-center gap-3 mb-3 text-[#0a5c48]">
                 <Scale className="w-6 h-6 shrink-0" />
-                <h2 className="text-xl font-bold text-gray-900">User Agreement Summary</h2>
+                <h3 className="text-xl font-bold !text-gray-900 text-gray-900">User Agreement Summary</h3>
               </div>
               <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
                 Welcome to Surplus Market. By accessing or registering on our site as a prospective buyer or seller, you agree to comply with and be bound by the following Terms and Conditions. These terms establish the legal rights, listing accuracy guidelines, and operational standards required for trading surplus assets on our marketplace.

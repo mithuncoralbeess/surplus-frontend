@@ -130,18 +130,18 @@ const CuratedProducts: React.FC<CuratedProductsProps> = ({ initialProducts = [],
   const content = (
     <>
       {/* Header Area */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6 sm:mb-8">
         <div>
           <span className="inline-block bg-[#e8f5f1] text-[#0f7a61] text-xs font-bold px-3 py-1 rounded-full mb-2">
             {t('curated.badge', 'Verified Surplus')}
           </span>
-          <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-[34px] font-black !text-black text-black tracking-tight">
+          <h2 className="text-4xl md:text-5xl font-bold !text-black text-black tracking-tight">
             {t('curated.title', 'Top Liquidated Inventory Products')}
           </h2>
         </div>
 
         {/* Tabs */}
-        <div className="flex items-center bg-[#f1f5f9] border border-slate-200/60 rounded-xl p-1 self-start sm:self-auto max-w-full overflow-x-auto no-scrollbar">
+        <div className="flex items-center bg-[#f1f5f9] border border-slate-200/60 rounded-xl p-1 self-start lg:self-auto shrink-0 max-w-full overflow-x-auto no-scrollbar">
           {TABS.map((tab) => (
             <button
               key={tab}

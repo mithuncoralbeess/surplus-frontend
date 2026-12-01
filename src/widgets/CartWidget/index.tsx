@@ -468,7 +468,7 @@ export default function CartWidget() {
           <div className="w-20 h-20 rounded-3xl bg-[#e6f7ef] text-[#0f7a61] flex items-center justify-center mx-auto mb-6 shadow-xs">
             <ShoppingBag className="w-10 h-10" />
           </div>
-          <h2 className="text-2xl font-black text-gray-900 mb-2">Your RFQ Basket is Empty</h2>
+          <h3 className="text-2xl font-black !text-gray-900 text-gray-900 mb-2">Your RFQ Basket is Empty</h3>
           <p className="text-sm text-gray-500 mb-8 max-w-sm mx-auto">
             You haven&apos;t added any surplus items or liquidation lots yet. Browse verified inventory to request competitive wholesale quotes.
           </p>

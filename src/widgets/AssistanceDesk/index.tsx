@@ -303,9 +303,9 @@ export default function AssistanceDesk() {
               {activeTab === 'request-product' && (
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div>
-                    <h2 className="text-xl sm:text-2xl font-bold !text-black text-black">
+                    <h3 className="text-xl sm:text-2xl font-bold !text-black text-black">
                       Request a Product
-                    </h2>
+                    </h3>
                     <p className="text-xs sm:text-sm text-gray-500 mt-1">
                       Can't find what you need? Tell us and we'll source it for you.
                     </p>
@@ -473,9 +473,9 @@ export default function AssistanceDesk() {
               {activeTab === 'report-issue' && (
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div>
-                    <h2 className="text-xl sm:text-2xl font-bold !text-black text-black">
+                    <h3 className="text-xl sm:text-2xl font-bold !text-black text-black">
                       Report an Issue
-                    </h2>
+                    </h3>
                     <p className="text-xs sm:text-sm text-gray-500 mt-1">
                       Encountered a problem or technical glitch? Tell us so our team can resolve it.
                     </p>
@@ -618,9 +618,9 @@ export default function AssistanceDesk() {
               {activeTab === 'suggest-feature' && (
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div>
-                    <h2 className="text-xl sm:text-2xl font-bold !text-black text-black">
+                    <h3 className="text-xl sm:text-2xl font-bold !text-black text-black">
                       Suggest a Feature
-                    </h2>
+                    </h3>
                     <p className="text-xs sm:text-sm text-gray-500 mt-1">
                       Have an idea to make Surplus Market better? Help shape our product roadmap.
                     </p>
@@ -769,9 +769,9 @@ export default function AssistanceDesk() {
 
                   {/* Heading & Subtitle */}
                   <div className="space-y-3">
-                    <h2 className="text-2xl sm:text-3xl font-extrabold !text-black text-black">
+                    <h3 className="text-2xl sm:text-3xl font-extrabold !text-black text-black">
                       Need Help with Your Order?
-                    </h2>
+                    </h3>
                     <p className="text-sm sm:text-base text-gray-600 leading-relaxed max-w-md mx-auto font-normal">
                       Stuck with something? Tap below to chat with our support team on WhatsApp - we're here to help!
                     </p>

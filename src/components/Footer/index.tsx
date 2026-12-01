@@ -93,9 +93,9 @@ const Footer = () => {
         {/* Newsletter Section */}
         <div className="py-12 border-b border-gray-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           <div>
-            <h2 className="text-2xl font-bold !text-white text-white mb-2">
+            <h3 className="text-2xl font-bold !text-white text-white mb-2">
               {t('footer.newsletterTitle', 'Never miss a deal! Subscribe to Surplus Newsletter.')}
-            </h2>
+            </h3>
             <p className="text-[15px] text-gray-300">
               {t('footer.newsletterSubtitle', 'New arrivals, wholesale lots and price drops - straight to your inbox.')}
             </p>

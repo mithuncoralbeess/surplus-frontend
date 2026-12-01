@@ -1695,7 +1695,7 @@ export default function UserProfileWidget() {
             {activeTab === 'profile' && (
               <form onSubmit={handleSaveProfile} className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm space-y-8">
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900 mb-1">Personal Details</h2>
+                  <h3 className="text-xl font-bold !text-gray-900 text-gray-900 mb-1">Personal Details</h3>
                   <p className="text-gray-500 text-xs">Manage your personal contact info and credentials.</p>
                   
                   {saveError && (
@@ -2051,7 +2051,7 @@ export default function UserProfileWidget() {
                     <div className="h-px bg-gray-100"></div>
 
                     <div>
-                      <h2 className="text-xl font-bold text-gray-900 mb-1">Business & Company Details</h2>
+                      <h3 className="text-xl font-bold !text-gray-900 text-gray-900 mb-1">Business & Company Details</h3>
                       <p className="text-gray-500 text-xs">Verified tax & business registration details.</p>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
@@ -2130,7 +2130,7 @@ export default function UserProfileWidget() {
               <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                   <div>
-                    <h2 className="text-xl font-bold text-gray-900">RFQ & Quote History</h2>
+                    <h3 className="text-xl font-bold !text-gray-900 text-gray-900">RFQ & Quote History</h3>
                     <p className="text-gray-500 text-xs mt-0.5">Track submitted quotation requests, line items, and seller responses.</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -2236,7 +2236,7 @@ export default function UserProfileWidget() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="text-xl font-bold text-gray-900">Product & Lot Submissions</h2>
+                      <h3 className="text-xl font-bold !text-gray-900 text-gray-900">Product & Lot Submissions</h3>
                       <span className="bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
                         <Clock className="w-3 h-3 text-amber-700" /> Pending Curation ({submissionsList.length})
                       </span>
@@ -2530,7 +2530,7 @@ export default function UserProfileWidget() {
                 {/* Header Actions */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                   <div>
-                    <h2 className="text-xl font-bold text-gray-900">Live Surplus Inventory</h2>
+                    <h3 className="text-xl font-bold !text-gray-900 text-gray-900">Live Surplus Inventory</h3>
                     <p className="text-gray-500 text-xs mt-0.5">Manage your active single product listings and wholesale lot batches listed on the live marketplace.</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -2738,7 +2738,7 @@ export default function UserProfileWidget() {
               <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm">
                 <div className="flex items-center justify-between mb-6">
                   <div>
-                    <h2 className="text-xl font-bold text-gray-900">Saved Deals</h2>
+                    <h3 className="text-xl font-bold !text-gray-900 text-gray-900">Saved Deals</h3>
                     <p className="text-gray-500 text-xs mt-0.5">Bookmarked inventory lots and products for easy reference and rapid ordering.</p>
                   </div>
                   <Link href="/browse" className="bg-[#0f7a61] hover:bg-[#0c6651] text-white font-semibold text-xs px-4 py-2 rounded-full transition-colors shadow-sm">
@@ -2809,7 +2809,7 @@ export default function UserProfileWidget() {
             {activeTab === 'settings' && (
               <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm space-y-8">
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900 mb-1">Account & Notification Settings</h2>
+                  <h3 className="text-xl font-bold !text-gray-900 text-gray-900 mb-1">Account & Notification Settings</h3>
                   <p className="text-gray-500 text-xs">Configure alerts, data exports, and security preferences.</p>
                 </div>
 

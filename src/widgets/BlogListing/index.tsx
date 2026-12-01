@@ -232,9 +232,9 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
                   </div>
 
                   <Link href={`/blog/${featuredPost.slug}`} className="block group/featured">
-                    <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold !text-black text-black leading-snug mb-3 sm:mb-4 hover:!text-[#0a5c48] group-hover/featured:!text-[#0a5c48] transition-colors">
+                    <h3 className="text-xl sm:text-2xl lg:text-3xl font-extrabold !text-black text-black leading-snug mb-3 sm:mb-4 hover:!text-[#0a5c48] group-hover/featured:!text-[#0a5c48] transition-colors">
                       {featuredPost.title}
-                    </h2>
+                    </h3>
                   </Link>
 
                   <p className="text-gray-600 text-xs sm:text-sm md:text-base leading-relaxed mb-6 line-clamp-3">

@@ -284,9 +284,9 @@ const HomeBanner = () => {
                       <BarChart2 className="w-6 h-6 text-accent" />
                     </div>
                     <div>
-                      <h2 className="text-[16px] text-white font-medium leading-tight mb-1">
+                      <h3 className="text-[16px] text-white font-medium leading-tight mb-1">
                         Live Market Intelligence
-                      </h2>
+                      </h3>
                       <p className="text-dashboard-text text-[12px] xxl:text-xs font-bold tracking-wider uppercase">
                         Operating Dashboard
                       </p>

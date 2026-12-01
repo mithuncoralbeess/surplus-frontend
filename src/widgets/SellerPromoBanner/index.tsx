@@ -11,7 +11,7 @@ const SellerPromoBanner = () => {
         >
 
           {/* Left Side Content */}
-          <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-6 w-full md:w-auto">
+          <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-6 w-full flex-1 min-w-0">
 
             {/* Icon */}
             <div className="flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white/10 flex items-center justify-center">
@@ -19,7 +19,7 @@ const SellerPromoBanner = () => {
             </div>
 
             {/* Text Content */}
-            <div className="flex flex-col">
+            <div className="flex flex-col min-w-0 flex-1">
 
               {/* Badge / Subheading */}
               <div className="flex items-center gap-2 mb-2">

@@ -35,7 +35,7 @@ export default function WarrantyPolicyWidget() {
             <div className="bg-[#e0f0e9]/50 border border-[#0a5c48]/20 rounded-2xl p-6 sm:p-8">
               <div className="flex items-center gap-3 mb-3 text-[#0a5c48]">
                 <ShieldCheck className="w-6 h-6 shrink-0" />
-                <h2 className="text-xl font-bold text-gray-900">Service and Warranty Overview</h2>
+                <h3 className="text-xl font-bold !text-gray-900 text-gray-900">Service and Warranty Overview</h3>
               </div>
               <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
                 This Service and Warranty Policy outlines the terms and conditions under which our products are serviced and the warranty period associated with each product. By using our services or purchasing our products, you agree to these terms.

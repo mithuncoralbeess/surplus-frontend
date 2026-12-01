@@ -144,9 +144,9 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
   const content = (
     <>
       {/* Header Area */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6 sm:mb-8">
         <div>
-          <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-[34px] font-black !text-black text-black tracking-tight mb-2">
+          <h2 className="text-4xl md:text-5xl font-bold !text-black text-black tracking-tight mb-2">
             {t('palletDeals.title', 'Full Lots & Pallet Deals')}
           </h2>
           <p className="text-xs sm:text-sm md:text-base text-slate-500 max-w-2xl leading-relaxed">
@@ -155,7 +155,7 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
         </div>
 
         {/* Tabs */}
-        <div className="flex items-center bg-[#f1f5f9] border border-slate-200/60 rounded-xl p-1 self-start sm:self-auto shrink-0 max-w-full overflow-x-auto no-scrollbar">
+        <div className="flex items-center bg-[#f1f5f9] border border-slate-200/60 rounded-xl p-1 self-start lg:self-auto shrink-0 max-w-full overflow-x-auto no-scrollbar">
           {TABS.map((tab) => (
             <button
               key={tab}

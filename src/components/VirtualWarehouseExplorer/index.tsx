@@ -297,9 +297,9 @@ export default function VirtualWarehouseExplorer({
               60 FPS SKU Grid
             </span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">
+          <h3 className="text-xl sm:text-2xl font-black !text-gray-900 text-gray-900 tracking-tight">
             Itemized Manifest Overview
-          </h2>
+          </h3>
           <p className="text-xs sm:text-sm text-gray-500 max-w-2xl leading-relaxed">
             Full item-level ledger with verified product details, categories, subcategories, and available quantities.
           </p>

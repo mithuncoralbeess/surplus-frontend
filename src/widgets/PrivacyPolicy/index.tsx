@@ -39,7 +39,7 @@ export default function PrivacyPolicyWidget() {
             <div className="bg-[#e0f0e9]/50 border border-[#0a5c48]/20 rounded-2xl p-6 sm:p-8">
               <div className="flex items-center gap-3 mb-3 text-[#0a5c48]">
                 <ShieldCheck className="w-6 h-6 shrink-0" />
-                <h2 className="text-xl font-bold text-gray-900">Our Privacy Commitment</h2>
+                <h3 className="text-xl font-bold !text-gray-900 text-gray-900">Our Privacy Commitment</h3>
               </div>
               <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
                 Surplus Market ("we," "our," or "us") is committed to protecting the privacy and security of your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you interact with our website, mobile application, and services (collectively, the "Services").

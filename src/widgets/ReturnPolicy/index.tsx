@@ -39,7 +39,7 @@ export default function ReturnPolicyWidget() {
             <div className="bg-[#e0f0e9]/50 border border-[#0a5c48]/20 rounded-2xl p-6 sm:p-8">
               <div className="flex items-center gap-3 mb-3 text-[#0a5c48]">
                 <RotateCcw className="w-6 h-6 shrink-0" />
-                <h2 className="text-xl font-bold text-gray-900">Return Commitment</h2>
+                <h3 className="text-xl font-bold !text-gray-900 text-gray-900">Return Commitment</h3>
               </div>
               <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
                 This Return Policy outlines the conditions and processes for returning products purchased from Surplus Market. By purchasing from our website, you agree to these terms.

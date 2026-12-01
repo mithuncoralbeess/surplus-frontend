@@ -162,9 +162,9 @@ const BrowseResults = () => {
               </span>
             </div>
 
-            <h2 className="text-xl md:text-2xl font-extrabold text-gray-900 tracking-tight">
+            <h3 className="text-xl md:text-2xl font-extrabold !text-gray-900 text-gray-900 tracking-tight">
               Results for <span className="text-[#0a5c48]">&quot;{trimmedQuery}&quot;</span>
-            </h2>
+            </h3>
 
             <p className="text-sm text-gray-500 mt-1">
               {isSearching ? (

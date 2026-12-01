@@ -45,13 +45,8 @@ $heading-font-sizes: (
     xl: rem(50),
     xxl: rem(54),
     xxxl: rem(58)),
-  h2: (base: 28px,
-    sm: 32px,
-    md: 36px,
-    lg: rem(40),
-    xl: rem(44),
-    xxl: rem(48),
-    xxxl: rem(52)),
+  h2: (base: 2.25rem,
+    md: 3rem),
   h3: (base: 24px,
     sm: 28px,
     md: 32px,
@@ -117,6 +112,17 @@ h6,
         }
       }
     }
+  }
+}
+
+h2,
+.h2 {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.15;
+
+  @media (min-width: 768px) {
+    font-size: 3rem;
   }
 }
 

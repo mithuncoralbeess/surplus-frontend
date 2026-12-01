@@ -604,7 +604,7 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
           <div className="flex items-center justify-between pb-3 border-b border-gray-100 flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4 text-[#0f7a61]" />
-              <h2 className="text-base sm:text-lg font-extrabold text-gray-900">Lot Specifications & Verification Notes</h2>
+              <h3 className="text-base sm:text-lg font-extrabold !text-gray-900 text-gray-900">Lot Specifications & Verification Notes</h3>
             </div>
           </div>
 
