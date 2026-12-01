@@ -291,10 +291,10 @@ export function mapApiProductToProductItem(item: any, index: number): ProductIte
     rawImages = [primaryImage];
   }
 
-  const categoryName = extractStringValue(item.category || item.category_name, 'General Inventory');
+  const categoryName = extractStringValue(item.category || item.category_name, '');
   const subCategoryName = extractStringValue(item.subcategory || item.subCategory, '');
   const brandName = extractStringValue(item.brand_name || item.brand || item.manufacturer, '');
-  const conditionName = extractStringValue(item.condition || item.stock_condition, 'Brand New Surplus');
+  const conditionName = extractStringValue(item.condition || item.stock_condition, '');
 
   const rawCountry = extractStringValue(item.inventory_country || item.country, '');
   const rawLocation = extractStringValue(item.inventory_location || item.location, '');
@@ -309,9 +309,9 @@ export function mapApiProductToProductItem(item: any, index: number): ProductIte
   } else if (inventoryCity) {
     resolvedLocation = inventoryCity;
   } else {
-    resolvedLocation = rawLocation || 'Dubai, UAE';
+    resolvedLocation = rawLocation;
   }
-  const locationName = inventoryCountry || resolvedLocation || 'Dubai, UAE';
+  const locationName = inventoryCountry || resolvedLocation;
 
   const rawOffer = item.offer !== undefined && item.offer !== null && String(item.offer).trim() !== '' ? String(item.offer).trim() : undefined;
   const discountTarget = liquidatingPrice > 0 ? liquidatingPrice : price;
@@ -380,9 +380,9 @@ export function mapApiProductToProductItem(item: any, index: number): ProductIte
     previousPrice: previousPrice > 0 ? previousPrice : (msrpPrice > 0 ? msrpPrice : undefined),
     msrp: msrpPrice > 0 ? msrpPrice : undefined,
     currency: 'USD',
-    moq: Math.max(1, Number(item.moq ?? item.minimum_order_quantity ?? item.min_qty ?? 1)),
-    estQty: Number(item.quantity || item.estQty || item.available_qty || item.stock || 100),
-    quantity: Number(item.quantity || item.estQty || item.available_qty || item.stock || 100),
+    moq: Number(item.moq ?? item.minimum_order_quantity ?? item.min_qty ?? 0),
+    estQty: Number(item.quantity ?? item.estQty ?? item.available_qty ?? item.stock ?? 0),
+    quantity: Number(item.quantity ?? item.estQty ?? item.available_qty ?? item.stock ?? 0),
     image: primaryImage,
     images: rawImages,
     isCertified: Boolean(item.third_party_certificate ?? item.certificate ?? item.isCertified ?? item.is_certified ?? false),
@@ -481,14 +481,14 @@ export function mapApiLotToLotItem(raw: any, index: number): LotItem {
   const discountTarget = liquidationPrice > 0 ? liquidationPrice : price;
   const discount = !isOpenForOffers && msrp > discountTarget && msrp > 0 ? Math.round(((msrp - discountTarget) / msrp) * 100) : 0;
 
-  let categoryName = 'General Inventory';
+  let categoryName = '';
   if (Array.isArray(item.category_allocations) && item.category_allocations.length > 0) {
     categoryName = item.category_allocations[0]?.category_name || categoryName;
   } else if (item.category) {
-    categoryName = extractStringValue(item.category, 'General Inventory');
+    categoryName = extractStringValue(item.category, '');
   }
 
-  const conditionName = extractStringValue(item.condition, 'New');
+  const conditionName = extractStringValue(item.condition, '');
 
   const rawCountry = extractStringValue(item.inventory_country || item.country, '');
   const rawLoc = extractStringValue(item.inventory_location || item.location, '');
@@ -502,7 +502,7 @@ export function mapApiLotToLotItem(raw: any, index: number): LotItem {
   } else if (inventoryCity) {
     resolvedLocation = inventoryCity;
   } else {
-    resolvedLocation = rawLoc || 'Dubai, UAE';
+    resolvedLocation = rawLoc;
   }
   const locationName = resolvedLocation;
 
@@ -549,16 +549,16 @@ export function mapApiLotToLotItem(raw: any, index: number): LotItem {
       : (Array.isArray(item.manifest_items) ? item.manifest_items : []));
 
   const unitsCount = Number(
-    item.units ||
-    item.total_units_quantity ||
-    item.total_units ||
-    item.quantity ||
+    item.units ??
+    item.total_units_quantity ??
+    item.total_units ??
+    item.quantity ??
     (productsList.length > 0
-      ? productsList.reduce((acc: number, p: any) => acc + Number(p.available_quantity || p.quantity || 1), 0)
-      : 100)
+      ? productsList.reduce((acc: number, p: any) => acc + Number(p.available_quantity || p.quantity || 0), 0)
+      : 0)
   );
 
-  const palletsCount = Number(item.pallets || item.pallet_count || 1);
+  const palletsCount = Number(item.pallets ?? item.pallet_count ?? 0);
   const distinctSkus = Number(item.number_of_distinct_skus || productsList.length);
 
   let manifestUrl = item.file_url || item.file || '';

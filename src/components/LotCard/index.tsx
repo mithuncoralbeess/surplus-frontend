@@ -253,11 +253,11 @@ const LotCard: React.FC<LotCardProps> = ({
     return '';
   };
 
-  const inventoryCountryText = explicitCountry || detectCountryFromText(rawLocationString) || rawLocationString || 'Warehouse';
+  const inventoryCountryText = explicitCountry || detectCountryFromText(rawLocationString) || rawLocationString;
 
   const categoryText = typeof category === 'object' && category !== null
-    ? (category as any).name || (category as any).title || 'Surplus Lot'
-    : String(category || 'Surplus Lot');
+    ? (category as any).name || (category as any).title || ''
+    : String(category || '');
 
   const lotIdText = String(id || 'LOT');
   const lotLink = createLotUrl(title || lotIdText, lotIdText);
@@ -348,22 +348,32 @@ const LotCard: React.FC<LotCardProps> = ({
         )}
 
         {/* Specs Grid */}
-        <div className="mt-auto space-y-2 mb-4">
-          <div className="flex items-center justify-between text-[11px] xl:text-[13px]">
-            <span className="text-gray-900">Total Units</span>
-            <span suppressHydrationWarning className="font-bold text-black">
-              {units > 0 ? units.toLocaleString('en-US') : 'Bulk Batch'}
-            </span>
+        {(units > 0 || pallets > 0) && (
+          <div className="mt-auto space-y-2 mb-4">
+            {units > 0 && (
+              <>
+                <div className="flex items-center justify-between text-[11px] xl:text-[13px]">
+                  <span className="text-gray-900">Total Units</span>
+                  <span suppressHydrationWarning className="font-bold text-black">
+                    {units.toLocaleString('en-US')}
+                  </span>
+                </div>
+                <div className="h-px w-full bg-gray-100"></div>
+              </>
+            )}
+            {pallets > 0 && (
+              <>
+                <div className="flex items-center justify-between text-[11px] xl:text-[13px]">
+                  <span className="text-gray-900">Pallets</span>
+                  <span suppressHydrationWarning className="font-bold text-black">
+                    {pallets} {pallets === 1 ? 'Pallet' : 'Pallets'}
+                  </span>
+                </div>
+                <div className="h-px w-full bg-gray-100"></div>
+              </>
+            )}
           </div>
-          <div className="h-px w-full bg-gray-100"></div>
-          <div className="flex items-center justify-between text-[11px] xl:text-[13px]">
-            <span className="text-gray-900">Pallets</span>
-            <span suppressHydrationWarning className="font-bold text-black">
-              {pallets || 1} {pallets === 1 ? 'Pallet' : 'Pallets'}
-            </span>
-          </div>
-          <div className="h-px w-full bg-gray-100"></div>
-        </div>
+        )}
 
         {/* Price Row */}
         <div className="mb-4">

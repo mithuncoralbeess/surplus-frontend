@@ -216,11 +216,11 @@ const ProductCard: React.FC<ProductCardProps> = ({
 
   // Always prioritize explicit inventory country over raw warehouse location string
   const detectedCountry = detectCountryFromText(rawLocation) || detectCountryFromText(cityStr);
-  const displayLocation = explicitCountry || detectedCountry || rawLocation || 'Dubai, UAE';
+  const displayLocation = explicitCountry || detectedCountry || rawLocation;
 
   const categoryText = typeof category === 'object' && category !== null
-    ? (category as any).name || (category as any).title || (category as any).slug || 'General'
-    : String(category || 'General');
+    ? (category as any).name || (category as any).title || (category as any).slug || ''
+    : String(category || '');
 
   const cardTitle = (rest as any)?.seo?.h1 || (rest as any)?.seo?.product_title || title;
   const productLink = (rest as any)?.seo?.url || (rest as any)?.url || createProductUrl(categoryText, cardTitle || sku || id, sku || id);

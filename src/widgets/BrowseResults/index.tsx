@@ -255,8 +255,8 @@ const BrowseResults = () => {
                       image={item.image}
                       title={item.title}
                       condition={item.condition}
-                      units={item.totalUnits || item.estQty || 1}
-                      pallets={Number(item.pallets || item.pallet_count) || Math.max(1, Math.round((item.totalUnits || item.estQty || 1) / 50))}
+                      units={item.totalUnits ?? item.estQty ?? 0}
+                      pallets={Number(item.pallets ?? item.pallet_count ?? 0)}
                       price={item.price}
                       msrp={item.retailPrice}
                       originalPrice={item.retailPrice}
@@ -285,8 +285,8 @@ const BrowseResults = () => {
                     image={item.image}
                     category={item.category}
                     title={item.title}
-                    moq={item.moq || 1}
-                    estQty={item.estQty || item.totalUnits || 1}
+                    moq={item.moq ?? 0}
+                    estQty={item.estQty ?? item.totalUnits ?? 0}
                     price={item.price}
                     originalPrice={item.retailPrice}
                     offer={item.discountPercent >= 10 ? `${item.discountPercent}% DROP` : undefined}

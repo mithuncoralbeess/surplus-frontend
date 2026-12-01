@@ -1,4 +1,4 @@
-import { SURPLUS_INVENTORY, SurplusItem } from '../data/surplusInventory';
+import type { SurplusItem } from '../data/surplusInventory';
 import { convertToUsd } from './currency';
 
 export interface ParsedAiIntent {
@@ -250,255 +250,30 @@ export interface SearchOptions {
  */
 export function performAiSearch(query: string, options: SearchOptions = {}): AiSearchResponse {
   const startTime = performance.now();
-  const cacheKey = `${query.trim().toLowerCase()}_${JSON.stringify(options)}`;
-
-  if (searchCache.has(cacheKey)) {
-    const cached = searchCache.get(cacheKey)!;
-    return {
-      ...cached,
-      executionMs: Math.round((performance.now() - startTime) * 10) / 10
-    };
-  }
-
   const intent = parseNaturalLanguageQuery(query);
-  const normalizedQuery = query.toLowerCase().trim();
-  const queryTokens = normalizedQuery ? normalizedQuery.split(/\s+/).filter(t => t.length > 1) : [];
-
   const effectiveMode = options.mode || (intent.sku ? 'sku' : 'ai');
 
-  // Score each surplus item
-  const scoredItems: AiSearchResultItem[] = SURPLUS_INVENTORY.map(item => {
-    let score = 0;
-    const reasons: string[] = [];
-
-    // Exact SKU match (Critical for engineering & industrial parts)
-    if (intent.sku && item.sku.toUpperCase().includes(intent.sku)) {
-      score += 100;
-      reasons.push(`Exact SKU match (${item.sku})`);
-    } else if (normalizedQuery && item.sku.toLowerCase().includes(normalizedQuery)) {
-      score += 90;
-      reasons.push(`SKU match (${item.sku})`);
-    }
-
-    // Brand match
-    if (intent.brand && item.brand.toLowerCase() === intent.brand.toLowerCase()) {
-      score += 35;
-      reasons.push(`Brand matched: ${item.brand}`);
-    }
-
-    // Category match
-    if (intent.category && item.category.toLowerCase() === intent.category.toLowerCase()) {
-      score += 30;
-      reasons.push(`Category: ${item.category}`);
-    }
-
-    // Condition match
-    if (intent.condition && item.condition.toLowerCase() === intent.condition.toLowerCase()) {
-      score += 25;
-      reasons.push(`Condition: ${item.condition}`);
-    }
-
-    // Bulk Lot match
-    if (intent.isBulkLot && (item.tags.includes('bulk') || item.tags.includes('lot') || item.moq > 1 || item.condition === 'Liquidation Lot')) {
-      score += 20;
-      reasons.push('Wholesale / Bulk Lot matched');
-    }
-
-    // Location match
-    if (intent.location && (item.location.toLowerCase().includes(intent.location.toLowerCase()) || item.country.toLowerCase().includes(intent.location.toLowerCase()))) {
-      score += 20;
-      reasons.push(`Location matched: ${item.location}`);
-    }
-
-    // Token & Semantic Matching
-    const fullText = `${item.title} ${item.description} ${item.brand} ${item.category} ${item.tags.join(' ')} ${Object.values(item.specs).join(' ')}`.toLowerCase();
-
-    let matchedTokensCount = 0;
-    for (const token of queryTokens) {
-      if (fullText.includes(token)) {
-        matchedTokensCount++;
-        score += 15;
-      }
-    }
-
-    if (queryTokens.length > 0 && matchedTokensCount === queryTokens.length) {
-      score += 30;
-      reasons.push('Full query terms found in specifications');
-    }
-
-    // Title direct phrase match
-    if (normalizedQuery && item.title.toLowerCase().includes(normalizedQuery)) {
-      score += 45;
-      reasons.push('Direct title phrase match');
-    }
-
-    // Trust factors
-    if (item.isCertified) {
-      score += 5;
-    }
-    if (item.sellerRating >= 4.8) {
-      score += 5;
-    }
-
-    // Price suitability calculation
-    if (intent.maxPrice !== undefined) {
-      if (item.price <= intent.maxPrice) {
-        score += 15;
-        reasons.push(`Within budget: $${item.price} <= $${intent.maxPrice}`);
-      } else {
-        score -= 25; // penalize if over requested price
-      }
-    }
-
-    // Normalize AI Match Score (0 - 100%)
-    let aiMatchScore = Math.min(99, Math.max(35, Math.round((score / 150) * 100)));
-    if (!normalizedQuery) {
-      aiMatchScore = 95; // Default browse state
-    }
-
-    return {
-      ...item,
-      aiMatchScore,
-      matchReasons: reasons.length ? reasons : ['General inventory catalog match']
-    };
-  });
-
-  // Filter based on hard constraints if specified
-  let filtered = scoredItems.filter(item => {
-    // If user typed a search query, require positive match score
-    if (normalizedQuery && item.aiMatchScore < 45 && effectiveMode !== 'sku') {
-      return false;
-    }
-    if (effectiveMode === 'sku' && normalizedQuery && !item.sku.toLowerCase().includes(normalizedQuery)) {
-      return false;
-    }
-
-    // Explicit Filter Options
-    if (options.category && options.category !== 'All' && item.category !== options.category) {
-      return false;
-    }
-    if (options.condition && options.condition !== 'All' && item.condition !== options.condition) {
-      return false;
-    }
-    if (options.isCertifiedOnly && !item.isCertified) {
-      return false;
-    }
-    if (options.minPrice !== undefined && item.price < options.minPrice) {
-      return false;
-    }
-    if (options.maxPrice !== undefined && item.price > options.maxPrice) {
-      return false;
-    }
-
-    return true;
-  });
-
-  // Sort Results
-  const sortBy = options.sortBy || 'relevance';
-  filtered.sort((a, b) => {
-    switch (sortBy) {
-      case 'price_asc':
-        return a.price - b.price;
-      case 'price_desc':
-        return b.price - a.price;
-      case 'discount_desc':
-        return b.discountPercent - a.discountPercent;
-      case 'newest':
-        return b.id.localeCompare(a.id);
-      case 'relevance':
-      default:
-        return b.aiMatchScore - a.aiMatchScore;
-    }
-  });
-
-  // Available Category breakdown
-  const categoryCounts: Record<string, number> = {};
-  SURPLUS_INVENTORY.forEach(item => {
-    categoryCounts[item.category] = (categoryCounts[item.category] || 0) + 1;
-  });
-  const availableCategories = Object.entries(categoryCounts).map(([name, count]) => ({
-    name,
-    count
-  }));
-
-  const endTime = performance.now();
-  const executionMs = Math.round((endTime - startTime) * 10) / 10;
-
-  // Did you mean suggestion
-  let didYouMean: string | undefined;
-  if (filtered.length === 0 && normalizedQuery) {
-    if (normalizedQuery.includes('server') || normalizedQuery.includes('dell')) {
-      didYouMean = 'Refurbished Dell PowerEdge rack servers';
-    } else if (normalizedQuery.includes('drill') || normalizedQuery.includes('tool')) {
-      didYouMean = 'Bosch or DeWalt cordless power tools';
-    } else if (normalizedQuery.includes('wire') || normalizedQuery.includes('cable')) {
-      didYouMean = 'Cat6 copper network cable spools in bulk';
-    } else {
-      didYouMean = 'Enterprise wholesale surplus lots';
-    }
-  }
-
-  const response: AiSearchResponse = {
+  return {
     query,
     intent,
-    results: filtered,
-    totalCount: filtered.length,
-    executionMs,
+    results: [],
+    totalCount: 0,
+    executionMs: Math.round((performance.now() - startTime) * 10) / 10,
     mode: effectiveMode,
-    didYouMean,
-    availableCategories,
-    priceRange: {
-      min: Math.min(...SURPLUS_INVENTORY.map(i => i.price)),
-      max: Math.max(...SURPLUS_INVENTORY.map(i => i.price))
-    }
+    availableCategories: [],
+    priceRange: { min: 0, max: 0 }
   };
-
-  // Add to cache
-  if (searchCache.size >= MAX_CACHE_SIZE) {
-    const firstKey = searchCache.keys().next().value;
-    if (firstKey) searchCache.delete(firstKey);
-  }
-  searchCache.set(cacheKey, response);
-
-  return response;
 }
 
 /**
  * Instant Typeahead / Autosuggest
- * Returns rapid live matching products and suggestions as user types
+ * Live suggestions are fetched from backend search/database endpoints.
  */
-export function getInstantSuggestions(query: string, limit = 5) {
-  const normalized = query.toLowerCase().trim();
-  if (!normalized) return { products: [], categories: [], suggestions: [] };
-
-  const matchedProducts = SURPLUS_INVENTORY.filter(item => 
-    item.title.toLowerCase().includes(normalized) ||
-    item.sku.toLowerCase().includes(normalized) ||
-    item.brand.toLowerCase().includes(normalized) ||
-    item.tags.some(t => t.includes(normalized))
-  ).slice(0, limit);
-
-  const matchedCategories = Array.from(
-    new Set(
-      SURPLUS_INVENTORY
-        .filter(i => i.category.toLowerCase().includes(normalized))
-        .map(i => i.category)
-    )
-  ).slice(0, 3);
-
-  const suggestions: string[] = [];
-  if (matchedProducts.length > 0) {
-    suggestions.push(matchedProducts[0].title);
-  }
-  if (normalized.length > 2) {
-    suggestions.push(`Refurbished ${normalized} lots`);
-    suggestions.push(`Wholesale ${normalized} under $1,000`);
-  }
-
+export function getInstantSuggestions(_query: string, _limit = 5) {
   return {
-    products: matchedProducts,
-    categories: matchedCategories,
-    suggestions: suggestions.slice(0, 3)
+    products: [] as SurplusItem[],
+    categories: [] as string[],
+    suggestions: [] as string[]
   };
 }
 
@@ -534,14 +309,14 @@ export async function fetchInstantSuggestions(query: string, limit = 5): Promise
       if (Array.isArray(data.suggestions) && data.suggestions.length > 0) {
         const matchedProducts = data.suggestions.map((s: any) => {
           const rawPrice = Number(s.price || s.liquidation_price || s.liquidating_price || 0);
-          const rawMsrp = Number(s.msrp || s.original_price || s.retail_price) || (rawPrice > 0 ? Math.round(rawPrice * 1.3) : 0);
+          const rawMsrp = Number(s.msrp || s.original_price || s.retail_price || 0);
           const pUsd = convertToUsd(rawPrice, s.currency || 'USD');
           const msrpUsd = convertToUsd(rawMsrp, s.currency || 'USD');
           const discount = msrpUsd > pUsd && msrpUsd > 0 ? Math.round(((msrpUsd - pUsd) / msrpUsd) * 100) : 0;
           return {
             id: String(s.id),
-            title: s.title || s.product_name,
-            category: typeof s.category === 'object' ? (s.category?.name || 'Surplus') : (s.category || 'Surplus'),
+            title: s.title || s.product_name || '',
+            category: typeof s.category === 'object' ? (s.category?.name || '') : (s.category || ''),
             brand: typeof s.brand === 'object' ? (s.brand?.name || '') : (s.brand || ''),
             price: pUsd,
             retailPrice: msrpUsd,
@@ -549,7 +324,7 @@ export async function fetchInstantSuggestions(query: string, limit = 5): Promise
             currency: s.currency || 'USD',
             image: s.image || '',
             url: s.url || '',
-            sku: s.sku || s.model_no || s.title,
+            sku: s.sku || s.model_no || s.title || '',
             isLot: Boolean(s.is_lot || s.isLot)
           };
         });
@@ -558,7 +333,7 @@ export async function fetchInstantSuggestions(query: string, limit = 5): Promise
           new Set(matchedProducts.map((p: any) => p.category).filter(Boolean))
         ) as string[];
 
-        const suggestions = matchedProducts.map((p: any) => p.title).slice(0, 3);
+        const suggestions = matchedProducts.map((p: any) => p.title).filter(Boolean).slice(0, 3);
 
         const result = {
           products: matchedProducts,
@@ -592,13 +367,13 @@ export async function fetchInstantSuggestions(query: string, limit = 5): Promise
         const prods = Array.isArray(prodData.products) ? prodData.products : (Array.isArray(prodData.results) ? prodData.results : []);
         prods.forEach((p: any) => {
           const rawPrice = Number(p.price || p.liquidation_price || p.liquidating_price || p.current_price || 0);
-          const rawMsrp = Number(p.msrp || p.original_price || p.previous_price) || (rawPrice > 0 ? Math.round(rawPrice * 1.3) : 0);
+          const rawMsrp = Number(p.msrp || p.original_price || p.previous_price || 0);
           const pUsd = convertToUsd(rawPrice, p.currency || 'USD');
           const msrpUsd = convertToUsd(rawMsrp, p.currency || 'USD');
           const discount = Number(p.offer) || (msrpUsd > pUsd && msrpUsd > 0 ? Math.round(((msrpUsd - pUsd) / msrpUsd) * 100) : 0);
 
-          let catName = 'Surplus Inventory';
-          if (typeof p.category === 'object' && p.category) catName = p.category.name || p.category.title || 'Surplus';
+          let catName = '';
+          if (typeof p.category === 'object' && p.category) catName = p.category.name || p.category.title || '';
           else if (p.category) catName = String(p.category);
 
           let brandName = '';
@@ -613,7 +388,7 @@ export async function fetchInstantSuggestions(query: string, limit = 5): Promise
 
           liveItems.push({
             id: String(p.id || p.product_id),
-            title: p.product_name || p.title || 'Surplus Item',
+            title: p.product_name || p.title || '',
             category: catName,
             brand: brandName,
             price: pUsd,
@@ -625,7 +400,7 @@ export async function fetchInstantSuggestions(query: string, limit = 5): Promise
             country: prodInvCountry,
             inventory_country: prodInvCountry,
             image: img,
-            sku: p.sku || p.model_no || `PRO-${p.id}`,
+            sku: p.sku || p.model_no || (p.id ? `PRO-${p.id}` : ''),
             isLot: false
           });
         });
@@ -640,16 +415,16 @@ export async function fetchInstantSuggestions(query: string, limit = 5): Promise
         const lots = Array.isArray(lotData.lots) ? lotData.lots : (Array.isArray(lotData.results) ? lotData.results : []);
         lots.forEach((l: any) => {
           const rawPrice = Number(l.price || l.asking_price || l.ask_price_surplus_payout || l.liquidating_price || 0);
-          const rawMsrp = Number(l.msrp || l.total_est_retail_value_msrp || l.retail_price) || Math.round(rawPrice * 1.5);
+          const rawMsrp = Number(l.msrp || l.total_est_retail_value_msrp || l.retail_price || 0);
           const pUsd = convertToUsd(rawPrice, l.currency || 'USD');
           const msrpUsd = convertToUsd(rawMsrp, l.currency || 'USD');
           const discount = msrpUsd > pUsd && msrpUsd > 0 ? Math.round(((msrpUsd - pUsd) / msrpUsd) * 100) : 0;
 
-          let catName = 'Wholesale Lot';
+          let catName = '';
           if (Array.isArray(l.category_allocations) && l.category_allocations.length > 0) {
-            catName = l.category_allocations[0]?.category_name || l.category_allocations[0]?.category || l.category_allocations[0]?.name || catName;
+            catName = l.category_allocations[0]?.category_name || l.category_allocations[0]?.category || l.category_allocations[0]?.name || '';
           } else if (typeof l.category === 'object' && l.category) {
-            catName = l.category.name || l.category.title || 'Wholesale Lot';
+            catName = l.category.name || l.category.title || '';
           } else if (l.category) {
             catName = String(l.category);
           }
@@ -665,7 +440,7 @@ export async function fetchInstantSuggestions(query: string, limit = 5): Promise
 
           liveItems.push({
             id: String(l.id),
-            title: l.listing_title || l.title || `Wholesale Lot (${l.total_units_quantity || 1} Units)`,
+            title: l.listing_title || l.title || '',
             category: catName,
             brand: brandName,
             price: pUsd,
@@ -679,9 +454,9 @@ export async function fetchInstantSuggestions(query: string, limit = 5): Promise
             pallets: Number(l.pallets || l.pallet_count || 0) || undefined,
             pallet_count: Number(l.pallet_count || l.pallets || 0) || undefined,
             image: img,
-            sku: l.lot_number || l.sku || `LOT-${l.id}`,
+            sku: l.lot_number || l.sku || (l.id ? `LOT-${l.id}` : ''),
             isLot: true,
-            totalUnits: Number(l.total_units_quantity || l.quantity || 1)
+            totalUnits: Number(l.total_units_quantity || l.quantity || 0)
           });
         });
       } catch (e) {
@@ -689,25 +464,13 @@ export async function fetchInstantSuggestions(query: string, limit = 5): Promise
       }
     }
 
-    // Merge with local static catalogue matches
-    const localMatches = getInstantSuggestions(query, limit);
-    const existingIds = new Set(liveItems.map(i => String(i.id).toLowerCase()));
-    localMatches.products.forEach(p => {
-      if (!existingIds.has(String(p.id).toLowerCase())) {
-        liveItems.push(p);
-      }
-    });
-
     if (liveItems.length > 0) {
       const topProducts = liveItems.slice(0, limit);
       const matchedCategories = Array.from(
         new Set(topProducts.map(p => p.category).filter(Boolean))
       ) as string[];
       const suggestions = Array.from(
-        new Set([
-          ...topProducts.map(p => p.title),
-          ...localMatches.suggestions
-        ])
+        new Set(topProducts.map(p => p.title).filter(Boolean))
       ).slice(0, 4);
 
       const result = {
@@ -722,8 +485,7 @@ export async function fetchInstantSuggestions(query: string, limit = 5): Promise
     console.debug('Live database suggestions note:', err);
   }
 
-  // Fallback to local synchronous match
-  return getInstantSuggestions(query, limit);
+  return { products: [], categories: [], suggestions: [] };
 }
 
 
@@ -742,7 +504,7 @@ export async function fetchInstantSuggestions(query: string, limit = 5): Promise
 export function mapBackendProductToAiItem(p: any): AiSearchResultItem {
   const rawCurrency = p.currency || 'USD';
   const rawPrice = Number(p.price || p.liquidation_price || p.liquidating_price || p.current_price || 0);
-  const rawMsrp = Number(p.msrp || p.original_price || p.previous_price || p.current_price) || (rawPrice > 0 ? Math.round(rawPrice * 1.25) : 0);
+  const rawMsrp = Number(p.msrp || p.original_price || p.previous_price || 0);
   const price = convertToUsd(rawPrice, rawCurrency);
   const retailPrice = convertToUsd(rawMsrp, rawCurrency);
   const discountPercent = Number(p.offer) || (retailPrice > price && retailPrice > 0 ? Math.round(((retailPrice - price) / retailPrice) * 100) : 0);
@@ -756,9 +518,9 @@ export function mapBackendProductToAiItem(p: any): AiSearchResultItem {
     img = '';
   }
 
-  const sku = p.product_id || p.model_no || (p.id ? 'PRO-' + p.id : 'PRO-SURPLUS');
-  const catName = typeof p.category === 'object' && p.category ? (p.category.name || p.category.title || p.category.slug || 'Surplus Inventory') : String(p.category || 'Surplus Inventory');
-  const brandName = typeof p.brand === 'object' && p.brand ? (p.brand.name || p.brand.title || 'Enterprise') : String(p.brand || 'Enterprise');
+  const sku = p.product_id || p.model_no || (p.id ? 'PRO-' + p.id : '');
+  const catName = typeof p.category === 'object' && p.category ? (p.category.name || p.category.title || p.category.slug || '') : String(p.category || '');
+  const brandName = typeof p.brand === 'object' && p.brand ? (p.brand.name || p.brand.title || '') : String(p.brand || '');
   const subCatName = typeof p.subcategory === 'object' && p.subcategory ? (p.subcategory.name || p.subcategory.title || '') : String(p.subcategory || '');
   const rawInvCountry = p.inventory_country && typeof p.inventory_country === 'object' ? (p.inventory_country.name || '') : String(p.inventory_country || '').trim();
   const resolvedCountry = rawInvCountry || (p.country && typeof p.country === 'object' ? (p.country.name || '') : String(p.country || '').trim());
@@ -768,39 +530,37 @@ export function mapBackendProductToAiItem(p: any): AiSearchResultItem {
   return {
     id: String(p.id || p.product_id || sku),
     sku: sku,
-    title: p.product_name || p.title || 'Surplus Inventory Lot',
+    title: p.product_name || p.title || '',
     brand: brandName,
     category: catName,
     subCategory: subCatName,
-    condition: p.condition || 'Brand New Surplus',
+    condition: p.condition || '',
     price: price,
     retailPrice: retailPrice,
     discountPercent: discountPercent,
-    moq: Math.max(1, Number(p.moq || p.minimum_order_quantity || 1)),
-    estQty: Number(p.quantity || p.estQty || p.available_qty || 1),
+    moq: Number(p.moq ?? p.minimum_order_quantity ?? 0),
+    estQty: Number(p.quantity ?? p.estQty ?? p.available_qty ?? 0),
     location: resolvedLoc,
     inventory_location: rawInvLoc || resolvedLoc,
     inventory_country: resolvedCountry,
     country: resolvedCountry,
     offer: typeof p.offer === 'string' && p.offer.trim() ? p.offer.trim() : undefined,
-    isCertified: Boolean(p.third_party_certificate ?? p.isCertified ?? true),
-    isVerifiedSeller: true,
-    sellerRating: 4.9,
+    isCertified: Boolean(p.third_party_certificate ?? p.certificate ?? p.isCertified ?? p.is_certified ?? false),
+    isVerifiedSeller: Boolean(p.isVerifiedSeller ?? p.is_verified_seller ?? false),
+    sellerRating: Number(p.sellerRating ?? p.seller_rating ?? 0),
     image: img,
     description: p.product_name || p.description || '',
     specs: {
-      'Brand': brandName || 'N/A',
-      'Model': p.model_no || p.model || 'N/A',
+      'Brand': brandName,
+      'Model': p.model_no || p.model || '',
       'Location': resolvedLoc,
-      'Available Qty': String(p.quantity || p.estQty || 1),
+      'Available Qty': String(p.quantity ?? p.estQty ?? 0),
       'Currency': 'USD'
     },
-    tags: [brandName, catName, subCatName, 'Verified Surplus'].filter(Boolean),
-    warranty: p.warranty || (p.has_warranty ? 'Verified Warranty Included' : 'Surplus Terms'),
-    aiMatchScore: Math.round(p.similarity_score || 85),
-    matchReasons: (Array.isArray(p.match_reasons) && p.match_reasons.length > 0)
-      ? p.match_reasons
-      : ['Neon DB pgvector semantic similarity match']
+    tags: [brandName, catName, subCatName].filter(Boolean),
+    warranty: p.warranty || '',
+    aiMatchScore: Math.round(p.similarity_score || 0),
+    matchReasons: Array.isArray(p.match_reasons) ? p.match_reasons : []
   };
 }
 
@@ -818,7 +578,7 @@ function mapBackendLotToAiItem(lot: any): AiSearchResultItem {
   const rawLotPrice = isOpenForOffers 
     ? 0 
     : (parseFloat(lot.price || lot.liquidation_price || lot.ask_price_surplus_payout || lot.asking_price || lot.liquidating_price || 0) || 0);
-  const rawLotMsrp = parseFloat(lot.msrp || lot.total_est_retail_value_msrp || lot.retail_price || 0) || Math.round((rawLotPrice || 1000) * 1.5);
+  const rawLotMsrp = parseFloat(lot.msrp || lot.total_est_retail_value_msrp || lot.retail_price || 0) || 0;
   const price = isOpenForOffers ? convertToUsd(rawLotMsrp, rawLotCurrency) : convertToUsd(rawLotPrice, rawLotCurrency);
   const retailPrice = convertToUsd(rawLotMsrp, rawLotCurrency);
   const discountPercent = !isOpenForOffers && retailPrice > price && retailPrice > 0 ? Math.round(((retailPrice - price) / retailPrice) * 100) : 0;
@@ -828,32 +588,32 @@ function mapBackendLotToAiItem(lot: any): AiSearchResultItem {
     img = '';
   }
 
-  const sku = lot.lot_number || (lot.id ? `LOT-${lot.id}` : 'LOT-SURPLUS');
-  let catName = 'Wholesale Lot';
+  const sku = lot.lot_number || (lot.id ? `LOT-${lot.id}` : '');
+  let catName = '';
   if (Array.isArray(lot.category_allocations) && lot.category_allocations.length > 0) {
-    catName = lot.category_allocations[0]?.category_name || lot.category_allocations[0]?.category || lot.category_allocations[0]?.name || catName;
+    catName = lot.category_allocations[0]?.category_name || lot.category_allocations[0]?.category || lot.category_allocations[0]?.name || '';
   } else if (typeof lot.category === 'object' && lot.category) {
-    catName = lot.category.name || lot.category.title || 'Wholesale Lot';
+    catName = lot.category.name || lot.category.title || '';
   } else if (lot.category) {
     catName = String(lot.category);
   }
 
-  const brandName = lot.key_brands_included || lot.brand || 'Multiple Brands';
-  const totalUnits = lot.total_units_quantity || lot.quantity || 1;
-  const resolvedCondition = lot.condition && String(lot.condition).trim() ? String(lot.condition).trim() : 'New';
+  const brandName = lot.key_brands_included || lot.brand || '';
+  const totalUnits = Number(lot.total_units_quantity ?? lot.quantity ?? 0);
+  const resolvedCondition = lot.condition && String(lot.condition).trim() ? String(lot.condition).trim() : '';
   const rawInvCountry = lot.inventory_country && typeof lot.inventory_country === 'object' ? (lot.inventory_country.name || '') : String(lot.inventory_country || '').trim();
   const resolvedCountry = rawInvCountry || (lot.country && typeof lot.country === 'object' ? (lot.country.name || '') : String(lot.country || '').trim());
   const rawInvLoc = lot.inventory_location && typeof lot.inventory_location === 'object' ? (lot.inventory_location.name || lot.inventory_location.city || '') : String(lot.inventory_location || '').trim();
   const resolvedLocation = rawInvLoc || String(lot.location || '').trim() || resolvedCountry;
-  const resolvedPallets = Number(lot.pallets || lot.pallet_count || 0) || 0;
+  const resolvedPallets = Number(lot.pallets ?? lot.pallet_count ?? 0) || 0;
 
   return {
     id: String(lot.id || sku),
     sku: sku,
-    title: lot.listing_title || lot.title || lot.product_name || `Wholesale Surplus Lot (${totalUnits} Units)`,
+    title: lot.listing_title || lot.title || lot.product_name || '',
     brand: brandName,
     category: catName,
-    subCategory: 'Wholesale Lot',
+    subCategory: '',
     condition: resolvedCondition,
     price: price,
     retailPrice: retailPrice,
@@ -868,23 +628,20 @@ function mapBackendLotToAiItem(lot: any): AiSearchResultItem {
     pallet_count: resolvedPallets,
     offer: typeof lot.offer === 'string' && lot.offer.trim() ? lot.offer.trim() : undefined,
     isCertified: Boolean(lot.third_party_certificate_available || lot.third_party_certificate),
-    isVerifiedSeller: true,
-    sellerRating: 4.9,
+    isVerifiedSeller: Boolean(lot.isVerifiedSeller ?? lot.is_verified_seller ?? false),
+    sellerRating: Number(lot.sellerRating ?? lot.seller_rating ?? 0),
     image: img,
     description: lot.lot_description_and_notes || lot.description || '',
     specs: {
-      'Type': 'Wholesale Lot',
       'Lot Number': sku,
       'Total Units': String(totalUnits),
-      'Load Type': lot.load_type || 'Pallet',
-      'Distinct SKUs': String(lot.number_of_distinct_skus || 1)
+      'Load Type': lot.load_type || '',
+      'Distinct SKUs': String(lot.number_of_distinct_skus ?? 0)
     },
-    tags: ['lot', 'wholesale', catName, brandName, 'liquidation'].filter(Boolean),
-    warranty: lot.warranty || 'Surplus Manifest Verified',
-    aiMatchScore: Math.round(lot.similarity_score || 90),
-    matchReasons: Array.isArray(lot.match_reasons) && lot.match_reasons.length > 0
-      ? lot.match_reasons
-      : ['Wholesale surplus lot match'],
+    tags: [catName, brandName].filter(Boolean),
+    warranty: lot.warranty || '',
+    aiMatchScore: Math.round(lot.similarity_score || 0),
+    matchReasons: Array.isArray(lot.match_reasons) ? lot.match_reasons : [],
     isLot: true,
     lotNumber: sku,
     totalUnits: totalUnits,
