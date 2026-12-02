@@ -279,6 +279,41 @@ ${payload.additional_notes || 'None'}
       return { success: false, data: [] };
     }
   },
+
+  async submitAssistanceEnquiry(formData: FormData): Promise<ApiResponse> {
+    try {
+      const response = await fetch('/api/enquiries/assistance/', {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+        },
+        body: formData,
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data?.success !== false) {
+        return {
+          success: true,
+          status: response.status,
+          data,
+          message: data?.message || 'Assistance request submitted successfully.',
+        };
+      }
+
+      return {
+        success: false,
+        status: response.status,
+        data,
+        message: data?.message || `Submission failed (HTTP ${response.status}).`,
+      };
+    } catch (err: any) {
+      return {
+        success: false,
+        status: 500,
+        message: err?.message || 'Network error while submitting request.',
+      };
+    }
+  },
 };
 
 export const enquiryService = inquiryService;

@@ -19,8 +19,10 @@ import {
   ChevronRight, 
   Loader2,
   Sparkles,
-  ArrowRight
+  ArrowRight,
+  AlertCircle
 } from 'lucide-react';
+import { inquiryService } from '../../services/inquiryService';
 
 type TabKey = 'request-product' | 'report-issue' | 'suggest-feature' | 'order-help';
 
@@ -33,6 +35,7 @@ interface FileItem {
 export default function AssistanceDesk() {
   const [activeTab, setActiveTab] = useState<TabKey>('request-product');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedTicket, setSubmittedTicket] = useState<{
     tab: TabKey;
     ticketId: string;
@@ -132,29 +135,59 @@ export default function AssistanceDesk() {
   // Submit handler
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting || activeTab === 'order-help') return;
+    setSubmitError(null);
     setIsSubmitting(true);
 
     try {
-      // Simulate submission network call
-      await new Promise((res) => setTimeout(res, 900));
+      const formData = new FormData();
+      formData.append('request_type', activeTab);
 
-      const randomTicketNum = Math.floor(10000 + Math.random() * 90000);
-      const prefix = 
-        activeTab === 'request-product' ? 'PRQ' :
-        activeTab === 'report-issue' ? 'ISS' : 'FTR';
+      let submittedEmail = '';
+      let filesToUpload: FileItem[] = [];
 
-      const email = 
-        activeTab === 'request-product' ? productEmail :
-        activeTab === 'report-issue' ? issueEmail : featureEmail;
+      if (activeTab === 'request-product') {
+        submittedEmail = productEmail.trim();
+        formData.append('product_name', productName.trim());
+        formData.append('quantity', productQuantity.trim());
+        formData.append('email', submittedEmail);
+        formData.append('location', productLocation.trim());
+        formData.append('description', productComment.trim());
+        filesToUpload = productFiles;
+      } else if (activeTab === 'report-issue') {
+        submittedEmail = issueEmail.trim();
+        formData.append('full_name', issueName.trim());
+        formData.append('email', submittedEmail);
+        formData.append('phone', issuePhone.trim());
+        formData.append('description', issueDescription.trim());
+        filesToUpload = issueFiles;
+      } else if (activeTab === 'suggest-feature') {
+        submittedEmail = featureEmail.trim();
+        formData.append('full_name', featureName.trim());
+        formData.append('email', submittedEmail);
+        formData.append('phone', featurePhone.trim());
+        formData.append('description', featureDescription.trim());
+        filesToUpload = featureFiles;
+      }
+
+      filesToUpload.forEach((f) => {
+        formData.append('attachments', f.file);
+      });
+
+      const res = await inquiryService.submitAssistanceEnquiry(formData);
+      if (!res.success) {
+        setSubmitError(res.message || 'An error occurred while submitting. Please try again.');
+        return;
+      }
 
       setSubmittedTicket({
         tab: activeTab,
-        ticketId: `${prefix}-${randomTicketNum}`,
-        email: email || 'your email',
+        ticketId: res.data?.ticket_id || String(res.data?.enquiry_id || ''),
+        email: submittedEmail || 'your email',
       });
       handleClear();
     } catch {
-      alert('An error occurred while submitting. Please try again.');
+      setSubmitError('An error occurred while submitting. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -196,7 +229,7 @@ export default function AssistanceDesk() {
             {/* Tab 1: Request a Product */}
             <button
               type="button"
-              onClick={() => { setActiveTab('request-product'); setSubmittedTicket(null); }}
+              onClick={() => { setActiveTab('request-product'); setSubmittedTicket(null); setSubmitError(null); }}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'request-product'
                   ? 'bg-[#0f7a61] text-white shadow-xs'
@@ -210,7 +243,7 @@ export default function AssistanceDesk() {
             {/* Tab 2: Report an Issue */}
             <button
               type="button"
-              onClick={() => { setActiveTab('report-issue'); setSubmittedTicket(null); }}
+              onClick={() => { setActiveTab('report-issue'); setSubmittedTicket(null); setSubmitError(null); }}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'report-issue'
                   ? 'bg-[#0f7a61] text-white shadow-xs'
@@ -224,7 +257,7 @@ export default function AssistanceDesk() {
             {/* Tab 3: Suggest a Feature */}
             <button
               type="button"
-              onClick={() => { setActiveTab('suggest-feature'); setSubmittedTicket(null); }}
+              onClick={() => { setActiveTab('suggest-feature'); setSubmittedTicket(null); setSubmitError(null); }}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'suggest-feature'
                   ? 'bg-[#0f7a61] text-white shadow-xs'
@@ -238,7 +271,7 @@ export default function AssistanceDesk() {
             {/* Tab 4: Order Help */}
             <button
               type="button"
-              onClick={() => { setActiveTab('order-help'); setSubmittedTicket(null); }}
+              onClick={() => { setActiveTab('order-help'); setSubmittedTicket(null); setSubmitError(null); }}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'order-help'
                   ? 'bg-[#0f7a61] text-white shadow-xs'
@@ -299,6 +332,12 @@ export default function AssistanceDesk() {
             </div>
           ) : (
             <div>
+              {submitError && (
+                <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-medium flex items-center gap-2.5">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{submitError}</span>
+                </div>
+              )}
               {/* TAB 1: Request a Product */}
               {activeTab === 'request-product' && (
                 <form onSubmit={handleSubmit} className="space-y-6">
