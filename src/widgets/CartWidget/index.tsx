@@ -12,6 +12,7 @@ import {
 import { useSession } from 'next-auth/react';
 import { useCart, CartItem } from '../../context/CartContext';
 import { useCurrency } from '../../context/CurrencyContext';
+import { triggerToast } from '../../context/NotificationContext';
 import { inquiryService } from '../../services/inquiryService';
 import { authService } from '../../services/authService';
 import AuthModal from '../../components/AuthModal';
@@ -97,6 +98,103 @@ const extractPortOrCity = (locationStr?: string): string => {
   }
 
   return '';
+};
+
+interface PendingRfqConflict {
+  cartItemId: string;
+  type: 'product' | 'lot';
+  title: string;
+  reference: string;
+  status: string;
+}
+
+const normalizeMatchToken = (val: unknown): string => {
+  if (val === null || val === undefined) return '';
+  return String(val).trim().toLowerCase();
+};
+
+const buildCartItemTokens = (item: CartItem): Set<string> => {
+  const tokens = new Set<string>();
+  [item.id, item.productId, item.sku].forEach((val) => {
+    const t = normalizeMatchToken(val);
+    if (t) tokens.add(t);
+  });
+  return tokens;
+};
+
+const matchesExistingRfqItem = (cartItem: CartItem, rfqItem: any): boolean => {
+  const isCartLot = cartItem.type === 'lot';
+  const rawExType = String(rfqItem?.item_type || rfqItem?.type || '').trim().toLowerCase();
+  const hasExLotId = rfqItem?.lot_id !== null && rfqItem?.lot_id !== undefined && String(rfqItem.lot_id).trim() !== ''
+    || rfqItem?.lotId !== null && rfqItem?.lotId !== undefined && String(rfqItem.lotId).trim() !== '';
+  const isExLot = rawExType === 'lot' || hasExLotId;
+
+  if (isCartLot !== isExLot) return false;
+
+  const cartTokens = buildCartItemTokens(cartItem);
+  const exTokens = new Set<string>();
+  const idCandidates = isCartLot
+    ? [rfqItem?.lot_id, rfqItem?.lotId, rfqItem?.sku, rfqItem?.lot_details?.lot_number, rfqItem?.submitted_id]
+    : [rfqItem?.product_id, rfqItem?.productId, rfqItem?.sku, rfqItem?.submitted_id];
+
+  idCandidates.forEach((val) => {
+    const t = normalizeMatchToken(val);
+    if (t) exTokens.add(t);
+  });
+
+  for (const t of cartTokens) {
+    if (exTokens.has(t)) return true;
+  }
+
+  // Fallback to exact title match only when neither record has SKU/ID tokens
+  if (cartTokens.size === 0 || exTokens.size === 0) {
+    const cartTitle = normalizeMatchToken(cartItem.title);
+    const exTitle = normalizeMatchToken(rfqItem?.title);
+    if (cartTitle && exTitle && cartTitle === exTitle) return true;
+  }
+
+  return false;
+};
+
+const collectPendingConflicts = (
+  cartItems: CartItem[],
+  userRfqs: any[]
+): Record<string, PendingRfqConflict> => {
+  const conflicts: Record<string, PendingRfqConflict> = {};
+  if (!Array.isArray(userRfqs) || cartItems.length === 0) return conflicts;
+
+  const pendingRfqs = userRfqs.filter(
+    (r) => String(r?.status || '').trim().toUpperCase() === 'PENDING'
+  );
+  if (pendingRfqs.length === 0) return conflicts;
+
+  for (const cartItem of cartItems) {
+    for (const rfq of pendingRfqs) {
+      const rfqItems = Array.isArray(rfq?.items) ? rfq.items : [];
+      if (rfqItems.some((ex: any) => matchesExistingRfqItem(cartItem, ex))) {
+        conflicts[cartItem.id] = {
+          cartItemId: cartItem.id,
+          type: cartItem.type,
+          title: cartItem.title,
+          reference: String(rfq.reference || `RFQ-${rfq.id || ''}`),
+          status: 'PENDING',
+        };
+        break;
+      }
+    }
+  }
+  return conflicts;
+};
+
+const formatPendingConflictMessage = (conflicts: PendingRfqConflict[]): string => {
+  if (conflicts.length === 0) return '';
+  if (conflicts.length === 1) {
+    const c = conflicts[0];
+    const kind = c.type === 'lot' ? 'wholesale lot' : 'product';
+    return `RFQ for ${kind} "${c.title}" is already submitted (Ref: ${c.reference}) and currently Pending Review. You cannot submit it again until the existing RFQ is approved or declined.`;
+  }
+  const names = conflicts.map((c) => `"${c.title}" (${c.reference})`).join(', ');
+  return `RFQs are already submitted and currently Pending Review for: ${names}. Remove those items or wait until they are approved or declined before submitting again.`;
 };
 
 export default function CartWidget() {
@@ -197,12 +295,59 @@ export default function CartWidget() {
   // Submission State
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [pendingConflicts, setPendingConflicts] = useState<Record<string, PendingRfqConflict>>({});
   const [submittedRfq, setSubmittedRfq] = useState<{
     reference: string;
     itemsCount: number;
     totalUnits: number;
     estimatedValue: number;
   } | null>(null);
+
+  const checkPendingRfqs = async (lookupEmail?: string): Promise<Record<string, PendingRfqConflict>> => {
+    const userObj = (session?.user || {}) as any;
+    const targetEmail = (lookupEmail || email || userObj.email || '').trim();
+    const storedVid = typeof window !== 'undefined' ? (localStorage.getItem('vendor_id') || '') : '';
+    const targetVendorId = String(userObj.vendor_id || userObj.id || storedVid || '').trim();
+
+    if ((!targetEmail && !targetVendorId) || items.length === 0) {
+      setPendingConflicts({});
+      return {};
+    }
+
+    try {
+      const res = await inquiryService.getUserRfqs(targetEmail || undefined, targetVendorId || undefined);
+      if (res?.success && res.data) {
+        const rawRfqs = Array.isArray(res.data) ? res.data : (res.data.results || res.data.rfqs || []);
+        const detected = collectPendingConflicts(items, rawRfqs);
+        setPendingConflicts(detected);
+        return detected;
+      }
+    } catch {
+      // Non-blocking pre-check; backend POST also enforces pending RFQ rules
+    }
+    return {};
+  };
+
+  useEffect(() => {
+    if (!isHydrated || !session?.user || items.length === 0) {
+      setPendingConflicts({});
+      return;
+    }
+
+    checkPendingRfqs();
+    const handleWindowFocus = () => {
+      checkPendingRfqs();
+    };
+    window.addEventListener('focus', handleWindowFocus);
+    return () => window.removeEventListener('focus', handleWindowFocus);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isHydrated, session?.user, email, items]);
+
+  const activeConflictsList = useMemo(() => {
+    return items
+      .map((it) => pendingConflicts[it.id])
+      .filter((c): c is PendingRfqConflict => Boolean(c));
+  }, [items, pendingConflicts]);
 
   // Auto-fill Commercial RFQ enquiry form with logged-in user details
   useEffect(() => {
@@ -280,6 +425,24 @@ export default function CartWidget() {
     setSubmitError('');
 
     try {
+      const liveConflicts = await checkPendingRfqs(email.trim());
+      const liveConflictList = items
+        .map((it) => liveConflicts[it.id])
+        .filter((c): c is PendingRfqConflict => Boolean(c));
+
+      if (liveConflictList.length > 0) {
+        const conflictMsg = formatPendingConflictMessage(liveConflictList);
+        setSubmitError(conflictMsg);
+        triggerToast({
+          title: 'RFQ Already Submitted',
+          message: conflictMsg,
+          type: 'warning',
+          duration: 7000,
+        });
+        scrollToTop({ behavior: 'smooth' });
+        return;
+      }
+
       const reference = `RFQ-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
       const userObj = (session?.user || {}) as any;
 
@@ -297,6 +460,7 @@ export default function CartWidget() {
         items: items.map(item => ({
           id: item.id,
           productId: item.productId,
+          lotId: item.type === 'lot' ? (item.productId || item.id) : undefined,
           type: item.type,
           title: item.title,
           sku: item.sku,
@@ -316,6 +480,37 @@ export default function CartWidget() {
       });
 
       if (!res.success && res.status !== 200 && res.status !== 201) {
+        const serverDuplicates = res.raw?.duplicates || res.data?.duplicates;
+        if (res.status === 409 || res.raw?.code === 'DUPLICATE_PENDING_RFQ' || Array.isArray(serverDuplicates)) {
+          if (Array.isArray(serverDuplicates) && serverDuplicates.length > 0) {
+            const mapped: Record<string, PendingRfqConflict> = {};
+            for (const cartItem of items) {
+              const dup = serverDuplicates.find((d: any) => matchesExistingRfqItem(cartItem, d));
+              if (dup) {
+                mapped[cartItem.id] = {
+                  cartItemId: cartItem.id,
+                  type: cartItem.type,
+                  title: cartItem.title,
+                  reference: String(dup.reference || 'Pending RFQ'),
+                  status: String(dup.status || 'PENDING'),
+                };
+              }
+            }
+            if (Object.keys(mapped).length > 0) {
+              setPendingConflicts((prev) => ({ ...prev, ...mapped }));
+            }
+          }
+          const dupMsg = res.message || 'An RFQ for this product or lot is already submitted and currently pending review.';
+          setSubmitError(dupMsg);
+          triggerToast({
+            title: 'RFQ Already Submitted',
+            message: dupMsg,
+            type: 'warning',
+            duration: 7000,
+          });
+          scrollToTop({ behavior: 'smooth' });
+          return;
+        }
         setSubmitError(res.message || 'Failed to submit quote enquiry. Please review your details and try again.');
         return;
       }
@@ -547,6 +742,56 @@ export default function CartWidget() {
         </div>
       </div>
 
+      {/* Alert Banner when any basket item already has a PENDING RFQ */}
+      {activeConflictsList.length > 0 && (
+        <div
+          role="alert"
+          className="mb-6 p-4 sm:p-5 bg-amber-50 border border-amber-300 rounded-2xl shadow-xs flex flex-col gap-3"
+        >
+          <div className="flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <h2 className="text-sm font-extrabold text-amber-950">
+                RFQ Already Submitted — Pending Review
+              </h2>
+              <p className="text-xs text-amber-900 mt-0.5 leading-relaxed">
+                {activeConflictsList.length === 1
+                  ? 'This item already has an active RFQ awaiting review. You can submit another RFQ for it once the existing request is approved or declined.'
+                  : 'These items already have active RFQs awaiting review. Remove them below to submit other items, or wait until their existing RFQs are approved or declined.'}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-col gap-2 pl-8">
+            {activeConflictsList.map((conflict) => (
+              <div
+                key={conflict.cartItemId}
+                className="flex flex-wrap items-center justify-between gap-2 bg-white/80 border border-amber-200 rounded-xl px-3 py-2 text-xs"
+              >
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                    {conflict.type === 'lot' ? 'Lot' : 'Product'} • Pending
+                  </span>
+                  <span className="font-bold text-gray-900 truncate">{conflict.title}</span>
+                  <span className="text-[11px] font-mono text-amber-800 bg-amber-100/60 px-1.5 py-0.5 rounded">
+                    Ref: {conflict.reference}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    removeFromCart(conflict.cartItemId);
+                    if (activeConflictsList.length <= 1) setSubmitError('');
+                  }}
+                  className="text-[11px] font-bold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                >
+                  Remove Item
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Line Items List (7 cols on lg, 8 on xl) */}
         <div className="lg:col-span-7 xl:col-span-8 space-y-4">
@@ -568,9 +813,25 @@ export default function CartWidget() {
                 const isAtMoq = item.quantity <= itemMoq;
                 const isAtMax = item.estQty ? item.quantity >= item.estQty : false;
                 const lotUnitsCount = isLot ? (item.lotUnits || 0) : 0;
+                const pendingConflict = pendingConflicts[item.id];
 
                 return (
-                  <div key={item.id} className="p-5 sm:p-6 transition-colors hover:bg-gray-50/30">
+                  <div
+                    key={item.id}
+                    className={`p-5 sm:p-6 transition-colors ${
+                      pendingConflict
+                        ? 'bg-amber-50/40 border-l-4 border-l-amber-500'
+                        : 'hover:bg-gray-50/30'
+                    }`}
+                  >
+                    {pendingConflict && (
+                      <div className="mb-3 px-3 py-2 bg-amber-100/80 border border-amber-300 rounded-xl flex items-center gap-2 text-xs text-amber-950 font-semibold">
+                        <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+                        <span>
+                          Already Submitted (Ref: <span className="font-mono">{pendingConflict.reference}</span>) • Pending Review — Resubmission available once approved or declined.
+                        </span>
+                      </div>
+                    )}
                     <div className="flex flex-col sm:flex-row gap-4 sm:items-start">
                       {/* Image */}
                       <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-gray-100 shrink-0 bg-gray-50">
@@ -601,7 +862,12 @@ export default function CartWidget() {
                           </div>
                           <button
                             type="button"
-                            onClick={() => removeFromCart(item.id)}
+                            onClick={() => {
+                              removeFromCart(item.id);
+                              if (pendingConflict && activeConflictsList.length <= 1) {
+                                setSubmitError('');
+                              }
+                            }}
                             className="text-gray-300 hover:text-rose-500 p-1.5 rounded-lg transition-colors cursor-pointer shrink-0"
                             title="Remove from RFQ basket"
                           >

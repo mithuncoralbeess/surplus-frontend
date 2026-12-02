@@ -29,6 +29,7 @@ export interface PartnershipEnquiryPayload {
 export interface RfqItemPayload {
   id: string;
   productId?: string | number;
+  lotId?: string | number;
   type?: 'product' | 'lot';
   title: string;
   sku?: string;
@@ -273,6 +274,8 @@ ${payload.additional_notes || 'None'}
       const query = params.toString() ? `?${params.toString()}` : '';
       return await apiClient(`/api/enquiries/rfq/${query}`, {
         method: 'GET',
+        cacheTtl: false,
+        revalidate: true,
       });
     } catch (err: any) {
       console.warn('[inquiryService] Error fetching user RFQs:', err);

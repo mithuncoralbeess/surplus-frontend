@@ -138,6 +138,7 @@ const LotCard: React.FC<LotCardProps> = ({
       lotUnits: units > 0 ? units : undefined,
       pallets: pallets || 1,
       isOpenForOffers,
+      sku: rest?.lot_number || rest?.raw_data?.lot_number,
       location,
     }, 1);
     setIsAdded(true);

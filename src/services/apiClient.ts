@@ -236,6 +236,9 @@ function autoInvalidateOnMutation(endpoint: string): void {
   if (lower.includes('blog')) {
     invalidateCacheByPattern(/blogs/i);
   }
+  if (lower.includes('rfq')) {
+    invalidateCacheByPattern(/enquiries\/rfq/i);
+  }
 }
 
 /**
@@ -298,6 +301,8 @@ async function executeNetworkFetch<T = any>(
       return {
         success: false,
         status: response.status,
+        data: json?.data !== undefined ? json.data : json,
+        raw: json,
         message: errorMsg,
         upstreamNode: nodeUrl,
       };
