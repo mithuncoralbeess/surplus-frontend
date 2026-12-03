@@ -56,6 +56,7 @@ const SimpleListingModal = dynamic(() => import('../../components/SimpleListingM
 const LotImportModal = dynamic(() => import('../../components/LotImportModal'), { ssr: false });
 import AuthModal from '../../components/AuthModal';
 import { isProfileComplete } from '../../lib/profileUtils';
+import { trackRegistrationComplete } from '../../lib/analytics';
 import { useAppSelector, useAppDispatch } from '../../store';
 import { fetchCategories } from '../../store/slices/categorySlice';
 import { scrollToTop } from '../../lib/scroll';
@@ -675,6 +676,8 @@ export default function UserProfileWidget() {
       return;
     }
 
+    const wasProfileIncomplete = !isProfileComplete(session?.user);
+
     try {
       const payload: any = {
         email: email,
@@ -722,6 +725,16 @@ export default function UserProfileWidget() {
           user_type: userType || resData.user_type,
           category_interested: selectedCategories
         });
+
+        if (wasProfileIncomplete) {
+          trackRegistrationComplete({
+            accountRole: payload.user_type,
+            entityType: payload.account_entity_type,
+            country: country.trim(),
+            email,
+            phoneNumber: phone || resData.mobile_number || resData.phone || '',
+          });
+        }
         
         setIsSavedNotice(true);
         scrollToTop({ behavior: 'smooth' });

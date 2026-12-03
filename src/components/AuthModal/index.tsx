@@ -10,6 +10,8 @@ import PhoneInput from 'react-phone-number-input';
 import flags from 'react-phone-number-input/flags';
 import 'react-phone-number-input/style.css';
 import { searchRealLocation, RealLocationSuggestion } from '../../services/locationService';
+import { isProfileComplete } from '../../lib/profileUtils';
+import { trackRegistrationComplete } from '../../lib/analytics';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { fetchCategories } from '../../store/slices/categorySlice';
 
@@ -454,6 +456,7 @@ export default function AuthModal({
     }
 
     setLoading(true);
+    const wasAlreadyComplete = isProfileComplete(session?.user);
 
     const res = await authService.completeProfile({
       email: targetEmail.toLowerCase(),
@@ -481,6 +484,26 @@ export default function AuthModal({
         account_entity_type: entityType === 'Company/Business' ? 'COMPANY' : 'INDIVIDUAL',
         category_interested: categories,
       });
+
+      if (!wasAlreadyComplete || mode === 'register') {
+        const u = (session?.user || {}) as any;
+        const resolvedPhone = (
+          mobileNumber ||
+          resData.mobile_number ||
+          resData.phone ||
+          u.mobile ||
+          u.phone ||
+          ''
+        ).trim();
+        trackRegistrationComplete({
+          accountRole: role,
+          entityType: entityType === 'Company/Business' ? 'company' : 'individual',
+          country: country.trim(),
+          email: targetEmail.toLowerCase(),
+          phoneNumber: resolvedPhone,
+        });
+      }
+
       setLoading(false);
       onSuccess();
     } else {

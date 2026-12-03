@@ -10,6 +10,7 @@ import { sanitizeInput } from '../../lib/security/sanitizer';
 import { authService } from '../../services/authService';
 import AuthModal from '../AuthModal';
 import { isProfileComplete } from '../../lib/profileUtils';
+import { trackListingSubmitted } from '../../lib/analytics';
 
 /**
  * Comprehensive Cyber Attack Protection Filter for Zod Schemas
@@ -1484,6 +1485,7 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
       });
 
       if (response.ok) {
+        trackListingSubmitted('lot');
         setIsSubmitting(false);
         setIsSuccess(true);
 

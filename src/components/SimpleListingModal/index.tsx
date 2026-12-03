@@ -20,6 +20,7 @@ import { useNotifications } from '../../context/NotificationContext';
 import { getGlobalCountries, searchRealLocation, RealLocationSuggestion, LocationOption } from '../../services/locationService';
 import AuthModal from '../AuthModal';
 import { isProfileComplete } from '../../lib/profileUtils';
+import { trackListingSubmitted } from '../../lib/analytics';
 
 // Security regex patterns for threat detection (XSS, SQLi, CRLF, Path Traversal, Command Injection)
 const XSS_PAYLOAD_REGEX = /<[^>]*>|javascript\s*:|data\s*:\s*text\/html|vbscript\s*:|\bon\w+\s*=/i;
@@ -1028,6 +1029,7 @@ export default function SimpleListingModal({ isOpen, onClose }: SimpleListingMod
       });
 
       if (response.ok) {
+        trackListingSubmitted('simple');
         setIsSubmitting(false);
         setIsSuccess(true);
         setIsReviewMode(false);
