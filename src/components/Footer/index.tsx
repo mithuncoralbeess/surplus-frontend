@@ -97,7 +97,7 @@ const Footer = () => {
               {t('footer.newsletterTitle', 'Never miss a deal! Subscribe to Surplus Newsletter.')}
             </h3>
             <p className="text-[15px] text-gray-300">
-              {t('footer.newsletterSubtitle', 'New arrivals, wholesale lots and price drops - straight to your inbox.')}
+              {t('footer.newsletterSubtitle', 'New arrivals, wholesale lots, price drops and latest insights - straight to your inbox.')}
             </p>
           </div>
           
