@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { inquiryService } from '../../services/inquiryService';
 import { searchRealLocation, RealLocationSuggestion } from '../../services/locationService';
 import { motion } from '../../lib/motion';
@@ -15,11 +15,14 @@ import {
   MessageSquare,
   Send,
   Loader2,
-  X
+  X,
+  ShieldCheck
 } from 'lucide-react';
 
 import { sanitizeInput } from '../../lib/security/sanitizer';
+import { checkClientRateLimit, checkSpamContent, recordClientRateLimit } from '../../lib/security/antiSpam';
 import { scrollToTop } from '../../lib/scroll';
+import GoogleReCaptcha, { GoogleReCaptchaRef } from '../../components/GoogleReCaptcha';
 
 const nameRegex = /^[a-zA-Z\s'\-]{2,50}$/;
 const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -78,6 +81,45 @@ const PartnershipForm = () => {
 
   const [honeypot, setHoneypot] = useState('');
   const [mountedAt] = useState(() => Date.now());
+
+  // Google reCAPTCHA v2 with progressive reveal
+  const recaptchaRef = useRef<GoogleReCaptchaRef>(null);
+  const [recaptchaToken, setRecaptchaToken] = useState('');
+  const [captchaError, setCaptchaError] = useState('');
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+  const [hasRevealedCaptcha, setHasRevealedCaptcha] = useState(false);
+
+  const areRequiredFieldsCompleted = Boolean(
+    formData.name.trim() &&
+    formData.email.trim() &&
+    formData.phone.trim() &&
+    formData.location.trim() &&
+    formData.interest.trim() &&
+    formData.subject.trim() &&
+    formData.message.trim()
+  );
+
+  useEffect(() => {
+    if (areRequiredFieldsCompleted && !hasRevealedCaptcha) {
+      setHasRevealedCaptcha(true);
+    }
+  }, [areRequiredFieldsCompleted, hasRevealedCaptcha]);
+
+  const showCaptcha = hasRevealedCaptcha || hasAttemptedSubmit;
+
+  const handleRecaptchaVerify = useCallback((token: string) => {
+    setRecaptchaToken(token);
+    setCaptchaError('');
+  }, []);
+
+  const handleRecaptchaExpire = useCallback(() => {
+    setRecaptchaToken('');
+    setCaptchaError('Verification expired. Please check the box again.');
+  }, []);
+
+  const handleRecaptchaError = useCallback(() => {
+    setRecaptchaToken('');
+  }, []);
 
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
 
@@ -176,6 +218,16 @@ const PartnershipForm = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setHasAttemptedSubmit(true);
+    setSubmitError('');
+    setCaptchaError('');
+
+    // Client-side rate limit check (1 submission per 10 minutes)
+    const rateLimitMsg = checkClientRateLimit('sm_rate_limit_partnership');
+    if (rateLimitMsg) {
+      setSubmitError(rateLimitMsg);
+      return;
+    }
 
     // Anti-Spam Bot Trap: Honeypot or instant submission
     if (honeypot.trim().length > 0 || Date.now() - mountedAt < 2500) {
@@ -185,6 +237,9 @@ const PartnershipForm = () => {
         setIsSuccess(true);
         setFormData({ name: '', email: '', phone: '', location: '', interest: '', subject: '', message: '' });
         setHoneypot('');
+        setRecaptchaToken('');
+        setCaptchaError('');
+        recaptchaRef.current?.reset();
         setErrors({});
         scrollToTop({ behavior: 'smooth' });
       }, 500);
@@ -204,8 +259,18 @@ const PartnershipForm = () => {
       return;
     }
 
+    const spamCheck = checkSpamContent(`${result.data.subject} ${result.data.message}`);
+    if (spamCheck.isSpam) {
+      setSubmitError(spamCheck.userMessage || 'Submission blocked by spam filter.');
+      return;
+    }
+
+    if (!recaptchaToken) {
+      setCaptchaError('Please check the "I\'m not a robot" box');
+      return;
+    }
+
     setIsSubmitting(true);
-    setSubmitError('');
 
     const sanitizedPayload = {
       name: sanitizeInput(result.data.name),
@@ -215,19 +280,28 @@ const PartnershipForm = () => {
       interest: sanitizeInput(result.data.interest),
       subject: sanitizeInput(result.data.subject),
       message: sanitizeInput(result.data.message),
+      company_website_url: honeypot,
+      _formTime: mountedAt,
+      recaptchaToken,
     };
 
     const res = await inquiryService.submitPartnershipEnquiry(sanitizedPayload);
 
     if (res.success) {
+      recordClientRateLimit('sm_rate_limit_partnership');
       setIsSubmitting(false);
       setIsSuccess(true);
       setFormData({ name: '', email: '', phone: '', location: '', interest: '', subject: '', message: '' });
       setErrors({});
+      setRecaptchaToken('');
+      setCaptchaError('');
+      recaptchaRef.current?.reset();
       scrollToTop({ behavior: 'smooth' });
     } else {
       setIsSubmitting(false);
       setSubmitError(res.message || 'Failed to submit enquiry. Please try again.');
+      setRecaptchaToken('');
+      recaptchaRef.current?.reset();
       scrollToTop({ behavior: 'smooth' });
     }
   };
@@ -563,6 +637,31 @@ const PartnershipForm = () => {
                 ></textarea>
                 {errors.message && <p className="text-red-500 text-xs mt-1.5">{errors.message}</p>}
               </div>
+
+              {/* Google reCAPTCHA Verification (Progressive Reveal) */}
+              {showCaptcha && (
+                <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 transition-all duration-300 ease-out animate-fade-in">
+                  <div className="flex items-center gap-2 mb-2.5">
+                    <ShieldCheck className="w-4 h-4 text-[#0a5c48]" />
+                    <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                      Human Verification <span className="text-red-500">*</span>
+                    </span>
+                  </div>
+
+                  <div className="flex justify-center sm:justify-start overflow-x-auto py-1">
+                    <GoogleReCaptcha
+                      ref={recaptchaRef}
+                      onVerify={handleRecaptchaVerify}
+                      onExpire={handleRecaptchaExpire}
+                      onError={handleRecaptchaError}
+                    />
+                  </div>
+
+                  {captchaError && (
+                    <p className="text-red-500 text-xs mt-2 font-medium">{captchaError}</p>
+                  )}
+                </div>
+              )}
 
               {/* Submit Button */}
               <button

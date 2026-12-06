@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, Variants } from '../../lib/motion';
-import { Search, Clock, ArrowRight, Sparkles, Tag, ChevronRight, BookOpen, ChevronDown, Loader2, CheckCircle2 } from 'lucide-react';
+import { Search, Clock, ArrowRight, Sparkles, Tag, ChevronRight, BookOpen, ChevronDown, Loader2, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { BlogPost } from '../../data/blogData';
 import { getBlogs, getBlogsPage } from '../../services/blogService';
 import { useNotifications } from '../../context/NotificationContext';
+import GoogleReCaptcha, { GoogleReCaptchaRef } from '../../components/GoogleReCaptcha';
+import { sanitizeInput } from '../../lib/security/sanitizer';
 
 interface BlogListingProps {
   initialPosts?: BlogPost[];
@@ -46,10 +48,44 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
 
+  // Anti-spam: Honeypot, timing check, and Google reCAPTCHA v2
+  const [honeypot, setHoneypot] = useState("");
+  const [mountedAt] = useState(() => Date.now());
+  const recaptchaRef = useRef<GoogleReCaptchaRef>(null);
+  const [recaptchaToken, setRecaptchaToken] = useState("");
+  const [captchaError, setCaptchaError] = useState("");
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+  const [hasRevealedCaptcha, setHasRevealedCaptcha] = useState(false);
+
+  useEffect(() => {
+    if (newsletterEmail.trim().length > 0 && !hasRevealedCaptcha) {
+      setHasRevealedCaptcha(true);
+    }
+  }, [newsletterEmail, hasRevealedCaptcha]);
+
+  const showCaptcha = hasRevealedCaptcha || hasAttemptedSubmit;
+
+  const handleRecaptchaVerify = useCallback((token: string) => {
+    setRecaptchaToken(token);
+    setCaptchaError("");
+  }, []);
+
+  const handleRecaptchaExpire = useCallback(() => {
+    setRecaptchaToken("");
+    setCaptchaError("Verification expired. Please check the box again.");
+  }, []);
+
+  const handleRecaptchaError = useCallback(() => {
+    setRecaptchaToken("");
+  }, []);
+
   const handleBlogNewsletterSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = newsletterEmail.trim();
-    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+    setHasAttemptedSubmit(true);
+    setCaptchaError("");
+
+    const trimmed = sanitizeInput(newsletterEmail).toLowerCase();
+    if (!trimmed || !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(trimmed)) {
       showToast({
         title: "Invalid Email",
         message: "Please enter a valid business email address.",
@@ -57,18 +93,71 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
       });
       return;
     }
+
+    try {
+      const lastSubmitTime = localStorage.getItem("sm_rate_limit_newsletter");
+      if (lastSubmitTime) {
+        const elapsed = Date.now() - parseInt(lastSubmitTime, 10);
+        const cooldownMs = 10 * 60 * 1000;
+        if (elapsed >= 0 && elapsed < cooldownMs) {
+          const remainingMinutes = Math.max(1, Math.ceil((cooldownMs - elapsed) / (60 * 1000)));
+          showToast({
+            title: "Please Wait",
+            message: `Only 1 subscription allowed every 10 minutes. Please wait ${remainingMinutes} minute${remainingMinutes > 1 ? "s" : ""} before trying again.`,
+            type: "warning",
+          });
+          return;
+        }
+      }
+    } catch {}
+
+    if (honeypot.trim().length > 0 || Date.now() - mountedAt < 2000) {
+      setIsSubscribing(true);
+      setTimeout(() => {
+        setIsSubscribing(false);
+        setIsSubscribed(true);
+        setNewsletterEmail("");
+        setHoneypot("");
+        setRecaptchaToken("");
+        setCaptchaError("");
+        setHasAttemptedSubmit(false);
+        setHasRevealedCaptcha(false);
+        recaptchaRef.current?.reset();
+      }, 500);
+      return;
+    }
+
+    if (!recaptchaToken) {
+      setCaptchaError('Please check the "I\'m not a robot" box');
+      return;
+    }
+
     if (isSubscribing) return;
     setIsSubscribing(true);
     try {
       const res = await fetch("/api/newsletter/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: trimmed, source: "Blog Newsletter" }),
+        body: JSON.stringify({
+          email: trimmed,
+          source: "Blog Newsletter",
+          company_website_url: honeypot,
+          _formTime: mountedAt,
+          recaptchaToken,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data?.success !== false) {
+        try {
+          localStorage.setItem("sm_rate_limit_newsletter", String(Date.now()));
+        } catch {}
         setIsSubscribed(true);
         setNewsletterEmail("");
+        setRecaptchaToken("");
+        setCaptchaError("");
+        setHasAttemptedSubmit(false);
+        setHasRevealedCaptcha(false);
+        recaptchaRef.current?.reset();
         showToast({
           title: data?.already_subscribed ? "Already Subscribed" : "Subscribed!",
           message: data?.message || "You have been subscribed to Surplus Market insights!",
@@ -76,6 +165,8 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
         });
         setTimeout(() => setIsSubscribed(false), 5000);
       } else {
+        setRecaptchaToken("");
+        recaptchaRef.current?.reset();
         showToast({
           title: "Subscription Error",
           message: data?.message || "Unable to subscribe right now. Please try again.",
@@ -83,6 +174,8 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
         });
       }
     } catch {
+      setRecaptchaToken("");
+      recaptchaRef.current?.reset();
       showToast({
         title: "Subscription Error",
         message: "Network error while subscribing. Please try again.",
@@ -448,37 +541,81 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
             <form
               onSubmit={handleBlogNewsletterSubscribe}
               data-no-scroll-top="true"
-              className="flex flex-col sm:flex-row items-center gap-3 max-w-lg mx-auto"
+              className="flex flex-col items-center gap-4 max-w-lg mx-auto"
             >
-              <input 
-                type="email" 
-                value={newsletterEmail}
-                onChange={e => setNewsletterEmail(e.target.value)}
-                placeholder="Enter your business email" 
-                aria-label="Enter your business email"
-                disabled={isSubscribing}
-                className="w-full bg-white/10 border border-white/20 rounded-full px-6 py-3.5 text-sm text-white placeholder-white/50 focus:outline-none focus:border-white transition-colors disabled:opacity-60"
-                required
-              />
-              <button 
-                type="submit" 
-                disabled={isSubscribing}
-                className="w-full sm:w-auto bg-[#0a5c48] hover:bg-[#084838] text-white px-8 py-3.5 rounded-full font-bold text-sm transition-all whitespace-nowrap shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
+              {/* Invisible Honeypot Trap */}
+              <div
+                className="opacity-0 absolute -z-50 pointer-events-none h-0 w-0 overflow-hidden"
+                tabIndex={-1}
+                aria-hidden="true"
+                style={{ position: "absolute", left: "-9999px", top: "-9999px" }}
               >
-                {isSubscribing ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Subscribing...</span>
-                  </>
-                ) : isSubscribed ? (
-                  <>
-                    <CheckCircle2 className="w-4 h-4 text-emerald-300" />
-                    <span>Subscribed!</span>
-                  </>
-                ) : (
-                  <span>Subscribe Free</span>
-                )}
-              </button>
+                <label htmlFor="blog_company_website_url">Leave this field blank</label>
+                <input
+                  type="text"
+                  id="blog_company_website_url"
+                  name="company_website_url"
+                  value={honeypot}
+                  onChange={e => setHoneypot(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-center gap-3 w-full">
+                <input
+                  type="email"
+                  value={newsletterEmail}
+                  onChange={e => setNewsletterEmail(e.target.value)}
+                  placeholder="Enter your business email"
+                  aria-label="Enter your business email"
+                  disabled={isSubscribing}
+                  className="w-full bg-white/10 border border-white/20 rounded-full px-6 py-3.5 text-sm text-white placeholder-white/50 focus:outline-none focus:border-white transition-colors disabled:opacity-60"
+                  required
+                />
+                <button
+                  type="submit"
+                  disabled={isSubscribing}
+                  className="w-full sm:w-auto bg-[#0a5c48] hover:bg-[#084838] text-white px-8 py-3.5 rounded-full font-bold text-sm transition-all whitespace-nowrap shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
+                >
+                  {isSubscribing ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Subscribing...</span>
+                    </>
+                  ) : isSubscribed ? (
+                    <>
+                      <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+                      <span>Subscribed!</span>
+                    </>
+                  ) : (
+                    <span>Subscribe Free</span>
+                  )}
+                </button>
+              </div>
+
+              {showCaptcha && (
+                <div className="bg-white/5 border border-white/15 rounded-2xl p-3.5 transition-all duration-300 ease-out animate-fade-in w-full text-left">
+                  <div className="flex items-center gap-1.5 mb-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="text-[11px] font-bold text-white/90 uppercase tracking-wider">
+                      Human Verification <span className="text-red-400">*</span>
+                    </span>
+                  </div>
+                  <div className="flex justify-center sm:justify-start overflow-x-auto">
+                    <GoogleReCaptcha
+                      ref={recaptchaRef}
+                      theme="dark"
+                      onVerify={handleRecaptchaVerify}
+                      onExpire={handleRecaptchaExpire}
+                      onError={handleRecaptchaError}
+                    />
+                  </div>
+                  {captchaError && (
+                    <p className="text-red-400 text-xs mt-1.5 font-medium">{captchaError}</p>
+                  )}
+                </div>
+              )}
             </form>
           </div>
         </div>

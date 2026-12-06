@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { inquiryService } from '../../services/inquiryService';
 import GoogleReCaptcha, { GoogleReCaptchaRef } from '../../components/GoogleReCaptcha';
+import { sanitizeInput } from '../../lib/security/sanitizer';
+import { checkSpamContent } from '../../lib/security/antiSpam';
 
 export interface BrowseSourcingDeskProps {
   searchQuery?: string;
@@ -51,6 +53,10 @@ export default function BrowseSourcingDesk({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
+
+  // Anti-spam: Honeypot & timing check
+  const [honeypot, setHoneypot] = useState('');
+  const [mountedAt] = useState(() => Date.now());
 
   // Google reCAPTCHA
   const recaptchaRef = useRef<GoogleReCaptchaRef>(null);
@@ -132,19 +138,45 @@ export default function BrowseSourcingDesk({
       }
     } catch {}
 
-    const targetItem = sourcingItem.trim() || searchQuery.trim();
+    const targetItem = sanitizeInput(sourcingItem.trim() || searchQuery.trim());
+    const cleanFullName = sanitizeInput(fullName);
+    const cleanEmail = sanitizeInput(email).toLowerCase();
+    const cleanPhone = sanitizeInput(phone);
+    const cleanQuantity = sanitizeInput(quantity);
+    const cleanNotes = sanitizeInput(notes);
+
+    // Honeypot & instant bot trap (silent drop)
+    if (honeypot.trim().length > 0 || Date.now() - mountedAt < 2500) {
+      setIsSubmitting(true);
+      setTimeout(() => {
+        setIsSubmitting(false);
+        setIsSuccess(true);
+        setHoneypot('');
+        setRecaptchaToken('');
+        setRecaptchaError('');
+        recaptchaRef.current?.reset();
+      }, 500);
+      return;
+    }
+
     if (!targetItem) {
       setSubmitError('Please specify the product or specs you need.');
       return;
     }
 
-    if (!fullName.trim()) {
+    if (!cleanFullName) {
       setSubmitError('Please provide your full name.');
       return;
     }
 
-    if (!email.trim() && !phone.trim()) {
+    if (!cleanEmail && !cleanPhone) {
       setSubmitError('Please enter at least an email address or phone number so we can reply.');
+      return;
+    }
+
+    const spamCheck = checkSpamContent(`${targetItem} ${cleanFullName} ${cleanNotes}`);
+    if (spamCheck.isSpam) {
+      setSubmitError(spamCheck.userMessage || 'Submission blocked by spam filter.');
       return;
     }
 
@@ -157,31 +189,33 @@ export default function BrowseSourcingDesk({
 
     try {
       const response = await inquiryService.submitSourcingEnquiry({
-        fullName: fullName.trim(),
-        name: fullName.trim(),
-        email: email.trim() || 'sourcing-request@surplusmarket.com',
-        phone: phone.trim() || undefined,
+        fullName: cleanFullName,
+        name: cleanFullName,
+        email: cleanEmail || 'sourcing-request@surplusmarket.com',
+        phone: cleanPhone || undefined,
         sourcingItem: targetItem,
-        quantity: quantity || '1',
-        notes: notes.trim(),
+        quantity: cleanQuantity || '1',
+        notes: cleanNotes,
         searchQuery: searchQuery || 'Browse Fast Sourcing',
         source: 'BrowseSourcingDesk Widget',
         enquiryType: 'B2B Fast Sourcing Desk',
-        subject: `Fast Sourcing Inquiry: ${targetItem} (Qty: ${quantity || '1'})`,
+        subject: `Fast Sourcing Inquiry: ${targetItem} (Qty: ${cleanQuantity || '1'})`,
+        company_website_url: honeypot,
+        _formTime: mountedAt,
         recaptchaToken,
         message: `
 [B2B SOURCING DESK INQUIRY]
 Sourcing Item / Product Specs: ${targetItem}
-Required Quantity: ${quantity || '1'}
-Full Name: ${fullName.trim()}
-Email Address: ${email.trim() || 'N/A'}
-Phone / WhatsApp: ${phone.trim() || 'N/A'}
-Additional Specifications / Notes: ${notes.trim() || 'None provided'}
+Required Quantity: ${cleanQuantity || '1'}
+Full Name: ${cleanFullName}
+Email Address: ${cleanEmail || 'N/A'}
+Phone / WhatsApp: ${cleanPhone || 'N/A'}
+Additional Specifications / Notes: ${cleanNotes || 'None provided'}
 Search Query Context: ${searchQuery || 'Direct Form'}
         `.trim(),
         metadata: {
           sourcingItem: targetItem,
-          quantity: quantity || '1',
+          quantity: cleanQuantity || '1',
           source: 'BrowseSourcingDesk Widget',
         },
       });
@@ -360,6 +394,24 @@ Search Query Context: ${searchQuery || 'Direct Form'}
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-3.5">
+                    {/* Invisible Honeypot Trap */}
+                    <div
+                      className="opacity-0 absolute -z-50 pointer-events-none h-0 w-0 overflow-hidden"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      style={{ position: 'absolute', left: '-9999px', top: '-9999px' }}
+                    >
+                      <label htmlFor="sourcing_company_website_url">Leave this field blank</label>
+                      <input
+                        type="text"
+                        id="sourcing_company_website_url"
+                        name="company_website_url"
+                        value={honeypot}
+                        onChange={(e) => setHoneypot(e.target.value)}
+                        tabIndex={-1}
+                        autoComplete="off"
+                      />
+                    </div>
                     {submitError && (
                       <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center gap-2">
                         <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />

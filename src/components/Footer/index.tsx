@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, CheckCircle2, Loader2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useNotifications } from '../../context/NotificationContext';
+import GoogleReCaptcha, { GoogleReCaptchaRef } from '../GoogleReCaptcha';
+import { sanitizeInput } from '../../lib/security/sanitizer';
 
 const FooterLink = ({ href, children }: { href: string; children: React.ReactNode }) => {
   const pathname = usePathname();
@@ -27,6 +29,9 @@ const FooterLink = ({ href, children }: { href: string; children: React.ReactNod
   );
 };
 
+const NEWSLETTER_RATE_LIMIT_KEY = 'sm_rate_limit_newsletter';
+const NEWSLETTER_COOLDOWN_MS = 10 * 60 * 1000;
+
 const Footer = () => {
   const { t } = useLanguage();
   const { showToast } = useNotifications();
@@ -34,15 +39,91 @@ const Footer = () => {
   const [subscribed, setSubscribed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Anti-spam: Honeypot, timing check, and Google reCAPTCHA v2
+  const [honeypot, setHoneypot] = useState('');
+  const [mountedAt] = useState(() => Date.now());
+  const recaptchaRef = useRef<GoogleReCaptchaRef>(null);
+  const [recaptchaToken, setRecaptchaToken] = useState('');
+  const [captchaError, setCaptchaError] = useState('');
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+  const [hasRevealedCaptcha, setHasRevealedCaptcha] = useState(false);
+
+  useEffect(() => {
+    if (email.trim().length > 0 && !hasRevealedCaptcha) {
+      setHasRevealedCaptcha(true);
+    }
+  }, [email, hasRevealedCaptcha]);
+
+  const showCaptcha = hasRevealedCaptcha || hasAttemptedSubmit;
+
+  const handleRecaptchaVerify = useCallback((token: string) => {
+    setRecaptchaToken(token);
+    setCaptchaError('');
+  }, []);
+
+  const handleRecaptchaExpire = useCallback(() => {
+    setRecaptchaToken('');
+    setCaptchaError('Verification expired. Please check the box again.');
+  }, []);
+
+  const handleRecaptchaError = useCallback(() => {
+    setRecaptchaToken('');
+  }, []);
+
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    setHasAttemptedSubmit(true);
+    setCaptchaError('');
+
+    const trimmedEmail = sanitizeInput(email).toLowerCase();
+    if (!trimmedEmail || !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(trimmedEmail)) {
       showToast({
         title: 'Invalid Email',
         message: 'Please enter a valid email address to subscribe.',
         type: 'warning',
       });
+      return;
+    }
+
+    // Client-side rate limit check (1 subscription per 10 minutes)
+    try {
+      const lastSubmitTime = localStorage.getItem(NEWSLETTER_RATE_LIMIT_KEY);
+      if (lastSubmitTime) {
+        const elapsed = Date.now() - parseInt(lastSubmitTime, 10);
+        if (elapsed >= 0 && elapsed < NEWSLETTER_COOLDOWN_MS) {
+          const remainingMinutes = Math.max(
+            1,
+            Math.ceil((NEWSLETTER_COOLDOWN_MS - elapsed) / (60 * 1000))
+          );
+          showToast({
+            title: 'Please Wait',
+            message: `Only 1 subscription allowed every 10 minutes. Please wait ${remainingMinutes} minute${remainingMinutes > 1 ? 's' : ''} before trying again.`,
+            type: 'warning',
+          });
+          return;
+        }
+      }
+    } catch {}
+
+    // Bot trap: Honeypot or instant submission (< 2000ms)
+    if (honeypot.trim().length > 0 || Date.now() - mountedAt < 2000) {
+      setIsSubmitting(true);
+      setTimeout(() => {
+        setIsSubmitting(false);
+        setSubscribed(true);
+        setEmail('');
+        setHoneypot('');
+        setRecaptchaToken('');
+        setCaptchaError('');
+        setHasAttemptedSubmit(false);
+        setHasRevealedCaptcha(false);
+        recaptchaRef.current?.reset();
+      }, 500);
+      return;
+    }
+
+    if (!recaptchaToken) {
+      setCaptchaError('Please check the "I\'m not a robot" box');
       return;
     }
 
@@ -53,13 +134,27 @@ const Footer = () => {
       const res = await fetch('/api/newsletter/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: trimmedEmail, source: 'Footer Newsletter' }),
+        body: JSON.stringify({
+          email: trimmedEmail,
+          source: 'Footer Newsletter',
+          company_website_url: honeypot,
+          _formTime: mountedAt,
+          recaptchaToken,
+        }),
       });
       const data = await res.json().catch(() => ({}));
 
       if (res.ok && data?.success !== false) {
+        try {
+          localStorage.setItem(NEWSLETTER_RATE_LIMIT_KEY, String(Date.now()));
+        } catch {}
         setSubscribed(true);
         setEmail('');
+        setRecaptchaToken('');
+        setCaptchaError('');
+        setHasAttemptedSubmit(false);
+        setHasRevealedCaptcha(false);
+        recaptchaRef.current?.reset();
         showToast({
           title: data?.already_subscribed ? 'Already Subscribed' : 'Subscribed!',
           message: data?.message || 'Thank you for subscribing to the Surplus Market newsletter!',
@@ -69,6 +164,8 @@ const Footer = () => {
           setSubscribed(false);
         }, 5000);
       } else {
+        setRecaptchaToken('');
+        recaptchaRef.current?.reset();
         showToast({
           title: 'Subscription Error',
           message: data?.message || 'Unable to subscribe right now. Please try again.',
@@ -76,6 +173,8 @@ const Footer = () => {
         });
       }
     } catch {
+      setRecaptchaToken('');
+      recaptchaRef.current?.reset();
       showToast({
         title: 'Subscription Error',
         message: 'Network error while subscribing. Please try again.',
@@ -104,39 +203,83 @@ const Footer = () => {
           <form
             onSubmit={handleSubscribe}
             data-no-scroll-top="true"
-            className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto"
+            className="flex flex-col items-stretch sm:items-end gap-3 w-full md:w-auto"
           >
-            <input 
-              type="email" 
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={t('footer.emailPlaceholder', 'Enter your email')} 
-              aria-label={t('footer.emailPlaceholder', 'Enter your email')}
-              required
-              disabled={isSubmitting}
-              className="w-full sm:w-[300px] bg-white/5 border border-white/10 rounded-full px-6 py-3.5 text-white placeholder-gray-400 focus:outline-none focus:border-[#185545] transition-colors disabled:opacity-60"
-            />
-            <button 
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full sm:w-auto bg-[#185545] hover:bg-[#124235] text-white px-8 py-3.5 rounded-full font-bold text-[15px] transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer shadow-md disabled:opacity-70"
+            {/* Invisible Honeypot Trap */}
+            <div
+              className="opacity-0 absolute -z-50 pointer-events-none h-0 w-0 overflow-hidden"
+              tabIndex={-1}
+              aria-hidden="true"
+              style={{ position: 'absolute', left: '-9999px', top: '-9999px' }}
             >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4.5 h-4.5 animate-spin text-emerald-300" />
-                  <span>Subscribing...</span>
-                </>
-              ) : subscribed ? (
-                <>
-                  <CheckCircle2 className="w-4.5 h-4.5 text-emerald-400" />
-                  <span>Subscribed!</span>
-                </>
-              ) : (
-                <>
-                  {t('footer.subscribe', 'Subscribe')} <ArrowRight className="w-4.5 h-4.5 rtl:rotate-180" />
-                </>
-              )}
-            </button>
+              <label htmlFor="footer_company_website_url">Leave this field blank</label>
+              <input
+                type="text"
+                id="footer_company_website_url"
+                name="company_website_url"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+              />
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={t('footer.emailPlaceholder', 'Enter your email')}
+                aria-label={t('footer.emailPlaceholder', 'Enter your email')}
+                required
+                disabled={isSubmitting}
+                className="w-full sm:w-[300px] bg-white/5 border border-white/10 rounded-full px-6 py-3.5 text-white placeholder-gray-400 focus:outline-none focus:border-[#185545] transition-colors disabled:opacity-60"
+              />
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full sm:w-auto bg-[#185545] hover:bg-[#124235] text-white px-8 py-3.5 rounded-full font-bold text-[15px] transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer shadow-md disabled:opacity-70"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4.5 h-4.5 animate-spin text-emerald-300" />
+                    <span>Subscribing...</span>
+                  </>
+                ) : subscribed ? (
+                  <>
+                    <CheckCircle2 className="w-4.5 h-4.5 text-emerald-400" />
+                    <span>Subscribed!</span>
+                  </>
+                ) : (
+                  <>
+                    {t('footer.subscribe', 'Subscribe')} <ArrowRight className="w-4.5 h-4.5 rtl:rotate-180" />
+                  </>
+                )}
+              </button>
+            </div>
+
+            {showCaptcha && (
+              <div className="bg-white/5 border border-white/10 rounded-2xl p-3.5 transition-all duration-300 ease-out animate-fade-in w-full sm:w-auto">
+                <div className="flex items-center gap-1.5 mb-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#14b875]" />
+                  <span className="text-[11px] font-bold text-gray-200 uppercase tracking-wider">
+                    Human Verification <span className="text-red-400">*</span>
+                  </span>
+                </div>
+                <div className="flex justify-center sm:justify-start overflow-x-auto">
+                  <GoogleReCaptcha
+                    ref={recaptchaRef}
+                    theme="dark"
+                    onVerify={handleRecaptchaVerify}
+                    onExpire={handleRecaptchaExpire}
+                    onError={handleRecaptchaError}
+                  />
+                </div>
+                {captchaError && (
+                  <p className="text-red-400 text-xs mt-1.5 font-medium">{captchaError}</p>
+                )}
+              </div>
+            )}
           </form>
         </div>
 

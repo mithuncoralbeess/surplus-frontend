@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { sanitizeInput } from "../../../../lib/security/sanitizer";
+import { checkSpamContent } from "../../../../lib/security/antiSpam";
+import { isInstantSubmission } from "../../../../lib/security/serverAntiSpam";
 
 // Upstream Backend API target
 const BACKEND_BASE = (
@@ -95,6 +98,15 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    // Fast submission timing check
+    if (isInstantSubmission(body?._formTime, 2000)) {
+      console.warn(`[AntiSpam Sourcing] Instant submission detected from ${ip}. Dropping.`);
+      return NextResponse.json({
+        success: true,
+        message: "Thank you for your sourcing request. Our procurement team will review it shortly.",
+      });
+    }
+
     // Google reCAPTCHA Verification
     const recaptchaToken = body?.recaptchaToken || body?.["g-recaptcha-response"];
     const recaptchaSecret =
@@ -131,12 +143,34 @@ export async function POST(req: NextRequest) {
       console.error("[AntiSpam Sourcing] Google reCAPTCHA check failed:", recaptchaErr);
     }
 
+    // Content Spam Heuristics
+    const combinedContent = [
+      body?.sourcingItem,
+      body?.lookingFor,
+      body?.fullName,
+      body?.name,
+      body?.notes,
+      body?.message,
+    ]
+      .map((v) => sanitizeInput(String(v || "")))
+      .join(" ");
+
+    const spamCheck = checkSpamContent(combinedContent);
+    if (spamCheck.isSpam) {
+      console.warn(`[AntiSpam Sourcing] ${spamCheck.reason} detected from IP ${ip}. Dropping.`);
+      return NextResponse.json({
+        success: true,
+        message: "Thank you for your sourcing request. Our procurement team will review it shortly.",
+      });
+    }
+
     record.timestamps.push(now);
 
     // Strip anti-spam internals before forwarding to Django
     const cleanPayload = { ...body };
     delete cleanPayload.company_website_url;
     delete cleanPayload.hp_contact_check;
+    delete cleanPayload._formTime;
     delete cleanPayload.recaptchaToken;
     delete cleanPayload["g-recaptcha-response"];
 

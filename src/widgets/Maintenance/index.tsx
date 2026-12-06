@@ -1,16 +1,16 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { 
-  Wrench, 
-  ShieldCheck, 
-  Mail, 
-  Clock, 
-  RefreshCw, 
-  CheckCircle2, 
-  MailCheck, 
+import {
+  Wrench,
+  ShieldCheck,
+  Mail,
+  Clock,
+  RefreshCw,
+  CheckCircle2,
+  MailCheck,
   ArrowRight,
   Phone,
   MessageSquare,
@@ -18,6 +18,8 @@ import {
   Server
 } from 'lucide-react';
 import { sanitizeInput } from '../../lib/security/sanitizer';
+import { checkClientRateLimit, EMAIL_REGEX, recordClientRateLimit } from '../../lib/security/antiSpam';
+import GoogleReCaptcha, { GoogleReCaptchaRef } from '../../components/GoogleReCaptcha';
 
 export default function MaintenanceWidget() {
   const [email, setEmail] = useState('');
@@ -25,30 +27,113 @@ export default function MaintenanceWidget() {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Anti-spam: Honeypot, timing check, and Google reCAPTCHA v2
+  const [honeypot, setHoneypot] = useState('');
+  const [mountedAt] = useState(() => Date.now());
+  const recaptchaRef = useRef<GoogleReCaptchaRef>(null);
+  const [recaptchaToken, setRecaptchaToken] = useState('');
+  const [captchaError, setCaptchaError] = useState('');
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+  const [hasRevealedCaptcha, setHasRevealedCaptcha] = useState(false);
+
+  useEffect(() => {
+    if (email.trim().length > 0 && !hasRevealedCaptcha) {
+      setHasRevealedCaptcha(true);
+    }
+  }, [email, hasRevealedCaptcha]);
+
+  const showCaptcha = hasRevealedCaptcha || hasAttemptedSubmit;
+
+  const handleRecaptchaVerify = useCallback((token: string) => {
+    setRecaptchaToken(token);
+    setCaptchaError('');
+  }, []);
+
+  const handleRecaptchaExpire = useCallback(() => {
+    setRecaptchaToken('');
+    setCaptchaError('Verification expired. Please check the box again.');
+  }, []);
+
+  const handleRecaptchaError = useCallback(() => {
+    setRecaptchaToken('');
+  }, []);
+
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.title = "Under Maintenance";
     }
   }, []);
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
+    setHasAttemptedSubmit(true);
     setError('');
+    setCaptchaError('');
 
-    const cleanEmail = sanitizeInput(email).trim();
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    const cleanEmail = sanitizeInput(email).trim().toLowerCase();
 
-    if (!cleanEmail || !emailRegex.test(cleanEmail)) {
+    if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
       setError('Please enter a valid email address');
       return;
     }
 
+    const rateLimitMsg = checkClientRateLimit('sm_rate_limit_maintenance');
+    if (rateLimitMsg) {
+      setError(rateLimitMsg);
+      return;
+    }
+
+    if (honeypot.trim().length > 0 || Date.now() - mountedAt < 2000) {
+      setIsSubmitting(true);
+      setTimeout(() => {
+        setIsSubmitting(false);
+        setIsSubmitted(true);
+        setEmail('');
+        setHoneypot('');
+        setRecaptchaToken('');
+        recaptchaRef.current?.reset();
+      }, 500);
+      return;
+    }
+
+    if (!recaptchaToken) {
+      setCaptchaError('Please check the "I\'m not a robot" box');
+      return;
+    }
+
     setIsSubmitting(true);
-    setTimeout(() => {
+    try {
+      const res = await fetch('/api/newsletter/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: cleanEmail,
+          source: 'Maintenance Notification',
+          company_website_url: honeypot,
+          _formTime: mountedAt,
+          recaptchaToken,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.success !== false) {
+        recordClientRateLimit('sm_rate_limit_maintenance');
+        setIsSubmitted(true);
+        setEmail('');
+        setRecaptchaToken('');
+        setCaptchaError('');
+        recaptchaRef.current?.reset();
+      } else {
+        setError(data?.message || 'Unable to register notification right now. Please try again.');
+        setRecaptchaToken('');
+        recaptchaRef.current?.reset();
+      }
+    } catch {
+      setError('Network error while subscribing. Please try again.');
+      setRecaptchaToken('');
+      recaptchaRef.current?.reset();
+    } finally {
       setIsSubmitting(false);
-      setIsSubmitted(true);
-      setEmail('');
-    }, 600);
+    }
   };
 
   const handleRefresh = () => {
@@ -115,7 +200,26 @@ export default function MaintenanceWidget() {
               <span>Thank you! We'll notify you as soon as we are live.</span>
             </div>
           ) : (
-            <form onSubmit={handleSubscribe} className="space-y-2">
+            <form onSubmit={handleSubscribe} className="space-y-3">
+              {/* Invisible Honeypot Trap */}
+              <div
+                className="opacity-0 absolute -z-50 pointer-events-none h-0 w-0 overflow-hidden"
+                tabIndex={-1}
+                aria-hidden="true"
+                style={{ position: 'absolute', left: '-9999px', top: '-9999px' }}
+              >
+                <label htmlFor="maintenance_company_website_url">Leave this field blank</label>
+                <input
+                  type="text"
+                  id="maintenance_company_website_url"
+                  name="company_website_url"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
+
               <p className="text-xs text-gray-300 font-medium mb-2">
                 Want to know when we are back online? Leave your email below:
               </p>
@@ -145,6 +249,30 @@ export default function MaintenanceWidget() {
                   )}
                 </button>
               </div>
+
+              {showCaptcha && (
+                <div className="bg-white/5 border border-white/10 rounded-2xl p-3.5 transition-all duration-300 ease-out animate-fade-in text-left">
+                  <div className="flex items-center gap-1.5 mb-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#14b875]" />
+                    <span className="text-[11px] font-bold text-gray-200 uppercase tracking-wider">
+                      Human Verification <span className="text-red-400">*</span>
+                    </span>
+                  </div>
+                  <div className="flex justify-center overflow-x-auto">
+                    <GoogleReCaptcha
+                      ref={recaptchaRef}
+                      theme="dark"
+                      onVerify={handleRecaptchaVerify}
+                      onExpire={handleRecaptchaExpire}
+                      onError={handleRecaptchaError}
+                    />
+                  </div>
+                  {captchaError && (
+                    <p className="text-red-400 text-xs mt-1.5 font-medium">{captchaError}</p>
+                  )}
+                </div>
+              )}
+
               {error && <p className="text-red-400 text-xs text-left pl-2 pt-1">{error}</p>}
             </form>
           )}

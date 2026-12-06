@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { 
-  ShoppingBag, Trash2, Plus, Minus, ArrowRight, ShieldCheck, 
-  Send, CheckCircle2, ChevronRight, Package, AlertCircle, 
+import {
+  ShoppingBag, Trash2, Plus, Minus, ArrowRight, ShieldCheck,
+  Send, CheckCircle2, ChevronRight, Package, AlertCircle,
   Truck, Building2, User, Mail, Phone, Globe, FileText, Check,
   RefreshCw, DollarSign, Download, Printer, Sparkles, MapPin, X, Lock, ChevronDown
 } from 'lucide-react';
@@ -16,6 +16,9 @@ import { triggerToast } from '../../context/NotificationContext';
 import { inquiryService } from '../../services/inquiryService';
 import { authService } from '../../services/authService';
 import AuthModal from '../../components/AuthModal';
+import GoogleReCaptcha, { GoogleReCaptchaRef } from '../../components/GoogleReCaptcha';
+import { sanitizeInput } from '../../lib/security/sanitizer';
+import { checkClientRateLimit, checkSpamContent, recordClientRateLimit } from '../../lib/security/antiSpam';
 import { scrollToTop } from '../../lib/scroll';
 import { getGlobalCountries, searchRealLocation, RealLocationSuggestion } from '../../services/locationService';
 
@@ -225,6 +228,45 @@ export default function CartWidget() {
   const [destinationPort, setDestinationPort] = useState('');
   const [additionalNotes, setAdditionalNotes] = useState('');
 
+  // Anti-spam: Honeypot, timing check, and Google reCAPTCHA v2
+  const [honeypot, setHoneypot] = useState('');
+  const [mountedAt] = useState(() => Date.now());
+  const recaptchaRef = useRef<GoogleReCaptchaRef>(null);
+  const [recaptchaToken, setRecaptchaToken] = useState('');
+  const [captchaError, setCaptchaError] = useState('');
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+  const [hasRevealedCaptcha, setHasRevealedCaptcha] = useState(false);
+
+  const areRfqFieldsCompleted = Boolean(
+    session?.user &&
+    contactPerson.trim() &&
+    email.trim() &&
+    phone.trim() &&
+    country.trim()
+  );
+
+  useEffect(() => {
+    if (areRfqFieldsCompleted && !hasRevealedCaptcha) {
+      setHasRevealedCaptcha(true);
+    }
+  }, [areRfqFieldsCompleted, hasRevealedCaptcha]);
+
+  const showCaptcha = Boolean(session?.user) && (hasRevealedCaptcha || hasAttemptedSubmit);
+
+  const handleRecaptchaVerify = useCallback((token: string) => {
+    setRecaptchaToken(token);
+    setCaptchaError('');
+  }, []);
+
+  const handleRecaptchaExpire = useCallback(() => {
+    setRecaptchaToken('');
+    setCaptchaError('Verification expired. Please check the box again.');
+  }, []);
+
+  const handleRecaptchaError = useCallback(() => {
+    setRecaptchaToken('');
+  }, []);
+
   // Location Autocomplete State
   const [locationSuggestions, setLocationSuggestions] = useState<RealLocationSuggestion[]>([]);
   const [isSearchingLocation, setIsSearchingLocation] = useState(false);
@@ -399,10 +441,36 @@ export default function CartWidget() {
   const handleSubmitRfq = async (e: React.FormEvent) => {
     e.preventDefault();
     if (items.length === 0) return;
+    setHasAttemptedSubmit(true);
+    setCaptchaError('');
 
     if (!session?.user) {
       setSubmitError('Please log in or register before submitting an RFQ.');
       setIsAuthModalOpen(true);
+      return;
+    }
+
+    const rateLimitMsg = checkClientRateLimit('sm_rate_limit_rfq', 2 * 60 * 1000);
+    if (rateLimitMsg) {
+      setSubmitError(rateLimitMsg);
+      return;
+    }
+
+    if (honeypot.trim().length > 0 || Date.now() - mountedAt < 2000) {
+      setIsSubmitting(true);
+      setTimeout(() => {
+        setIsSubmitting(false);
+        setHoneypot('');
+        setRecaptchaToken('');
+        setCaptchaError('');
+        recaptchaRef.current?.reset();
+        setSubmittedRfq({
+          reference: `RFQ-${new Date().getFullYear()}-000000`,
+          itemsCount: items.length,
+          totalUnits,
+          estimatedValue: totalPrice,
+        });
+      }, 500);
       return;
     }
 
@@ -418,6 +486,20 @@ export default function CartWidget() {
 
     if (!country.trim()) {
       setSubmitError('Please select a destination country.');
+      return;
+    }
+
+    const itemNotesCombined = items.map((it) => sanitizeInput(it.notes || '')).join(' ');
+    const spamCheck = checkSpamContent(
+      `${sanitizeInput(contactPerson)} ${sanitizeInput(companyName)} ${sanitizeInput(additionalNotes)} ${itemNotesCombined}`
+    );
+    if (spamCheck.isSpam) {
+      setSubmitError(spamCheck.userMessage || 'Submission blocked by spam filter.');
+      return;
+    }
+
+    if (!recaptchaToken) {
+      setCaptchaError('Please check the "I\'m not a robot" box');
       return;
     }
 
@@ -449,14 +531,17 @@ export default function CartWidget() {
       const res = await inquiryService.submitRfqEnquiry({
         reference,
         vendor_id: userObj.vendor_id || userObj.id || (typeof window !== 'undefined' ? (localStorage.getItem('vendor_id') || undefined) : undefined),
-        contact_person: contactPerson,
-        company_name: companyName.trim(),
-        email,
-        phone,
-        country,
-        business_location: userObj.business_location || userObj.location || destinationPort || '',
-        destination_port: destinationPort,
-        additional_notes: additionalNotes,
+        contact_person: sanitizeInput(contactPerson),
+        company_name: sanitizeInput(companyName.trim()),
+        email: sanitizeInput(email).toLowerCase(),
+        phone: sanitizeInput(phone),
+        country: sanitizeInput(country),
+        business_location: sanitizeInput(userObj.business_location || userObj.location || destinationPort || ''),
+        destination_port: sanitizeInput(destinationPort),
+        additional_notes: sanitizeInput(additionalNotes),
+        company_website_url: honeypot,
+        _formTime: mountedAt,
+        recaptchaToken,
         items: items.map(item => ({
           id: item.id,
           productId: item.productId,
@@ -470,7 +555,7 @@ export default function CartWidget() {
           pallets: item.pallets,
           unitPrice: item.unitPrice,
           targetPrice: item.targetPrice,
-          notes: item.notes,
+          notes: sanitizeInput(item.notes || ''),
         })),
         total_units: totalUnits,
         estimated_value: totalPrice,
@@ -480,6 +565,8 @@ export default function CartWidget() {
       });
 
       if (!res.success && res.status !== 200 && res.status !== 201) {
+        setRecaptchaToken('');
+        recaptchaRef.current?.reset();
         const serverDuplicates = res.raw?.duplicates || res.data?.duplicates;
         if (res.status === 409 || res.raw?.code === 'DUPLICATE_PENDING_RFQ' || Array.isArray(serverDuplicates)) {
           if (Array.isArray(serverDuplicates) && serverDuplicates.length > 0) {
@@ -558,6 +645,11 @@ export default function CartWidget() {
         console.warn('[CartWidget] Failed to save RFQ to local history:', localErr);
       }
 
+      recordClientRateLimit('sm_rate_limit_rfq');
+      setRecaptchaToken('');
+      setCaptchaError('');
+      recaptchaRef.current?.reset();
+
       setSubmittedRfq({
         reference: assignedReference,
         itemsCount: items.length,
@@ -571,6 +663,8 @@ export default function CartWidget() {
     } catch (err: any) {
       console.error('[CartWidget] Submit error:', err);
       setSubmitError('Failed to submit quote enquiry. Please verify your connection or try again.');
+      setRecaptchaToken('');
+      recaptchaRef.current?.reset();
       scrollToTop({ behavior: 'smooth' });
     } finally {
       setIsSubmitting(false);
@@ -1126,6 +1220,24 @@ export default function CartWidget() {
             )}
 
             <form onSubmit={handleSubmitRfq} className="space-y-3.5">
+              {/* Invisible Honeypot Trap */}
+              <div
+                className="opacity-0 absolute -z-50 pointer-events-none h-0 w-0 overflow-hidden"
+                tabIndex={-1}
+                aria-hidden="true"
+                style={{ position: 'absolute', left: '-9999px', top: '-9999px' }}
+              >
+                <label htmlFor="rfq_company_website_url">Leave this field blank</label>
+                <input
+                  type="text"
+                  id="rfq_company_website_url"
+                  name="company_website_url"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
               <div>
                 <label className="block text-xs font-bold text-gray-700 mb-1">
                   Company / Organization Name <span className="text-gray-400 font-normal">(Optional for Buyers)</span>
@@ -1340,6 +1452,28 @@ export default function CartWidget() {
                   className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium text-gray-900 focus:bg-white focus:border-[#0f7a61]"
                 />
               </div>
+
+              {showCaptcha && (
+                <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-3.5 transition-all duration-300 ease-out animate-fade-in">
+                  <div className="flex items-center gap-1.5 mb-2">
+                    <ShieldCheck className="w-4 h-4 text-[#0f7a61]" />
+                    <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                      Human Verification <span className="text-red-500">*</span>
+                    </span>
+                  </div>
+                  <div className="flex justify-center sm:justify-start overflow-x-auto py-1">
+                    <GoogleReCaptcha
+                      ref={recaptchaRef}
+                      onVerify={handleRecaptchaVerify}
+                      onExpire={handleRecaptchaExpire}
+                      onError={handleRecaptchaError}
+                    />
+                  </div>
+                  {captchaError && (
+                    <p className="text-red-500 text-xs mt-1.5 font-medium">{captchaError}</p>
+                  )}
+                </div>
+              )}
 
               {!session?.user ? (
                 <button
