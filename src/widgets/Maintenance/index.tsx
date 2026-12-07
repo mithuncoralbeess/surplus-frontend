@@ -18,7 +18,8 @@ import {
   Server
 } from 'lucide-react';
 import { sanitizeInput } from '../../lib/security/sanitizer';
-import { checkClientRateLimit, EMAIL_REGEX, recordClientRateLimit } from '../../lib/security/antiSpam';
+import { checkClientRateLimit, recordClientRateLimit } from '../../lib/security/antiSpam';
+import { verifyEmailWithServer } from '../../lib/security/emailValidator';
 import GoogleReCaptcha, { GoogleReCaptchaRef } from '../../components/GoogleReCaptcha';
 
 export default function MaintenanceWidget() {
@@ -72,8 +73,9 @@ export default function MaintenanceWidget() {
 
     const cleanEmail = sanitizeInput(email).trim().toLowerCase();
 
-    if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
-      setError('Please enter a valid email address');
+    const emailCheck = await verifyEmailWithServer(cleanEmail);
+    if (!emailCheck.valid) {
+      setError(emailCheck.message || 'Please enter a valid email address');
       return;
     }
 

@@ -12,6 +12,7 @@ import 'react-phone-number-input/style.css';
 import { searchRealLocation, RealLocationSuggestion } from '../../services/locationService';
 import { isProfileComplete } from '../../lib/profileUtils';
 import { trackRegistrationComplete } from '../../lib/analytics';
+import { validateEmailSyntax, verifyEmailWithServer } from '../../lib/security/emailValidator';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { fetchCategories } from '../../store/slices/categorySlice';
 
@@ -327,9 +328,9 @@ export default function AuthModal({
         setLoading(false);
         return;
       }
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(trimmedEmail)) {
-        setError('Please enter a valid email address.');
+      const emailCheck = await verifyEmailWithServer(trimmedEmail);
+      if (!emailCheck.valid) {
+        setError(emailCheck.message || 'Please enter a valid email address.');
         setLoading(false);
         return;
       }
@@ -369,6 +370,14 @@ export default function AuthModal({
         setError('Please enter your Email ID or Mobile Number.');
         setLoading(false);
         return;
+      }
+      if (trimmedLogin.includes('@')) {
+        const loginEmailCheck = validateEmailSyntax(trimmedLogin);
+        if (!loginEmailCheck.valid && loginEmailCheck.reason === 'format') {
+          setError(loginEmailCheck.message || 'Please enter a valid email address.');
+          setLoading(false);
+          return;
+        }
       }
 
       const res = await authService.sendLoginOtp(trimmedLogin);

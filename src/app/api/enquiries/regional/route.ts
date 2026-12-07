@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { verifyEmailServer } from "../../../../lib/security/serverEmailValidator";
 
 // Upstream Backend API target
 const BACKEND_BASE = (
@@ -143,11 +144,19 @@ export async function POST(req: NextRequest) {
       // In case of Google network glitch in development or isolated env, log and proceed gracefully
     }
 
-    // 5. Content Spam Heuristics
+    // 5. Content Spam Heuristics & Email Validation
     const lookingFor = String(body?.lookingFor || body?.sourcingItem || "");
     const email = String(body?.email || body?.businessEmail || "").trim().toLowerCase();
     const phone = String(body?.phone || body?.mobile || body?.mobile_number || "").trim();
     const message = String(body?.message || "");
+
+    const emailCheck = await verifyEmailServer(email);
+    if (!emailCheck.valid) {
+      return NextResponse.json(
+        { success: false, message: emailCheck.message || "Please enter a valid business email address." },
+        { status: 400 }
+      );
+    }
 
     if (!phone) {
       return NextResponse.json(

@@ -21,11 +21,11 @@ import {
 
 import { sanitizeInput } from '../../lib/security/sanitizer';
 import { checkClientRateLimit, checkSpamContent, recordClientRateLimit } from '../../lib/security/antiSpam';
+import { validateEmailSyntax, verifyEmailWithServer } from '../../lib/security/emailValidator';
 import { scrollToTop } from '../../lib/scroll';
 import GoogleReCaptcha, { GoogleReCaptchaRef } from '../../components/GoogleReCaptcha';
 
 const nameRegex = /^[a-zA-Z\s'\-]{2,50}$/;
-const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const phoneRegex = /^\+?[0-9\s]{6,20}$/;
 const scriptCheckRegex = /<[^>]*>|javascript:|on\w+\s*=/i;
 
@@ -40,7 +40,15 @@ const formSchema = z.object({
     .string()
     .min(5, "Email is required")
     .max(254, "Email address cannot exceed 254 characters")
-    .regex(emailRegex, "Please enter a valid email address (e.g. name@domain.com)"),
+    .superRefine((val, ctx) => {
+      const check = validateEmailSyntax(val);
+      if (!check.valid) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: check.message || "Please enter a valid email address (e.g. name@domain.com)",
+        });
+      }
+    }),
   phone: z
     .string()
     .min(6, "Phone number must be at least 6 characters")
@@ -262,6 +270,15 @@ const PartnershipForm = () => {
     const spamCheck = checkSpamContent(`${result.data.subject} ${result.data.message}`);
     if (spamCheck.isSpam) {
       setSubmitError(spamCheck.userMessage || 'Submission blocked by spam filter.');
+      return;
+    }
+
+    const emailCheck = await verifyEmailWithServer(result.data.email);
+    if (!emailCheck.valid) {
+      setErrors((prev) => ({
+        ...prev,
+        email: emailCheck.message || 'Please enter a valid email address.',
+      }));
       return;
     }
 

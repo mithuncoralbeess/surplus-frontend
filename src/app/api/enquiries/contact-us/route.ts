@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { verifyEmailServer } from "../../../../lib/security/serverEmailValidator";
 
 // Upstream Backend API target
 const BACKEND_BASE = (
@@ -142,12 +143,20 @@ export async function POST(req: NextRequest) {
       console.error("[AntiSpam Contact] Google reCAPTCHA check failed:", recaptchaErr);
     }
 
-    // 5. Content Spam Heuristics
+    // 5. Content Spam Heuristics & Email Validation
     const message = String(body?.message || "");
     const email = String(body?.email || "").trim().toLowerCase();
     const fullName = String(body?.fullName || body?.name || "").trim();
     const phone = String(body?.phone || "").trim();
     const enquiryType = String(body?.enquiryType || body?.subject || "General Enquiry").trim();
+
+    const emailCheck = await verifyEmailServer(email);
+    if (!emailCheck.valid) {
+      return NextResponse.json(
+        { success: false, message: emailCheck.message || "Please enter a valid email address." },
+        { status: 400 }
+      );
+    }
 
     // Check a: Excessive external URLs in message (> 2 links)
     const urlMatches = message.match(/https?:\/\/|www\./gi) || [];

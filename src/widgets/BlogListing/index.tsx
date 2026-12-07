@@ -10,6 +10,7 @@ import { getBlogs, getBlogsPage } from '../../services/blogService';
 import { useNotifications } from '../../context/NotificationContext';
 import GoogleReCaptcha, { GoogleReCaptchaRef } from '../../components/GoogleReCaptcha';
 import { sanitizeInput } from '../../lib/security/sanitizer';
+import { verifyEmailWithServer } from '../../lib/security/emailValidator';
 
 interface BlogListingProps {
   initialPosts?: BlogPost[];
@@ -85,10 +86,11 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
     setCaptchaError("");
 
     const trimmed = sanitizeInput(newsletterEmail).toLowerCase();
-    if (!trimmed || !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(trimmed)) {
+    const emailCheck = await verifyEmailWithServer(trimmed);
+    if (!emailCheck.valid) {
       showToast({
         title: "Invalid Email",
-        message: "Please enter a valid business email address.",
+        message: emailCheck.message || "Please enter a valid business email address.",
         type: "warning",
       });
       return;

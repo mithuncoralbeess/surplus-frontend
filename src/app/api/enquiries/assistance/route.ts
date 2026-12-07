@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sanitizeInput } from "../../../../lib/security/sanitizer";
 import { validateFileUpload } from "../../../../lib/security/fileUploadValidator";
+import { verifyEmailServer } from "../../../../lib/security/serverEmailValidator";
 
 const BACKEND_BASE = (
   process.env.BACKEND_API_URL ||
@@ -225,9 +226,10 @@ export async function POST(req: NextRequest) {
     }
 
     const email = sanitizeInput(getStringField(incomingFormData, "email")).toLowerCase();
-    if (!email || email.length > 254 || !EMAIL_REGEX.test(email)) {
+    const emailCheck = await verifyEmailServer(email);
+    if (!emailCheck.valid) {
       return NextResponse.json(
-        { success: false, message: "Please enter a valid email address." },
+        { success: false, message: emailCheck.message || "Please enter a valid email address." },
         { status: 400 }
       );
     }

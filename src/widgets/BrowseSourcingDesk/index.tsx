@@ -18,6 +18,7 @@ import { inquiryService } from '../../services/inquiryService';
 import GoogleReCaptcha, { GoogleReCaptchaRef } from '../../components/GoogleReCaptcha';
 import { sanitizeInput } from '../../lib/security/sanitizer';
 import { checkSpamContent } from '../../lib/security/antiSpam';
+import { verifyEmailWithServer } from '../../lib/security/emailValidator';
 
 export interface BrowseSourcingDeskProps {
   searchQuery?: string;
@@ -172,6 +173,14 @@ export default function BrowseSourcingDesk({
     if (!cleanEmail && !cleanPhone) {
       setSubmitError('Please enter at least an email address or phone number so we can reply.');
       return;
+    }
+
+    if (cleanEmail) {
+      const emailCheck = await verifyEmailWithServer(cleanEmail);
+      if (!emailCheck.valid) {
+        setSubmitError(emailCheck.message || 'Please enter a valid email address.');
+        return;
+      }
     }
 
     const spamCheck = checkSpamContent(`${targetItem} ${cleanFullName} ${cleanNotes}`);

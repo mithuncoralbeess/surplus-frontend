@@ -11,6 +11,7 @@ import { authService } from '../../services/authService';
 import AuthModal from '../AuthModal';
 import { isProfileComplete } from '../../lib/profileUtils';
 import { trackListingSubmitted } from '../../lib/analytics';
+import { validateEmailSyntax } from '../../lib/security/emailValidator';
 
 /**
  * Comprehensive Cyber Attack Protection Filter for Zod Schemas
@@ -60,8 +61,16 @@ const step2Schema = z.object({
     .refine(cyberAttackFilter, "Security Violation: HTML tags, scripts, SQL injection, or malicious payloads detected"),
   email: z.string()
     .min(1, "Valid email is required")
-    .email("Valid email address is required")
     .max(254, "Email address cannot exceed 254 characters")
+    .superRefine((val, ctx) => {
+      const check = validateEmailSyntax(val);
+      if (!check.valid) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: check.message || "Valid email address is required",
+        });
+      }
+    })
     .refine(cyberAttackFilter, "Security Violation: Invalid or malicious email string detected"),
   mobile: z.string()
     .min(1, "Mobile Number is required")

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { CheckCircle2, Loader2, AlertCircle, ShieldCheck, Phone } from 'lucide-react';
 import { inquiryService } from '../../services/inquiryService';
 import { sanitizeInput } from '../../lib/security/sanitizer';
+import { validateEmailSyntax, verifyEmailWithServer } from '../../lib/security/emailValidator';
 import GoogleReCaptcha, { GoogleReCaptchaRef } from '../../components/GoogleReCaptcha';
 
 export interface RegionalHeroBannerProps {
@@ -23,7 +24,6 @@ interface QuoteFormErrors {
 }
 
 const scriptCheckRegex = /<[^>]*>|javascript:|on\w+\s*=/i;
-const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const phoneRegex = /^\+?[0-9\s\-().]{7,20}$/;
 
 export default function RegionalHeroBanner({
@@ -178,12 +178,13 @@ export default function RegionalHeroBanner({
 
     // 4. Business Email validation
     const trimmedEmail = businessEmail.trim();
+    const emailSyntaxCheck = validateEmailSyntax(trimmedEmail);
     if (!trimmedEmail) {
       newErrors.businessEmail = 'Business email is required';
-    } else if (!emailRegex.test(trimmedEmail)) {
-      newErrors.businessEmail = 'Please enter a valid email address (e.g. name@company.com)';
     } else if (scriptCheckRegex.test(trimmedEmail)) {
       newErrors.businessEmail = 'Script tags or HTML code are not allowed';
+    } else if (!emailSyntaxCheck.valid) {
+      newErrors.businessEmail = emailSyntaxCheck.message || 'Please enter a valid email address (e.g. name@company.com)';
     }
 
     // 5. Mobile number validation (Mandatory)
@@ -233,6 +234,15 @@ export default function RegionalHeroBanner({
 
     // Run client-side validation
     if (!validateForm()) {
+      return;
+    }
+
+    const emailServerCheck = await verifyEmailWithServer(businessEmail.trim());
+    if (!emailServerCheck.valid) {
+      setErrors((prev) => ({
+        ...prev,
+        businessEmail: emailServerCheck.message || 'Please enter a valid business email address.',
+      }));
       return;
     }
 

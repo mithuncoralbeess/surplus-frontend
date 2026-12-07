@@ -20,11 +20,11 @@ import {
 } from 'lucide-react';
 
 import { sanitizeInput } from '../../lib/security/sanitizer';
+import { validateEmailSyntax, verifyEmailWithServer } from '../../lib/security/emailValidator';
 import { scrollToTop } from '../../lib/scroll';
 import GoogleReCaptcha, { GoogleReCaptchaRef } from '../../components/GoogleReCaptcha';
 
 const nameRegex = /^[a-zA-Z\s'\-]{2,50}$/;
-const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const phoneRegex = /^\+?[0-9\s]{6,20}$/;
 const scriptCheckRegex = /<[^>]*>|javascript:|on\w+\s*=/i;
 
@@ -39,7 +39,15 @@ const contactFormSchema = z.object({
     .string()
     .min(5, "Email is required")
     .max(254, "Email address cannot exceed 254 characters")
-    .regex(emailRegex, "Please enter a valid email address (e.g. name@domain.com)"),
+    .superRefine((val, ctx) => {
+      const check = validateEmailSyntax(val);
+      if (!check.valid) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: check.message || "Please enter a valid email address (e.g. name@domain.com)",
+        });
+      }
+    }),
   phone: z
     .string()
     .min(6, "Phone number must be at least 6 characters")
@@ -262,7 +270,17 @@ export default function ContactForm() {
       return;
     }
 
-    // 4. Human Security Verification Check (Google reCAPTCHA)
+    // 4. Server-backed MX / Domain Email Verification
+    const emailCheck = await verifyEmailWithServer(result.data.email);
+    if (!emailCheck.valid) {
+      setErrors((prev) => ({
+        ...prev,
+        email: emailCheck.message || 'Please enter a valid email address.',
+      }));
+      return;
+    }
+
+    // 5. Human Security Verification Check (Google reCAPTCHA)
     if (!recaptchaToken) {
       setCaptchaError('Please check the "I\'m not a robot" box');
       return;
@@ -470,7 +488,14 @@ export default function ContactForm() {
                       name="email"
                       value={formData.email}
                       onChange={handleChange}
-                      placeholder="yourname@example.com"
+                      onBlur={async () => {
+                        if (!formData.email.trim()) return;
+                        const check = await verifyEmailWithServer(formData.email);
+                        if (!check.valid) {
+                          setErrors((prev) => ({ ...prev, email: check.message }));
+                        }
+                      }}
+                      placeholder="yourname@company.com"
                       className={getInputClass('email')}
                     />
                   </div>

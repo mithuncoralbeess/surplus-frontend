@@ -19,6 +19,7 @@ import AuthModal from '../../components/AuthModal';
 import GoogleReCaptcha, { GoogleReCaptchaRef } from '../../components/GoogleReCaptcha';
 import { sanitizeInput } from '../../lib/security/sanitizer';
 import { checkClientRateLimit, checkSpamContent, recordClientRateLimit } from '../../lib/security/antiSpam';
+import { verifyEmailWithServer } from '../../lib/security/emailValidator';
 import { scrollToTop } from '../../lib/scroll';
 import { getGlobalCountries, searchRealLocation, RealLocationSuggestion } from '../../services/locationService';
 
@@ -476,6 +477,12 @@ export default function CartWidget() {
 
     if (!contactPerson.trim() || !email.trim()) {
       setSubmitError('Please fill in your contact person name and email address.');
+      return;
+    }
+
+    const emailCheck = await verifyEmailWithServer(email.trim());
+    if (!emailCheck.valid) {
+      setSubmitError(emailCheck.message || 'Please enter a valid email address.');
       return;
     }
 

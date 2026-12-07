@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { sanitizeInput } from "../../../../lib/security/sanitizer";
 import { checkSpamContent } from "../../../../lib/security/antiSpam";
 import { isInstantSubmission } from "../../../../lib/security/serverAntiSpam";
+import { verifyEmailServer } from "../../../../lib/security/serverEmailValidator";
 
 // Upstream Backend API target
 const BACKEND_BASE = (
@@ -162,6 +163,17 @@ export async function POST(req: NextRequest) {
         success: true,
         message: "Thank you for your sourcing request. Our procurement team will review it shortly.",
       });
+    }
+
+    const emailRaw = sanitizeInput(String(body?.email || "")).toLowerCase();
+    if (emailRaw) {
+      const emailCheck = await verifyEmailServer(emailRaw);
+      if (!emailCheck.valid) {
+        return NextResponse.json(
+          { success: false, message: emailCheck.message || "Please enter a valid email address." },
+          { status: 400 }
+        );
+      }
     }
 
     record.timestamps.push(now);

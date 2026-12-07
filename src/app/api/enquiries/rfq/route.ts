@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sanitizeInput } from "../../../../lib/security/sanitizer";
-import { checkSpamContent, EMAIL_REGEX } from "../../../../lib/security/antiSpam";
+import { checkSpamContent } from "../../../../lib/security/antiSpam";
+import { verifyEmailServer } from "../../../../lib/security/serverEmailValidator";
 import {
   createRateLimiter,
   extractHoneypotValue,
@@ -97,9 +98,10 @@ export async function POST(req: NextRequest) {
 
     // 5. Validation & Content Spam Heuristics
     const email = sanitizeInput(String(body?.email || "")).toLowerCase();
-    if (!email || email.length > 254 || !EMAIL_REGEX.test(email)) {
+    const emailCheck = await verifyEmailServer(email);
+    if (!emailCheck.valid) {
       return NextResponse.json(
-        { success: false, message: "Please provide a valid email address." },
+        { success: false, message: emailCheck.message || "Please provide a valid email address." },
         { status: 400 }
       );
     }

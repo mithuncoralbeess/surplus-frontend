@@ -21,6 +21,7 @@ import { getGlobalCountries, searchRealLocation, RealLocationSuggestion, Locatio
 import AuthModal from '../AuthModal';
 import { isProfileComplete } from '../../lib/profileUtils';
 import { trackListingSubmitted } from '../../lib/analytics';
+import { validateEmailSyntax } from '../../lib/security/emailValidator';
 
 // Security regex patterns for threat detection (XSS, SQLi, CRLF, Path Traversal, Command Injection)
 const XSS_PAYLOAD_REGEX = /<[^>]*>|javascript\s*:|data\s*:\s*text\/html|vbscript\s*:|\bon\w+\s*=/i;
@@ -58,8 +59,15 @@ const listingFormSchema = z.object({
   fullName: z.string().max(100, "Full Name cannot exceed 100 characters").refine(val => !detectCyberAttackPayload(val), {
     message: "Invalid characters detected in Full Name"
   }).optional(),
-  email: z.string().max(100, "Email cannot exceed 100 characters").refine(val => !val || /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(val.trim()), {
-    message: "Please enter a valid email address"
+  email: z.string().max(100, "Email cannot exceed 100 characters").superRefine((val, ctx) => {
+    if (!val || !val.trim()) return;
+    const check = validateEmailSyntax(val);
+    if (!check.valid) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: check.message || "Please enter a valid email address",
+      });
+    }
   }).optional(),
   location: z.string()
     .min(1, "Inventory Location is required")

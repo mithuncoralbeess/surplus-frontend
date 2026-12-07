@@ -25,6 +25,7 @@ import { inquiryService } from '../../services/inquiryService';
 import GoogleReCaptcha, { GoogleReCaptchaRef } from '../../components/GoogleReCaptcha';
 import { sanitizeInput } from '../../lib/security/sanitizer';
 import { validateFileUpload } from '../../lib/security/fileUploadValidator';
+import { verifyEmailWithServer } from '../../lib/security/emailValidator';
 
 type TabKey = 'request-product' | 'report-issue' | 'suggest-feature' | 'order-help';
 
@@ -38,7 +39,6 @@ const RATE_LIMIT_STORAGE_KEY = 'sm_rate_limit_assistance';
 const RATE_LIMIT_COOLDOWN_MS = 10 * 60 * 1000;
 const MAX_ATTACHMENTS = 5;
 const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_REGEX = /^\+?[0-9\s\-()]{6,25}$/;
 const SPAM_PATTERNS = [
   /\bseo ranking\b/i,
@@ -442,8 +442,9 @@ export default function AssistanceDesk() {
         setSubmitError('Please specify the required product quantity.');
         return;
       }
-      if (!EMAIL_REGEX.test(cleanEmail)) {
-        setSubmitError('Please enter a valid company email address.');
+      const productEmailCheck = await verifyEmailWithServer(cleanEmail);
+      if (!productEmailCheck.valid) {
+        setSubmitError(productEmailCheck.message || 'Please enter a valid company email address.');
         return;
       }
       if (!cleanLocation) {
@@ -475,8 +476,9 @@ export default function AssistanceDesk() {
         setSubmitError('Please enter your full name (at least 2 characters).');
         return;
       }
-      if (!EMAIL_REGEX.test(cleanEmail)) {
-        setSubmitError('Please enter a valid email address.');
+      const ticketEmailCheck = await verifyEmailWithServer(cleanEmail);
+      if (!ticketEmailCheck.valid) {
+        setSubmitError(ticketEmailCheck.message || 'Please enter a valid email address.');
         return;
       }
       if (!PHONE_REGEX.test(cleanPhone)) {

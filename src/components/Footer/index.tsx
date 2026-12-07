@@ -9,6 +9,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useNotifications } from '../../context/NotificationContext';
 import GoogleReCaptcha, { GoogleReCaptchaRef } from '../GoogleReCaptcha';
 import { sanitizeInput } from '../../lib/security/sanitizer';
+import { verifyEmailWithServer } from '../../lib/security/emailValidator';
 
 const FooterLink = ({ href, children }: { href: string; children: React.ReactNode }) => {
   const pathname = usePathname();
@@ -76,10 +77,11 @@ const Footer = () => {
     setCaptchaError('');
 
     const trimmedEmail = sanitizeInput(email).toLowerCase();
-    if (!trimmedEmail || !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(trimmedEmail)) {
+    const emailCheck = await verifyEmailWithServer(trimmedEmail);
+    if (!emailCheck.valid) {
       showToast({
         title: 'Invalid Email',
-        message: 'Please enter a valid email address to subscribe.',
+        message: emailCheck.message || 'Please enter a valid email address to subscribe.',
         type: 'warning',
       });
       return;
