@@ -6,6 +6,12 @@
 export function isProfileComplete(user: any): boolean {
   if (!user || typeof user !== 'object') return false;
 
+  // 0. Mobile number check (mandatory for Google Sign-In & OTP onboarding)
+  const mobile = (user.mobile || user.mobile_number || user.phone || '').toString().trim();
+  if (mobile.replace(/[^0-9]/g, '').length < 7) {
+    return false;
+  }
+
   // 1. Country check
   const country = (user.country || user.region || '').toString().trim();
   if (!country || country === '-- Select Country --') {

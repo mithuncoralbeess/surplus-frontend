@@ -1,10 +1,135 @@
 import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
 import { authService } from "../../../../services/authService";
 import { NextRequest, NextResponse } from "next/server";
 
+function mapBackendAuthToUser(
+  rawData: any,
+  fallback: { email: string; fullName?: string; mobileNumber?: string; isRegister?: boolean }
+) {
+  const data = rawData.user || rawData.vendor || rawData.profile || rawData.data || rawData;
+
+  const resolvedVendorId =
+    rawData.vendor_id ||
+    data.vendor_id ||
+    rawData.vendorId ||
+    data.vendorId ||
+    rawData.raw_vendor_id ||
+    data.raw_vendor_id ||
+    rawData.vendor?.vendor_id ||
+    rawData.vendor?.id ||
+    rawData.user?.vendor_id ||
+    rawData.user?.id ||
+    data.id ||
+    rawData.id;
+
+  const firstName = data.first_name || data.firstName || "";
+  const lastName = data.last_name || data.lastName || "";
+  let fullName =
+    data.full_name ||
+    data.fullName ||
+    data.name ||
+    (firstName || lastName ? `${firstName} ${lastName}`.trim() : "");
+  let mobileNum =
+    data.mobile_number ||
+    data.mobileNumber ||
+    data.mobile ||
+    data.phone ||
+    data.phone_number ||
+    data.phoneNumber ||
+    "";
+
+  if (!fullName && fallback.fullName) fullName = fallback.fullName;
+  if (!mobileNum && fallback.mobileNumber) mobileNum = fallback.mobileNumber;
+
+  const loc =
+    data.business_location ||
+    data.businessLocation ||
+    data.location ||
+    data.business_address ||
+    data.address ||
+    "";
+  const comp = data.company_name || data.companyName || data.business_name || data.company || "";
+  const trn =
+    data.tax_registration_number ||
+    data.taxRegistrationNumber ||
+    data.trn_number ||
+    data.trn ||
+    data.tax_id ||
+    data.taxId ||
+    "";
+
+  const rawAccountEntity = (
+    data.account_entity_type ||
+    data.accountEntityType ||
+    data.account_type ||
+    data.entity_type ||
+    data.account_entity ||
+    data.entity ||
+    ""
+  )
+    .toString()
+    .toUpperCase();
+
+  let accountEntityType = "";
+  if (rawAccountEntity.includes("INDIVIDUAL")) {
+    accountEntityType = "INDIVIDUAL";
+  } else if (rawAccountEntity.includes("COMPANY") || rawAccountEntity.includes("BUSINESS")) {
+    accountEntityType = "COMPANY";
+  } else {
+    accountEntityType = rawAccountEntity;
+  }
+
+  const rawUserType = (
+    data.user_type ||
+    data.userType ||
+    data.role ||
+    data.account_role ||
+    data.type ||
+    ""
+  )
+    .toString()
+    .toUpperCase();
+
+  const categoryInterested =
+    data.category_interested ||
+    data.categoryInterested ||
+    data.categories_interested ||
+    data.categories ||
+    "";
+  const businessType = data.business_type || data.businessType || "";
+  const userCountry = fallback.isRegister ? "" : data.country || data.region || "";
+
+  return {
+    id: resolvedVendorId ? String(resolvedVendorId) : fallback.email,
+    email: data.email || rawData.email || fallback.email,
+    name: fullName,
+    full_name: fullName,
+    first_name: firstName,
+    last_name: lastName,
+    vendor_id: resolvedVendorId ? String(resolvedVendorId) : undefined,
+    user_type: rawUserType || "BUYER",
+    mobile: mobileNum,
+    phone: mobileNum,
+    country: userCountry,
+    location: loc,
+    business_location: loc,
+    company_name: comp,
+    tax_id: trn,
+    business_type: businessType,
+    address: data.address || data.business_address || loc,
+    account_entity_type: accountEntityType,
+    category_interested: categoryInterested,
+  };
+}
+
 const handler = NextAuth({
   providers: [
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID || "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+    }),
     CredentialsProvider({
       name: "OTP",
       credentials: {
@@ -14,11 +139,12 @@ const handler = NextAuth({
         fullName: { label: "Full Name", type: "text" },
         mobileNumber: { label: "Mobile Number", type: "text" }
       },
-      async authorize(credentials, req) {
+      async authorize(credentials) {
         if (!credentials?.email || !credentials?.otp) return null;
 
         try {
-          const res = credentials.isRegister === 'true'
+          const isReg = credentials.isRegister === 'true';
+          const res = isReg
             ? await authService.verifyRegistrationOtp({
                 email: credentials.email,
                 otp: credentials.otp,
@@ -29,93 +155,12 @@ const handler = NextAuth({
               });
 
           if (res.success && res.data) {
-            const rawData = res.data as any;
-            const data = rawData.user || rawData.vendor || rawData.profile || rawData.data || rawData;
-
-            // Resolve vendor_id and user ID comprehensively from backend response
-            const resolvedVendorId = (
-              rawData.vendor_id ||
-              data.vendor_id ||
-              rawData.vendorId ||
-              data.vendorId ||
-              rawData.raw_vendor_id ||
-              data.raw_vendor_id ||
-              rawData.vendor?.vendor_id ||
-              rawData.vendor?.id ||
-              rawData.user?.vendor_id ||
-              rawData.user?.id ||
-              data.id ||
-              rawData.id
-            );
-
-            const firstName = data.first_name || data.firstName || '';
-            const lastName = data.last_name || data.lastName || '';
-            let fullName = data.full_name || data.fullName || data.name || (firstName || lastName ? `${firstName} ${lastName}`.trim() : "");
-            let mobileNum = data.mobile_number || data.mobileNumber || data.mobile || data.phone || data.phone_number || data.phoneNumber || '';
-
-            // Fallback to credentials passed from frontend during registration
-            if (!fullName && credentials.fullName) fullName = credentials.fullName;
-            if (!mobileNum && credentials.mobileNumber) mobileNum = credentials.mobileNumber;
-
-            const loc = data.business_location || data.businessLocation || data.location || data.business_address || data.address || '';
-            const comp = data.company_name || data.companyName || data.business_name || data.company || '';
-            const trn = data.tax_registration_number || data.taxRegistrationNumber || data.trn_number || data.trn || data.tax_id || data.taxId || '';
-
-            const rawAccountEntity = (
-              data.account_entity_type ||
-              data.accountEntityType ||
-              data.account_type ||
-              data.entity_type ||
-              data.account_entity ||
-              data.entity ||
-              ''
-            ).toString().toUpperCase();
-
-            let accountEntityType = '';
-            if (rawAccountEntity.includes('INDIVIDUAL')) {
-              accountEntityType = 'INDIVIDUAL';
-            } else if (rawAccountEntity.includes('COMPANY') || rawAccountEntity.includes('BUSINESS')) {
-              accountEntityType = 'COMPANY';
-            } else {
-              accountEntityType = rawAccountEntity;
-            }
-
-            const rawUserType = (
-              data.user_type ||
-              data.userType ||
-              data.role ||
-              data.account_role ||
-              data.type ||
-              ''
-            ).toString().toUpperCase();
-
-            const categoryInterested = data.category_interested || data.categoryInterested || data.categories_interested || data.categories || '';
-            const businessType = data.business_type || data.businessType || '';
-
-            const isReg = credentials.isRegister === 'true';
-            const userCountry = isReg ? '' : (data.country || data.region || '');
-
-            return {
-              id: resolvedVendorId ? String(resolvedVendorId) : credentials.email,
-              email: data.email || rawData.email || credentials.email,
-              name: fullName,
-              full_name: fullName,
-              first_name: firstName,
-              last_name: lastName,
-              vendor_id: resolvedVendorId ? String(resolvedVendorId) : undefined,
-              user_type: rawUserType || 'BUYER',
-              mobile: mobileNum,
-              phone: mobileNum,
-              country: userCountry,
-              location: loc,
-              business_location: loc,
-              company_name: comp,
-              tax_id: trn,
-              business_type: businessType,
-              address: data.address || data.business_address || loc,
-              account_entity_type: accountEntityType,
-              category_interested: categoryInterested
-            };
+            return mapBackendAuthToUser(res.data, {
+              email: credentials.email,
+              fullName: credentials.fullName,
+              mobileNumber: credentials.mobileNumber,
+              isRegister: isReg,
+            });
           }
           return null;
         } catch (error) {
@@ -129,9 +174,37 @@ const handler = NextAuth({
     strategy: "jwt",
   },
   pages: {
-    signIn: '/login',
+    signIn: '/',
+    error: '/',
   },
   callbacks: {
+    async signIn({ user, account }) {
+      if (account?.provider === 'google') {
+        if (!user?.email) return false;
+        try {
+          const res = await authService.googleAuth({
+            id_token: account.id_token,
+            access_token: account.access_token,
+            email: user.email,
+            name: user.name || '',
+          });
+          if (!res?.success || !res.data) {
+            return false;
+          }
+          const mapped = mapBackendAuthToUser(res.data, {
+            email: user.email,
+            fullName: user.name || '',
+            isRegister: Boolean((res.data as any)?.is_new_user),
+          });
+          Object.assign(user, mapped);
+          return true;
+        } catch (error) {
+          console.error("Google sign-in sync error:", error);
+          return false;
+        }
+      }
+      return true;
+    },
     async jwt({ token, user, trigger, session }) {
       // Handle session update
       if (trigger === "update" && session) {

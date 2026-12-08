@@ -3,22 +3,29 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import dynamic from 'next/dynamic';
+import { useSession } from 'next-auth/react';
 import Header from '../../widgets/Header';
 import Footer from '../Footer';
 import { apiClient } from '../../services/apiClient';
 import { useCart } from '../../context/CartContext';
+import { useNotifications } from '../../context/NotificationContext';
+import { isProfileComplete } from '../../lib/profileUtils';
 
 const MaintenanceWidget = dynamic(() => import('../../widgets/Maintenance'));
 const WhatsAppFloatingButton = dynamic(() => import('../WhatsAppFloatingButton'), { ssr: false });
 const CartDrawer = dynamic(() => import('../CartDrawer'), { ssr: false });
+const AuthModal = dynamic(() => import('../AuthModal'), { ssr: false });
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { data: session, status } = useSession();
   const { isCartDrawerOpen } = useCart();
+  const { showToast } = useNotifications();
   const [isMaintenanceMode, setIsMaintenanceMode] = useState<boolean>(() => {
     return process.env.NEXT_PUBLIC_IS_MAINTENANCE === 'true';
   });
   const [showDeferredOverlays, setShowDeferredOverlays] = useState(false);
+  const [dismissedOnboardingEmail, setDismissedOnboardingEmail] = useState<string | null>(null);
 
   const isCheckingRef = useRef(false);
   const lastMaintenanceCheckRef = useRef<number>(0);
@@ -156,6 +163,37 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [safeCheckMaintenanceStatus]);
 
+  const sessionUserObj = session?.user as { email?: string; id?: string } | undefined;
+  const userEmailKey =
+    status === 'authenticated' && sessionUserObj
+      ? String(sessionUserObj.email || sessionUserObj.id || 'user').toLowerCase()
+      : null;
+
+  const showGoogleOnboardingModal = Boolean(
+    status === 'authenticated' &&
+      session?.user &&
+      !isProfileComplete(session.user) &&
+      pathname !== '/profile' &&
+      dismissedOnboardingEmail !== userEmailKey
+  );
+
+  // Surface NextAuth OAuth callback errors cleanly instead of leaving ?error= in the URL
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const authErr = params.get('error');
+    if (authErr && ['AccessDenied', 'OAuthSignin', 'OAuthCallback', 'OAuthCreateAccount', 'Callback'].includes(authErr)) {
+      showToast({
+        type: 'error',
+        title: 'Google Sign-In Failed',
+        message: 'Could not complete Google authentication. Please try again or use Email OTP.',
+      });
+      params.delete('error');
+      const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, '', nextUrl);
+    }
+  }, [showToast]);
+
   // If directly visiting /maintenance route, show the full-screen maintenance design
   if (pathname === '/maintenance') {
     return (
@@ -182,6 +220,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <Footer />
       {showDeferredOverlays && <WhatsAppFloatingButton />}
       {isCartDrawerOpen && <CartDrawer />}
+      {showGoogleOnboardingModal && (
+        <AuthModal
+          isOpen={showGoogleOnboardingModal}
+          onClose={() => setDismissedOnboardingEmail(userEmailKey)}
+          onSuccess={() => setDismissedOnboardingEmail(userEmailKey)}
+          initialStep={3}
+          isMandatory={true}
+        />
+      )}
     </>
   );
 }

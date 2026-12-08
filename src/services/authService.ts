@@ -27,6 +27,13 @@ export interface CompleteProfilePayload {
   category_interested?: string | string[];
 }
 
+export interface GoogleAuthPayload {
+  id_token?: string;
+  access_token?: string;
+  email?: string;
+  name?: string;
+}
+
 export const authService = {
   async sendRegistrationOtp(payload: SendOtpPayload): Promise<ApiResponse> {
     return apiClient('/api/auth/register/send-otp/', {
@@ -70,6 +77,13 @@ export const authService = {
   async getProfile(email: string): Promise<ApiResponse> {
     return apiClient(`/api/auth/register/complete-profile/?email=${encodeURIComponent(email)}`, {
       method: 'GET',
+    });
+  },
+
+  async googleAuth(payload: GoogleAuthPayload): Promise<ApiResponse> {
+    return apiClient('/api/auth/google/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
     });
   },
 };

@@ -46,6 +46,7 @@ export default function AuthModal({
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
   const [step, setStep] = useState(initialStep);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
 
   // Form State
@@ -259,7 +260,8 @@ export default function AuthModal({
       const u = session.user as any;
       if (u.email && !emailOrPhone) setEmailOrPhone(u.email);
       if (u.full_name && !fullName) setFullName(u.full_name);
-      if (u.mobile && !mobileNumber) setMobileNumber(u.mobile);
+      const uMobile = u.mobile || u.phone || u.mobile_number || '';
+      if (uMobile && !mobileNumber) setMobileNumber(uMobile);
       if (u.country && u.country !== '-- Select Country --' && !country) {
         setCountry(u.country);
       }
@@ -432,10 +434,38 @@ export default function AuthModal({
     }
   };
 
+  const handleGoogleSignIn = async () => {
+    setError('');
+    setGoogleLoading(true);
+    try {
+      const cfgRes = await fetch('/api/auth/google-config');
+      const cfg = await cfgRes.json().catch(() => ({}));
+      if (!cfg?.configured) {
+        setError('Google Sign-In is not configured yet. Please add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env.local.');
+        setGoogleLoading(false);
+        return;
+      }
+      const callbackUrl = typeof window !== 'undefined' ? window.location.href : '/';
+      await signIn('google', { callbackUrl });
+    } catch {
+      setError('Unable to start Google Sign-In. Please try again.');
+      setGoogleLoading(false);
+    }
+  };
+
+  const sessionMobile = String((session?.user as any)?.mobile || (session?.user as any)?.phone || '').trim();
+  const needsMobileInStep3 = sessionMobile.replace(/[^0-9]/g, '').length < 7;
+
   const handleCompleteOnboarding = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    
+
+    const effectiveMobile = (mobileNumber || sessionMobile || '').trim();
+    if (needsMobileInStep3 && effectiveMobile.replace(/[^0-9]/g, '').length < 7) {
+      setError('Mobile Number is mandatory. Please enter a valid mobile number with country code.');
+      return;
+    }
+
     // Only non-buyers (Sellers / Both) strictly require company name when registering as a business
     if (role !== 'Buyer' && entityType === 'Company/Business' && !companyName) {
       setError('Company Name is required for seller accounts.');
@@ -466,9 +496,13 @@ export default function AuthModal({
 
     setLoading(true);
     const wasAlreadyComplete = isProfileComplete(session?.user);
+    const u = (session?.user || {}) as any;
+    const effectiveFullName = (fullName || u.full_name || u.name || '').trim();
 
     const res = await authService.completeProfile({
       email: targetEmail.toLowerCase(),
+      full_name: effectiveFullName || undefined,
+      mobile_number: effectiveMobile || undefined,
       account_entity_type: entityType === 'Company/Business' ? 'COMPANY' : 'INDIVIDUAL',
       company_name: entityType === 'Company/Business' ? (companyName || undefined) : undefined,
       country: country.trim(),
@@ -484,8 +518,19 @@ export default function AuthModal({
         localStorage.setItem('vendor_id', String(assignedVendorId));
       }
 
+      const resolvedPhone = (
+        effectiveMobile ||
+        resData.mobile_number ||
+        resData.phone ||
+        ''
+      ).trim();
+
       await update({
         vendor_id: assignedVendorId ? String(assignedVendorId) : undefined,
+        full_name: effectiveFullName || resData.full_name || undefined,
+        name: effectiveFullName || resData.full_name || undefined,
+        mobile: resolvedPhone,
+        phone: resolvedPhone,
         company_name: entityType === 'Company/Business' ? (companyName || '') : '',
         country: country.trim(),
         business_location: businessLocation.trim(),
@@ -495,15 +540,6 @@ export default function AuthModal({
       });
 
       if (!wasAlreadyComplete || mode === 'register') {
-        const u = (session?.user || {}) as any;
-        const resolvedPhone = (
-          mobileNumber ||
-          resData.mobile_number ||
-          resData.phone ||
-          u.mobile ||
-          u.phone ||
-          ''
-        ).trim();
         trackRegistrationComplete({
           accountRole: role,
           entityType: entityType === 'Company/Business' ? 'company' : 'individual',
@@ -576,7 +612,35 @@ export default function AuthModal({
               )}
                 {/* LOGIN / REGISTER STEP 1 */}
                 {step === 1 && (
-                  <form onSubmit={handleGetCode} className="space-y-5">
+                  <div className="space-y-5">
+                    <button
+                      type="button"
+                      onClick={handleGoogleSignIn}
+                      disabled={loading || googleLoading}
+                      className="w-full flex items-center justify-center gap-3 py-3.5 px-4 border border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-gray-800 font-semibold text-sm shadow-2xs transition-all cursor-pointer disabled:opacity-60"
+                    >
+                      {googleLoading ? (
+                        <Loader2 className="w-5 h-5 animate-spin text-gray-500" />
+                      ) : (
+                        <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                          <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.14H1.02v3.14C3.03 21.17 7.21 24 12 24Z" />
+                          <path fill="#FBBC05" d="M5.03 14.03A7.22 7.22 0 0 1 4.65 12c0-.7.13-1.39.38-2.03V6.83H1.02A11.99 11.99 0 0 0 0 12c0 1.94.46 3.77 1.02 5.17l4.01-3.14Z" />
+                          <path fill="#EA4335" d="M12 4.75c1.8 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.03 2.83 1.02 6.83l4.01 3.14C6.01 7.02 8.76 4.75 12 4.75Z" />
+                        </svg>
+                      )}
+                      <span>{mode === 'register' ? 'Sign up with Google' : 'Continue with Google'}</span>
+                    </button>
+
+                    <div className="relative flex items-center">
+                      <div className="flex-grow border-t border-gray-200" />
+                      <span className="px-3 text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                        or continue with email
+                      </span>
+                      <div className="flex-grow border-t border-gray-200" />
+                    </div>
+
+                    <form onSubmit={handleGetCode} className="space-y-5">
                     {mode === 'register' && (
                       <div>
                         <label className={labelClass}>
@@ -643,13 +707,14 @@ export default function AuthModal({
                       {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Get Code'}
                     </button>
 
-                    <div className="mt-6 text-center text-sm text-gray-500">
-                      {mode === 'login' ? "Don't have an account? " : "Already have an account? "}
-                      <button type="button" onClick={() => switchMode(mode === 'login' ? 'register' : 'login')} className="font-bold text-[#0a5c48] hover:text-[#084939]">
-                        {mode === 'login' ? 'Sign up' : 'Sign in'}
-                      </button>
-                    </div>
-                  </form>
+                      <div className="mt-6 text-center text-sm text-gray-500">
+                        {mode === 'login' ? "Don't have an account? " : "Already have an account? "}
+                        <button type="button" onClick={() => switchMode(mode === 'login' ? 'register' : 'login')} className="font-bold text-[#0a5c48] hover:text-[#084939]">
+                          {mode === 'login' ? 'Sign up' : 'Sign in'}
+                        </button>
+                      </div>
+                    </form>
+                  </div>
                 )}
 
                 {/* OTP VERIFICATION STEP 2 */}
@@ -683,6 +748,26 @@ export default function AuthModal({
                       <CheckCircle2 className="w-4 h-4 text-[#0a5c48] shrink-0" />
                       <span><strong>Profile Completion Mandatory:</strong> Please fill in all required details marked with * to complete registration and enable inventory listings.</span>
                     </div>
+
+                    {needsMobileInStep3 && (
+                      <div>
+                        <label className={labelClass}>
+                          Mobile Number <span className="text-red-500">*</span>
+                        </label>
+                        <PhoneInput
+                          international
+                          defaultCountry="US"
+                          flags={flags}
+                          value={mobileNumber}
+                          onChange={val => {
+                            setMobileNumber(val);
+                            if (error) setError('');
+                          }}
+                          className="w-full auth-phone-input"
+                          required
+                        />
+                      </div>
+                    )}
                     
                     <div>
                       <label className={labelClass}>Account Role *</label>
