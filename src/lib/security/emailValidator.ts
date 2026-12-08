@@ -78,6 +78,151 @@ export const DISPOSABLE_EMAIL_DOMAINS = new Set<string>([
   'yopmail.com',
   'yopmail.fr',
   'yopmail.net',
+  // Common dummy / placeholder domains
+  'fake.com',
+  'fake.org',
+  'fake.net',
+  'fake.io',
+  'fake.co',
+  'fake.info',
+  'fake.biz',
+  'fake.us',
+  'fake.uk',
+  'fake.in',
+  'fake.ae',
+  'fake.email',
+  'fake.me',
+  'fakemail.com',
+  'fakemail.net',
+  'fakemail.org',
+  'fakedomain.com',
+  'fakedomain.org',
+  'fakeemail.com',
+  'dummy.com',
+  'dummy.org',
+  'dummy.net',
+  'dummy.io',
+  'dummy.co',
+  'dummy.email',
+  'dummymail.com',
+  'dummyemail.com',
+  'test.org',
+  'test.net',
+  'test.io',
+  'test.co',
+  'testing.com',
+  'testing.org',
+  'testmail.com',
+  'testemail.com',
+  'sample.com',
+  'sample.org',
+  'demo.com',
+  'demo.org',
+  'placeholder.com',
+  'yourdomain.com',
+  'yourcompany.com',
+  'yourmail.com',
+  'noemail.com',
+  'nomail.com',
+  'none.com',
+  'na.com',
+  'nil.com',
+  'null.com',
+  'void.com',
+  'spam.com',
+  'junk.com',
+  'trash.com',
+  'asdf.com',
+  'asdfg.com',
+  'asdfgh.com',
+  'qwert.com',
+  'qwerty.com',
+  'zxcv.com',
+  '123.com',
+  '1234.com',
+  '12345.com',
+  '000.com',
+  'temp.com',
+  'temporary.com',
+]);
+
+const RESERVED_FAKE_TLDS = new Set<string>([
+  'invalid',
+  'test',
+  'example',
+  'localhost',
+  'local',
+  'fake',
+  'dummy',
+  'lan',
+  'home',
+  'internal',
+]);
+
+const DUMMY_DOMAIN_ROOT_LABELS = new Set<string>([
+  'fake',
+  'fakemail',
+  'fakeemail',
+  'fakedomain',
+  'dummy',
+  'dummymail',
+  'dummyemail',
+  'dummydomain',
+  'tempmail',
+  'temp-mail',
+  'throwaway',
+  'trashmail',
+  'mailinator',
+  'yopmail',
+  'guerrillamail',
+  '10minutemail',
+  'noemail',
+  'nomail',
+  'placeholder',
+  'yourdomain',
+  'yourcompany',
+  'asdf',
+  'asdfg',
+  'asdfgh',
+  'qwerty',
+]);
+
+const DUMMY_LOCAL_PARTS = new Set<string>([
+  'fake',
+  'fakemail',
+  'fakeemail',
+  'dummy',
+  'dummymail',
+  'dummyemail',
+  'asdf',
+  'asdfg',
+  'asdfgh',
+  'qwerty',
+  'noemail',
+  'nomail',
+  'noreply',
+  'no-reply',
+  'donotreply',
+  'do-not-reply',
+  'null',
+  'void',
+  'invalid',
+  'testuser',
+  'testaccount',
+  'sample',
+]);
+
+const PUBLIC_CONSUMER_DOMAINS = new Set<string>([
+  'gmail.com',
+  'yahoo.com',
+  'hotmail.com',
+  'outlook.com',
+  'icloud.com',
+  'live.com',
+  'msn.com',
+  'aol.com',
+  'protonmail.com',
+  'proton.me',
 ]);
 
 export const COMMON_EMAIL_TYPOS: Record<string, string> = {
@@ -125,15 +270,42 @@ export interface EmailValidationResult {
   mxChecked?: boolean;
 }
 
-function isDisposableDomain(domain: string): boolean {
-  const parts = domain.toLowerCase().split('.');
+function isDisposableOrDummyEmail(localPart: string, domain: string, tld: string): boolean {
+  const lowerDomain = domain.toLowerCase();
+  const lowerTld = tld.toLowerCase();
+
+  if (RESERVED_FAKE_TLDS.has(lowerTld)) {
+    return true;
+  }
+
+  const parts = lowerDomain.split('.');
   for (let i = 0; i < parts.length - 1; i++) {
     const candidate = parts.slice(i).join('.');
     if (DISPOSABLE_EMAIL_DOMAINS.has(candidate)) {
       return true;
     }
   }
-  return DISPOSABLE_EMAIL_DOMAINS.has(domain.toLowerCase());
+  if (DISPOSABLE_EMAIL_DOMAINS.has(lowerDomain)) {
+    return true;
+  }
+
+  // Match any domain label that is explicitly dummy/fake/disposable (e.g. fake.xyz, mail.dummy.co)
+  for (let i = 0; i < parts.length - 1; i++) {
+    if (DUMMY_DOMAIN_ROOT_LABELS.has(parts[i])) {
+      return true;
+    }
+  }
+
+  // Block explicit placeholder/dummy local-parts (before optional +alias)
+  const baseLocal = localPart.toLowerCase().split('+')[0].replace(/[^a-z0-9-]/g, '');
+  if (DUMMY_LOCAL_PARTS.has(baseLocal)) {
+    return true;
+  }
+  if (baseLocal === 'test' && PUBLIC_CONSUMER_DOMAINS.has(lowerDomain)) {
+    return true;
+  }
+
+  return false;
 }
 
 /**
@@ -211,12 +383,12 @@ export function validateEmailSyntax(rawEmail: string): EmailValidationResult {
     };
   }
 
-  if (isDisposableDomain(domain)) {
+  if (isDisposableOrDummyEmail(localPart, domain, tld)) {
     return {
       valid: false,
       normalized,
       reason: 'disposable',
-      message: 'Temporary or disposable email addresses are not allowed. Please use a real email address.',
+      message: 'Temporary, fake, or dummy email addresses are not allowed. Please enter a real email address.',
     };
   }
 

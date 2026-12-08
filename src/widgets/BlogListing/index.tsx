@@ -55,6 +55,7 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
   const recaptchaRef = useRef<GoogleReCaptchaRef>(null);
   const [recaptchaToken, setRecaptchaToken] = useState("");
   const [captchaError, setCaptchaError] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
   const [hasRevealedCaptcha, setHasRevealedCaptcha] = useState(false);
 
@@ -84,13 +85,16 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
     e.preventDefault();
     setHasAttemptedSubmit(true);
     setCaptchaError("");
+    setEmailError("");
 
     const trimmed = sanitizeInput(newsletterEmail).toLowerCase();
     const emailCheck = await verifyEmailWithServer(trimmed);
     if (!emailCheck.valid) {
+      const msg = emailCheck.message || "Please enter a valid business email address.";
+      setEmailError(msg);
       showToast({
         title: "Invalid Email",
-        message: emailCheck.message || "Please enter a valid business email address.",
+        message: msg,
         type: "warning",
       });
       return;
@@ -568,11 +572,16 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
                 <input
                   type="email"
                   value={newsletterEmail}
-                  onChange={e => setNewsletterEmail(e.target.value)}
+                  onChange={e => {
+                    setNewsletterEmail(e.target.value);
+                    if (emailError) setEmailError("");
+                  }}
                   placeholder="Enter your business email"
                   aria-label="Enter your business email"
                   disabled={isSubscribing}
-                  className="w-full bg-white/10 border border-white/20 rounded-full px-6 py-3.5 text-sm text-white placeholder-white/50 focus:outline-none focus:border-white transition-colors disabled:opacity-60"
+                  className={`w-full bg-white/10 border rounded-full px-6 py-3.5 text-sm text-white placeholder-white/50 focus:outline-none transition-colors disabled:opacity-60 ${
+                    emailError ? "border-red-400 focus:border-red-400" : "border-white/20 focus:border-white"
+                  }`}
                   required
                 />
                 <button
@@ -595,6 +604,12 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
                   )}
                 </button>
               </div>
+
+              {emailError && (
+                <p className="text-red-300 text-xs font-medium text-left w-full px-2" role="alert">
+                  {emailError}
+                </p>
+              )}
 
               {showCaptcha && (
                 <div className="bg-white/5 border border-white/15 rounded-2xl p-3.5 transition-all duration-300 ease-out animate-fade-in w-full text-left">

@@ -46,6 +46,7 @@ const Footer = () => {
   const recaptchaRef = useRef<GoogleReCaptchaRef>(null);
   const [recaptchaToken, setRecaptchaToken] = useState('');
   const [captchaError, setCaptchaError] = useState('');
+  const [emailError, setEmailError] = useState('');
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
   const [hasRevealedCaptcha, setHasRevealedCaptcha] = useState(false);
 
@@ -75,13 +76,16 @@ const Footer = () => {
     e.preventDefault();
     setHasAttemptedSubmit(true);
     setCaptchaError('');
+    setEmailError('');
 
     const trimmedEmail = sanitizeInput(email).toLowerCase();
     const emailCheck = await verifyEmailWithServer(trimmedEmail);
     if (!emailCheck.valid) {
+      const msg = emailCheck.message || 'Please enter a valid email address to subscribe.';
+      setEmailError(msg);
       showToast({
         title: 'Invalid Email',
-        message: emailCheck.message || 'Please enter a valid email address to subscribe.',
+        message: msg,
         type: 'warning',
       });
       return;
@@ -230,12 +234,17 @@ const Footer = () => {
               <input
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (emailError) setEmailError('');
+                }}
                 placeholder={t('footer.emailPlaceholder', 'Enter your email')}
                 aria-label={t('footer.emailPlaceholder', 'Enter your email')}
                 required
                 disabled={isSubmitting}
-                className="w-full sm:w-[300px] bg-white/5 border border-white/10 rounded-full px-6 py-3.5 text-white placeholder-gray-400 focus:outline-none focus:border-[#185545] transition-colors disabled:opacity-60"
+                className={`w-full sm:w-[300px] bg-white/5 border rounded-full px-6 py-3.5 text-white placeholder-gray-400 focus:outline-none transition-colors disabled:opacity-60 ${
+                  emailError ? 'border-red-400 focus:border-red-400' : 'border-white/10 focus:border-[#185545]'
+                }`}
               />
               <button
                 type="submit"
@@ -259,6 +268,12 @@ const Footer = () => {
                 )}
               </button>
             </div>
+
+            {emailError && (
+              <p className="text-red-400 text-xs font-medium mt-0.5 text-left w-full" role="alert">
+                {emailError}
+              </p>
+            )}
 
             {showCaptcha && (
               <div className="bg-white/5 border border-white/10 rounded-2xl p-3.5 transition-all duration-300 ease-out animate-fade-in w-full sm:w-auto">
