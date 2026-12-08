@@ -45,6 +45,7 @@ export default function QatarMarketplaceWidget() {
       <RegionalHeroBanner
         countryName="Qatar"
         countrySlug="qatar"
+        titleClassName="!text-2xl sm:!text-[28px] lg:!text-[36px]"
         title={
           <>
             Buy &amp; Sell Excess Inventory in <br />
@@ -70,7 +71,7 @@ export default function QatarMarketplaceWidget() {
         <RegionalTrustBar />
 
         {/* Shop By Category Section */}
-        <RegionalCategoryGrid />
+        <RegionalCategoryGrid titleClassName="!text-lg sm:!text-xl md:!text-2xl lg:!text-[26px]" />
 
         {/* Top Liquidated Inventory Products */}
         <CuratedProducts isRegional={true} />
@@ -85,11 +86,15 @@ export default function QatarMarketplaceWidget() {
         <RegionalSellCTA countryName="Qatar" countrySlug="qatar" />
 
         {/* Dead Stock Buyers Section */}
-        <RegionalDeadStockSection countryName="Qatar" countrySlug="qatar" />
+        <RegionalDeadStockSection
+          countryName="Qatar"
+          countrySlug="qatar"
+          titleClassName="!text-lg sm:!text-xl md:!text-2xl lg:!text-[26px]"
+        />
 
         {/* Section 1: Why Choose Surplus Market to Buy & Sell Excess Inventory in Qatar? */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-3.5 sm:mb-4">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-3.5 sm:mb-4">
             Why Choose Surplus Market to Buy &amp; Sell Excess Inventory in Qatar?
           </h2>
           <div className="space-y-3 sm:space-y-4 text-sm sm:text-base md:text-lg text-gray-600 leading-relaxed font-normal">
@@ -104,7 +109,7 @@ export default function QatarMarketplaceWidget() {
 
         {/* Section 2: How Surplus Market Supports Inventory Liquidation in Qatar */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-3.5 sm:mb-4">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-3.5 sm:mb-4">
             How Surplus Market Supports Inventory Liquidation in Qatar
           </h2>
           <p className="text-xs sm:text-sm md:text-base text-gray-600 leading-relaxed mb-4 sm:mb-6">
@@ -148,7 +153,7 @@ export default function QatarMarketplaceWidget() {
 
         {/* Section 3: Who Can Buy & Sell on Our Surplus Marketplace in Qatar? */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-2.5 sm:mb-3">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-2.5 sm:mb-3">
             Who Can Buy &amp; Sell on Our Surplus Marketplace in Qatar?
           </h2>
           <div className="space-y-3 sm:space-y-4 text-xs sm:text-sm md:text-base text-gray-600 leading-relaxed mb-4 sm:mb-6">
@@ -179,7 +184,7 @@ export default function QatarMarketplaceWidget() {
 
         {/* Section 4: Benefits of Buying & Selling Overstock & Excess Stock in Qatar */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-2.5 sm:mb-3">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-2.5 sm:mb-3">
             Benefits of Buying &amp; Selling Overstock &amp; Excess Stock in Qatar
           </h2>
           <div className="space-y-3 sm:space-y-4 text-xs sm:text-sm md:text-base text-gray-600 leading-relaxed mb-6 sm:mb-8">
@@ -218,7 +223,7 @@ export default function QatarMarketplaceWidget() {
 
         {/* Section 5: FAQ – Sale Excess Inventory in Qatar */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-6 sm:mb-8">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-6 sm:mb-8">
             FAQ – Sale Excess Inventory in Qatar
           </h2>
 

@@ -34,6 +34,7 @@ export default function UaeMarketplaceWidget() {
       <RegionalHeroBanner
         countryName="UAE"
         countrySlug="uae"
+        titleClassName="!text-2xl sm:!text-[28px] lg:!text-[36px]"
         title={
           <>
             Buy &amp; Sell Excess Inventory in <br />
@@ -50,7 +51,7 @@ export default function UaeMarketplaceWidget() {
         <RegionalTrustBar />
 
         {/* Shop By Category Section */}
-        <RegionalCategoryGrid />
+        <RegionalCategoryGrid titleClassName="!text-lg sm:!text-xl md:!text-2xl lg:!text-[26px]" />
 
         {/* Top Liquidated Inventory Products */}
         <CuratedProducts isRegional={true} />
@@ -65,11 +66,15 @@ export default function UaeMarketplaceWidget() {
         <RegionalSellCTA countryName="UAE" countrySlug="uae" />
 
         {/* Dead Stock Buyers Section */}
-        <RegionalDeadStockSection countryName="UAE" countrySlug="uae" />
+        <RegionalDeadStockSection
+          countryName="UAE"
+          countrySlug="uae"
+          titleClassName="!text-lg sm:!text-xl md:!text-2xl lg:!text-[26px]"
+        />
 
         {/* Section 1: Why Surplus Market for UAE? */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-3.5 sm:mb-4">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-3.5 sm:mb-4">
             Why Surplus Market for UAE?
           </h2>
           <p className="text-sm sm:text-base md:text-lg text-gray-600 leading-relaxed font-normal">
@@ -79,7 +84,7 @@ export default function UaeMarketplaceWidget() {
 
         {/* Section 2: Who Can Use the Surplus Market? */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-2.5 sm:mb-3">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-2.5 sm:mb-3">
             Who Can Use the Surplus Market?
           </h2>
           <p className="text-xs sm:text-sm md:text-base text-gray-600 leading-relaxed mb-3 sm:mb-4">
@@ -108,7 +113,7 @@ export default function UaeMarketplaceWidget() {
 
         {/* Section 3: Benefits of Buying Excess Inventory in UAE */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-2.5 sm:mb-3">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-2.5 sm:mb-3">
             Benefits of Buying Excess Inventory in UAE
           </h2>
           <p className="text-xs sm:text-sm md:text-base text-gray-600 leading-relaxed mb-6 sm:mb-8">
@@ -142,7 +147,7 @@ export default function UaeMarketplaceWidget() {
 
         {/* Section 4: FAQ – Excess Inventory Sale in UAE */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-6 sm:mb-8">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-6 sm:mb-8">
             FAQ – Excess Inventory Sale in UAE
           </h2>
 

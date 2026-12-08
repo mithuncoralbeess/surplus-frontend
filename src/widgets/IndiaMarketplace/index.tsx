@@ -54,6 +54,7 @@ export default function IndiaMarketplaceWidget() {
       <RegionalHeroBanner
         countryName="India"
         countrySlug="india"
+        titleClassName="!text-2xl sm:!text-[28px] lg:!text-[36px]"
         title={
           <>
             Buy &amp; Sell Surplus Inventory in <br />
@@ -78,7 +79,7 @@ export default function IndiaMarketplaceWidget() {
         <RegionalTrustBar />
 
         {/* Shop By Category Section */}
-        <RegionalCategoryGrid />
+        <RegionalCategoryGrid titleClassName="!text-lg sm:!text-xl md:!text-2xl lg:!text-[26px]" />
 
         {/* Top Liquidated Inventory Products */}
         <CuratedProducts isRegional={true} />
@@ -93,11 +94,15 @@ export default function IndiaMarketplaceWidget() {
         <RegionalSellCTA countryName="India" countrySlug="india" />
 
         {/* Dead Stock Buyers Section */}
-        <RegionalDeadStockSection countryName="India" countrySlug="india" />
+        <RegionalDeadStockSection
+          countryName="India"
+          countrySlug="india"
+          titleClassName="!text-lg sm:!text-xl md:!text-2xl lg:!text-[26px]"
+        />
 
         {/* Section 1: Surplus Market – India’s Trusted Surplus Trading Platform */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-3.5 sm:mb-4">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-3.5 sm:mb-4">
             Surplus Market – India’s Trusted Surplus Trading Platform
           </h2>
           <p className="text-sm sm:text-base md:text-lg text-gray-600 leading-relaxed font-normal mb-6 sm:mb-8">
@@ -140,7 +145,7 @@ export default function IndiaMarketplaceWidget() {
 
         {/* Section 2: Buy Surplus Goods Online in India With Surplus Market */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-3.5 sm:mb-4">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-3.5 sm:mb-4">
             Buy Surplus Goods Online in India With Surplus Market
           </h2>
           <p className="text-sm sm:text-base md:text-lg text-gray-600 leading-relaxed font-normal mb-6 sm:mb-8">
@@ -179,7 +184,7 @@ export default function IndiaMarketplaceWidget() {
 
         {/* Section 3: Sell Excess Inventory & Overstock Items in India */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-3.5 sm:mb-4">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-3.5 sm:mb-4">
             Sell Excess Inventory &amp; Overstock Items in India
           </h2>
           <p className="text-sm sm:text-base md:text-lg text-gray-600 leading-relaxed font-normal mb-6 sm:mb-8">
@@ -218,7 +223,7 @@ export default function IndiaMarketplaceWidget() {
 
         {/* Section 4: Who Can Buy & Sell Surplus Inventory in India? */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-3.5 sm:mb-4">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-3.5 sm:mb-4">
             Who Can Buy &amp; Sell Surplus Inventory in India?
           </h2>
           <p className="text-sm sm:text-base md:text-lg text-gray-600 leading-relaxed font-normal mb-6 sm:mb-8">
@@ -257,7 +262,7 @@ export default function IndiaMarketplaceWidget() {
 
         {/* Section 5: FAQs */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-6 sm:mb-8">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-6 sm:mb-8">
             FAQs
           </h2>
 
