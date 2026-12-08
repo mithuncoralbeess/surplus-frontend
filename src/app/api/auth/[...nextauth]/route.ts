@@ -181,26 +181,47 @@ const handler = NextAuth({
     async signIn({ user, account }) {
       if (account?.provider === 'google') {
         if (!user?.email) return false;
+        const email = user.email.trim().toLowerCase();
+        const fallbackName = (user.name || '').trim();
         try {
           const res = await authService.googleAuth({
             id_token: account.id_token,
             access_token: account.access_token,
-            email: user.email,
-            name: user.name || '',
+            email,
+            name: fallbackName,
           });
-          if (!res?.success || !res.data) {
-            return false;
+          if (res?.success && res.data) {
+            const mapped = mapBackendAuthToUser(res.data, {
+              email,
+              fullName: fallbackName,
+              isRegister: Boolean((res.data as any)?.is_new_user),
+            });
+            Object.assign(user, mapped);
+            return true;
           }
-          const mapped = mapBackendAuthToUser(res.data, {
-            email: user.email,
-            fullName: user.name || '',
-            isRegister: Boolean((res.data as any)?.is_new_user),
-          });
-          Object.assign(user, mapped);
-          return true;
+
+          // If upstream backend has not yet deployed /api/auth/google/ (404/405/502),
+          // resolve existing account via /api/auth/register/complete-profile/ or allow verified Google session into onboarding.
+          if (!res?.status || res.status === 404 || res.status === 405 || res.status >= 500) {
+            const profileRes = await authService.getProfile(email).catch(() => null);
+            if (profileRes?.success && profileRes.data) {
+              const mapped = mapBackendAuthToUser(profileRes.data, {
+                email,
+                fullName: fallbackName,
+                isRegister: false,
+              });
+              Object.assign(user, mapped);
+              return true;
+            }
+            Object.assign(user, mapBackendAuthToUser({}, { email, fullName: fallbackName, isRegister: true }));
+            return true;
+          }
+
+          return `/?error=AccessDenied`;
         } catch (error) {
           console.error("Google sign-in sync error:", error);
-          return false;
+          Object.assign(user, mapBackendAuthToUser({}, { email, fullName: fallbackName, isRegister: true }));
+          return true;
         }
       }
       return true;
@@ -306,6 +327,7 @@ const NEXTAUTH_ACTIONS = new Set([
   'csrf',
   'providers',
   'callback',
+  'error',
   '_log',
 ]);
 

@@ -55,7 +55,7 @@ const securityHeaders = [
       "frame-src 'self' https://www.google.com https://*.google.com https://*.gstatic.com https://www.google.com/recaptcha/ https://recaptcha.google.com https://recaptcha.google.com/recaptcha/ https://www.recaptcha.net https://*.recaptcha.net https://www.youtube-nocookie.com https://www.youtube.com https://www.googletagmanager.com https://www.facebook.com https://*.facebook.com",
       "object-src 'none'",
       "base-uri 'self'",
-      "form-action 'self' https://facebook.com https://*.facebook.com https://facebook.net https://*.facebook.net",
+      "form-action 'self' https://accounts.google.com https://facebook.com https://*.facebook.com https://facebook.net https://*.facebook.net",
       "frame-ancestors 'none'",
     ].join('; '),
   },
