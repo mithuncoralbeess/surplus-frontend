@@ -13,6 +13,7 @@ export interface RegionalHeroBannerProps {
   countrySlug: string;
   title: React.ReactNode;
   description: React.ReactNode;
+  titleClassName?: string;
 }
 
 interface QuoteFormErrors {
@@ -31,6 +32,7 @@ export default function RegionalHeroBanner({
   countrySlug,
   title,
   description,
+  titleClassName,
 }: RegionalHeroBannerProps) {
   // Quote form state
   const [lookingFor, setLookingFor] = useState('');
@@ -375,7 +377,7 @@ Mobile Number: ${cleanPhone}
             </nav>
 
             {/* H1 Title */}
-            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-black !text-black text-black tracking-tight leading-[1.2] sm:leading-[1.15] mb-4 sm:mb-5 break-words">
+            <h1 className={`${titleClassName || 'text-2xl sm:text-3xl md:text-4xl lg:text-[46px]'} font-black !text-black text-black tracking-tight leading-[1.2] sm:leading-[1.15] mb-4 sm:mb-5 break-words`}>
               {title}
             </h1>
 

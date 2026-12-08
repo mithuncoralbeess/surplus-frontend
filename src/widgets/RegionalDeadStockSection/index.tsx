@@ -8,6 +8,7 @@ export interface RegionalDeadStockSectionProps {
   eyebrow?: string;
   title?: string;
   description?: string;
+  titleClassName?: string;
 }
 
 const REGIONAL_DEFAULTS: Record<string, { eyebrow: string; title: string; description: string }> = {
@@ -43,6 +44,7 @@ export default function RegionalDeadStockSection({
   eyebrow,
   title,
   description,
+  titleClassName,
 }: RegionalDeadStockSectionProps) {
   const defaults = REGIONAL_DEFAULTS[countrySlug.toLowerCase()] || REGIONAL_DEFAULTS.uae;
 
@@ -55,7 +57,7 @@ export default function RegionalDeadStockSection({
       <span className="block text-[11px] sm:text-xs md:text-[14px] font-black tracking-wider text-[#0f7a61] uppercase mb-2 sm:mb-3">
         {displayEyebrow}
       </span>
-      <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-[36px] font-black !text-black text-black tracking-tight leading-[1.25] mb-3.5 sm:mb-5 max-w-5xl break-words">
+      <h2 className={`${titleClassName || 'text-xl sm:text-2xl md:text-3xl lg:text-[36px]'} font-black !text-black text-black tracking-tight leading-[1.25] mb-3.5 sm:mb-5 max-w-5xl break-words`}>
         {displayTitle}
       </h2>
       <p className="text-sm sm:text-base md:text-lg lg:text-[18px] text-slate-600 leading-relaxed font-normal max-w-5xl">

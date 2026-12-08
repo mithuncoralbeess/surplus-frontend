@@ -61,7 +61,13 @@ const REGIONAL_CATEGORIES: RegionalCategory[] = [
   },
 ];
 
-export default function RegionalCategoryGrid() {
+export interface RegionalCategoryGridProps {
+  titleClassName?: string;
+}
+
+export default function RegionalCategoryGrid({
+  titleClassName,
+}: RegionalCategoryGridProps) {
   return (
     <section className="w-full">
       {/* Section Header */}
@@ -70,7 +76,7 @@ export default function RegionalCategoryGrid() {
           SHOP BY CATEGORY
         </span>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-3">
-          <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-[34px] font-black !text-black text-black tracking-tight">
+          <h2 className={`${titleClassName || 'text-xl sm:text-2xl md:text-3xl lg:text-[34px]'} font-black !text-black text-black tracking-tight`}>
             Find surplus stock in your industry
           </h2>
           <Link

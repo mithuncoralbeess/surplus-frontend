@@ -39,6 +39,7 @@ export default function SaudiArabiaMarketplaceWidget() {
       <RegionalHeroBanner
         countryName="Saudi Arabia"
         countrySlug="saudi-arabia"
+        titleClassName="!text-2xl sm:!text-[28px] lg:!text-[36px]"
         title={
           <>
             Buy &amp; Sell Excess Inventory in <br />
@@ -55,7 +56,7 @@ export default function SaudiArabiaMarketplaceWidget() {
         <RegionalTrustBar />
 
         {/* Shop By Category Section */}
-        <RegionalCategoryGrid />
+        <RegionalCategoryGrid titleClassName="!text-lg sm:!text-xl md:!text-2xl lg:!text-[26px]" />
 
         {/* Top Liquidated Inventory Products */}
         <CuratedProducts isRegional={true} />
@@ -70,11 +71,15 @@ export default function SaudiArabiaMarketplaceWidget() {
         <RegionalSellCTA countryName="Saudi Arabia" countrySlug="saudi-arabia" />
 
         {/* Dead Stock Buyers Section */}
-        <RegionalDeadStockSection countryName="Saudi Arabia" countrySlug="saudi-arabia" />
+        <RegionalDeadStockSection
+          countryName="Saudi Arabia"
+          countrySlug="saudi-arabia"
+          titleClassName="!text-lg sm:!text-xl md:!text-2xl lg:!text-[26px]"
+        />
 
         {/* Section 1: Why Choose Surplus Market for Excess Inventory in Saudi Arabia? */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-3.5 sm:mb-4">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-3.5 sm:mb-4">
             Why Choose Surplus Market for Excess Inventory in Saudi Arabia?
           </h2>
           <div className="space-y-3 sm:space-y-4 text-sm sm:text-base md:text-lg text-gray-600 leading-relaxed font-normal">
@@ -89,7 +94,7 @@ export default function SaudiArabiaMarketplaceWidget() {
 
         {/* Section 2: Buy & Sell Excess Inventory in Saudi Arabia at Discount Prices */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-3.5 sm:mb-4">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-3.5 sm:mb-4">
             Buy &amp; Sell Excess Inventory in Saudi Arabia at Discount Prices
           </h2>
           <div className="space-y-3 sm:space-y-4 text-sm sm:text-base md:text-lg text-gray-600 leading-relaxed font-normal">
@@ -104,7 +109,7 @@ export default function SaudiArabiaMarketplaceWidget() {
 
         {/* Section 3: Benefits of Selling Excess Stock in Saudi Arabia Through Surplus Market */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-2.5 sm:mb-3">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-2.5 sm:mb-3">
             Benefits of Selling Excess Stock in Saudi Arabia Through Surplus Market
           </h2>
           <p className="text-xs sm:text-sm md:text-base text-gray-600 leading-relaxed mb-3 sm:mb-4">
@@ -137,7 +142,7 @@ export default function SaudiArabiaMarketplaceWidget() {
 
         {/* Section 4: How to Get Started with Surplus Market */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-2.5 sm:mb-3">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-2.5 sm:mb-3">
             How to Get Started with Surplus Market
           </h2>
           <p className="text-xs sm:text-sm md:text-base text-gray-600 leading-relaxed mb-6 sm:mb-8">
@@ -192,7 +197,7 @@ export default function SaudiArabiaMarketplaceWidget() {
 
         {/* Section 5: FAQ – Excess Inventory Sale in Saudi Arabia */}
         <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 border border-gray-200/80 shadow-xs">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold !text-black text-black tracking-tight mb-6 sm:mb-8">
+          <h2 className="!text-lg sm:!text-xl md:!text-2xl font-extrabold !text-black text-black tracking-tight mb-6 sm:mb-8">
             FAQ – Excess Inventory Sale in Saudi Arabia
           </h2>
 
