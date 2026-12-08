@@ -121,6 +121,7 @@ function mapBackendAuthToUser(
     address: data.address || data.business_address || loc,
     account_entity_type: accountEntityType,
     category_interested: categoryInterested,
+    is_new_user: rawData?.is_new_user !== undefined ? Boolean(rawData.is_new_user) : Boolean(fallback.isRegister),
   };
 }
 
@@ -244,6 +245,7 @@ const handler = NextAuth({
         if (session.account_entity_type !== undefined) token.account_entity_type = session.account_entity_type;
         if (session.user_type !== undefined) token.user_type = session.user_type;
         if (session.category_interested !== undefined) token.category_interested = session.category_interested;
+        if (session.is_new_user !== undefined) token.is_new_user = session.is_new_user;
       }
 
       if (user) {
@@ -265,6 +267,7 @@ const handler = NextAuth({
         token.last_name = u.last_name;
         token.account_entity_type = u.account_entity_type;
         token.category_interested = u.category_interested;
+        token.is_new_user = Boolean(u.is_new_user);
         if (u.name) token.name = u.name;
       }
 
@@ -311,6 +314,7 @@ const handler = NextAuth({
         u.last_name = token.last_name;
         u.account_entity_type = token.account_entity_type;
         u.category_interested = token.category_interested;
+        u.is_new_user = Boolean(token.is_new_user);
         if (token.name) u.name = token.name;
         if (!u.name && token.full_name) u.name = token.full_name;
       }

@@ -537,6 +537,7 @@ export default function AuthModal({
         business_type: role.toUpperCase(),
         account_entity_type: entityType === 'Company/Business' ? 'COMPANY' : 'INDIVIDUAL',
         category_interested: categories,
+        is_new_user: false,
       });
 
       if (!wasAlreadyComplete || mode === 'register') {

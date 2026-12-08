@@ -77,6 +77,8 @@ export const authService = {
   async getProfile(email: string): Promise<ApiResponse> {
     return apiClient(`/api/auth/register/complete-profile/?email=${encodeURIComponent(email)}`, {
       method: 'GET',
+      cacheTtl: false,
+      revalidate: true,
     });
   },
 

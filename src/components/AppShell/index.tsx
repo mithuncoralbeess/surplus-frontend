@@ -163,15 +163,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [safeCheckMaintenanceStatus]);
 
-  const sessionUserObj = session?.user as { email?: string; id?: string } | undefined;
+  const sessionUserObj = session?.user as { email?: string; id?: string; is_new_user?: boolean } | undefined;
   const userEmailKey =
     status === 'authenticated' && sessionUserObj
       ? String(sessionUserObj.email || sessionUserObj.id || 'user').toLowerCase()
       : null;
 
+  // Only prompt mandatory Complete Profile onboarding for newly registered users (not existing accounts logging in)
   const showGoogleOnboardingModal = Boolean(
     status === 'authenticated' &&
       session?.user &&
+      sessionUserObj?.is_new_user === true &&
       !isProfileComplete(session.user) &&
       pathname !== '/profile' &&
       dismissedOnboardingEmail !== userEmailKey
