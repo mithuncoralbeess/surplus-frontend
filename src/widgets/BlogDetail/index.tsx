@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { createAuthorUrl } from '../../lib/slugs';
 import { motion } from '../../lib/motion';
 import { 
   ArrowLeft, 
@@ -142,7 +143,13 @@ export default function BlogDetail({ post, relatedPosts = [] }: BlogDetailProps)
 
             {/* Author & Share Bar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-y border-gray-200">
-              <div className="flex items-center gap-3" itemProp="author" itemScope itemType="https://schema.org/Person">
+              <Link
+                href={createAuthorUrl(post.author.name)}
+                className="flex items-center gap-3 group"
+                itemProp="author"
+                itemScope
+                itemType="https://schema.org/Person"
+              >
                 {post.author.avatar ? (
                   <Image 
                     src={post.author.avatar} 
@@ -151,18 +158,18 @@ export default function BlogDetail({ post, relatedPosts = [] }: BlogDetailProps)
                     height={48}
                     sizes="48px"
                     itemProp="image"
-                    className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full object-cover border-2 border-[#0a5c48]/20 shrink-0 aspect-square"
+                    className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full object-cover border-2 border-[#0a5c48]/20 group-hover:border-[#0a5c48] transition-colors shrink-0 aspect-square"
                   />
                 ) : (
-                  <div className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full bg-[#0a5c48]/10 text-[#0a5c48] flex items-center justify-center font-bold text-base shrink-0 border border-[#0a5c48]/20 aspect-square">
+                  <div className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full bg-[#0a5c48]/10 text-[#0a5c48] group-hover:bg-[#0a5c48] group-hover:text-white transition-colors flex items-center justify-center font-bold text-base shrink-0 border border-[#0a5c48]/20 aspect-square">
                     {post.author.name?.[0]?.toUpperCase() || 'S'}
                   </div>
                 )}
                 <div>
-                  <span className="block text-sm font-bold !text-black text-black" itemProp="name">{post.author.name}</span>
+                  <span className="block text-sm font-bold !text-black text-black group-hover:!text-[#0a5c48] transition-colors" itemProp="name">{post.author.name}</span>
                   <span className="block text-xs text-gray-500 font-medium" itemProp="jobTitle">{post.author.role}</span>
                 </div>
-              </div>
+              </Link>
 
               {/* Share Buttons */}
               <div className="flex items-center gap-2">
@@ -318,27 +325,37 @@ export default function BlogDetail({ post, relatedPosts = [] }: BlogDetailProps)
 
         {/* Author Bio Footer Box */}
         <div className="bg-white rounded-2xl p-8 border border-gray-200 shadow-sm flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-16">
-          {post.author.avatar ? (
-            <Image 
-              src={post.author.avatar} 
-              alt={post.author.name}
-              width={64}
-              height={64}
-              sizes="64px"
-              className="w-16 h-16 min-w-[64px] min-h-[64px] rounded-full object-cover border-2 border-[#0a5c48]/30 shrink-0 aspect-square" 
-            />
-          ) : (
-            <div className="w-16 h-16 min-w-[64px] min-h-[64px] rounded-full bg-[#0a5c48]/10 text-[#0a5c48] flex items-center justify-center font-bold text-xl shrink-0 border border-[#0a5c48]/20 aspect-square">
-              {post.author.name?.[0]?.toUpperCase() || 'S'}
-            </div>
-          )}
-          <div>
+          <Link href={createAuthorUrl(post.author.name)} className="shrink-0 group">
+            {post.author.avatar ? (
+              <Image 
+                src={post.author.avatar} 
+                alt={post.author.name}
+                width={64}
+                height={64}
+                sizes="64px"
+                className="w-16 h-16 min-w-[64px] min-h-[64px] rounded-full object-cover border-2 border-[#0a5c48]/30 group-hover:border-[#0a5c48] transition-colors shrink-0 aspect-square" 
+              />
+            ) : (
+              <div className="w-16 h-16 min-w-[64px] min-h-[64px] rounded-full bg-[#0a5c48]/10 text-[#0a5c48] group-hover:bg-[#0a5c48] group-hover:text-white transition-colors flex items-center justify-center font-bold text-xl shrink-0 border border-[#0a5c48]/20 aspect-square">
+                {post.author.name?.[0]?.toUpperCase() || 'S'}
+              </div>
+            )}
+          </Link>
+          <div className="text-center sm:text-left">
             <span className="text-xs font-bold text-[#0a5c48] uppercase tracking-wider block mb-1">Written By</span>
-            <h4 className="text-[25px] font-bold !text-black text-black mb-1 leading-snug">{post.author.name}</h4>
+            <Link href={createAuthorUrl(post.author.name)} className="inline-block group">
+              <h4 className="text-[25px] font-bold !text-black text-black group-hover:!text-[#0a5c48] transition-colors mb-1 leading-snug">{post.author.name}</h4>
+            </Link>
             <p className="text-xs font-semibold text-gray-500 mb-3">{post.author.role}</p>
-            <p className="text-[16px] text-gray-600 leading-relaxed">
+            <p className="text-[16px] text-gray-600 leading-relaxed mb-4">
               Specializing in supply chain optimization, secondary B2B market trends, and circular economy liquidations across the GCC and international markets.
             </p>
+            <Link
+              href={createAuthorUrl(post.author.name)}
+              className="text-xs font-bold text-[#0a5c48] hover:underline inline-flex items-center gap-1"
+            >
+              View all articles by {post.author.name} <ChevronRight className="w-4 h-4" />
+            </Link>
           </div>
         </div>
 

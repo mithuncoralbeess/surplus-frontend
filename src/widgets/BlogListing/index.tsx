@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { createAuthorUrl } from '../../lib/slugs';
 import { motion, Variants } from '../../lib/motion';
 import { Search, Clock, ArrowRight, Sparkles, Tag, ChevronRight, BookOpen, ChevronDown, Loader2, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { BlogPost } from '../../data/blogData';
@@ -481,7 +482,10 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
 
                   {/* Card Footer */}
                   <div className="px-5 sm:px-6 py-3.5 border-t border-gray-100 flex items-center justify-between mt-auto">
-                    <div className="flex items-center gap-2.5">
+                    <Link
+                      href={createAuthorUrl(post.author.name)}
+                      className="flex items-center gap-2.5 group/author"
+                    >
                       {post.author.avatar ? (
                         <Image 
                           src={post.author.avatar} 
@@ -489,15 +493,15 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
                           width={32}
                           height={32}
                           sizes="32px"
-                          className="w-8 h-8 min-w-[32px] min-h-[32px] rounded-full object-cover border border-gray-200 shrink-0 aspect-square" 
+                          className="w-8 h-8 min-w-[32px] min-h-[32px] rounded-full object-cover border border-gray-200 group-hover/author:border-[#0a5c48] transition-colors shrink-0 aspect-square" 
                         />
                       ) : (
-                        <div className="w-8 h-8 min-w-[32px] min-h-[32px] rounded-full bg-[#0a5c48]/10 text-[#0a5c48] font-bold text-xs flex items-center justify-center shrink-0 border border-[#0a5c48]/20">
+                        <div className="w-8 h-8 min-w-[32px] min-h-[32px] rounded-full bg-[#0a5c48]/10 text-[#0a5c48] group-hover/author:bg-[#0a5c48] group-hover/author:text-white transition-colors font-bold text-xs flex items-center justify-center shrink-0 border border-[#0a5c48]/20">
                           {post.author.name?.[0]?.toUpperCase() || 'S'}
                         </div>
                       )}
-                      <span className="text-xs font-semibold text-gray-800">{post.author.name}</span>
-                    </div>
+                      <span className="text-xs font-semibold text-gray-800 group-hover/author:text-[#0a5c48] transition-colors">{post.author.name}</span>
+                    </Link>
 
                     <Link 
                       href={`/blog/${post.slug}`}

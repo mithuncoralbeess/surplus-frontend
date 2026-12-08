@@ -1,6 +1,7 @@
 import { getBlogs } from '../services/blogService';
+import { getBlogAuthors } from '../services/blogAuthorService';
 import { catalogService } from '../services/catalogService';
-import { createLotUrl, createProductUrl } from './slugs';
+import { createAuthorUrl, createLotUrl, createProductUrl } from './slugs';
 
 export interface SitemapEntry {
   url: string;
@@ -255,6 +256,24 @@ export async function getBlogRoutes(baseUrl: string = getBaseUrl()): Promise<Sit
           priority: 0.8,
         });
       }
+    }
+
+    routes.push({
+      url: `${baseUrl}/blog/author`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    });
+
+    const authors = await getBlogAuthors();
+    for (const author of authors) {
+      const lastMod = author.latestPublishedAt ? new Date(author.latestPublishedAt) : new Date();
+      routes.push({
+        url: `${baseUrl}${createAuthorUrl(author.name)}`,
+        lastModified: isNaN(lastMod.getTime()) ? new Date() : lastMod,
+        changeFrequency: 'weekly',
+        priority: 0.7,
+      });
     }
   } catch (error) {
     console.warn('[sitemapData] Failed to fetch dynamic blogs for sitemap:', error);

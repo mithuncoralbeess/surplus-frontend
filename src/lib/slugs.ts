@@ -41,3 +41,11 @@ export function createLotUrl(
   }
   return `/buy/lot/${lotSlug || 'lot'}`;
 }
+
+export function getAuthorSlug(name: string | undefined | null): string {
+  return slugify(name) || 'surplus-market-team';
+}
+
+export function createAuthorUrl(name: string | undefined | null): string {
+  return `/blog/author/${getAuthorSlug(name)}`;
+}
