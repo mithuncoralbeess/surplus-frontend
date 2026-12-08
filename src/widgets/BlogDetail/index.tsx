@@ -74,15 +74,35 @@ export default function BlogDetail({ post, relatedPosts = [] }: BlogDetailProps)
 
       <div className="container mx-auto px-4 lg:px-8 max-w-4xl">
         
-        {/* Back Button / Breadcrumb link */}
-        <nav aria-label="Breadcrumb">
-          <Link 
-            href="/blog" 
-            className="inline-flex items-center gap-2 text-xs font-bold text-gray-500 hover:text-[#0a5c48] transition-colors mb-8 bg-white px-4 py-2 rounded-full border border-gray-200 shadow-sm"
+        {/* Breadcrumb Navigation & Back Link */}
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center flex-wrap gap-1.5 text-xs text-gray-500 font-medium min-w-0"
+          >
+            <Link href="/" className="hover:text-[#0a5c48] transition-colors shrink-0">
+              Home
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+            <Link href="/blog" className="hover:text-[#0a5c48] transition-colors shrink-0">
+              Blog
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+            <span
+              className="text-[#0a5c48] font-semibold truncate max-w-[240px] sm:max-w-[420px]"
+              title={post.title}
+            >
+              {post.title}
+            </span>
+          </nav>
+
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-2 text-xs font-bold text-gray-500 hover:text-[#0a5c48] transition-colors bg-white px-4 py-2 rounded-full border border-gray-200 shadow-sm shrink-0"
           >
             <ArrowLeft className="w-4 h-4" /> Back to Articles
           </Link>
-        </nav>
+        </div>
 
         {/* Post Metadata Header */}
         <header className="mb-8">
