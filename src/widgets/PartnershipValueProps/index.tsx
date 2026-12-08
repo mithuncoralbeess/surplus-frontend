@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion, Variants } from '../../lib/motion';
-import { TrendingUp, Leaf, Truck, Recycle, ArrowRight } from 'lucide-react';
+import { TrendingUp, Leaf, Truck, Recycle } from 'lucide-react';
 
 const BENEFITS = [
   {
@@ -90,7 +90,7 @@ const PartnershipValueProps = () => {
               <motion.div 
                 key={index}
                 variants={itemVariants}
-                className="group p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-gray-200 bg-white shadow-sm hover:shadow-xl hover:shadow-black/[0.03] hover:border-[#0a5c48]/30 transition-all duration-300 flex flex-col h-full cursor-pointer"
+                className="group p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-gray-200 bg-white shadow-sm hover:shadow-xl hover:shadow-black/[0.03] hover:border-[#0a5c48]/30 transition-all duration-300 flex flex-col h-full"
               >
                 <div className="flex justify-between items-start mb-5 sm:mb-6">
                   <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#e0f0e9] flex items-center justify-center text-[#0a5c48] group-hover:scale-110 transition-transform duration-300">
@@ -101,13 +101,9 @@ const PartnershipValueProps = () => {
                 <h3 className="text-xl sm:text-2xl font-bold !text-black text-black mb-2 sm:mb-3">
                   {benefit.title}
                 </h3>
-                <p className="text-sm sm:text-[15px] text-gray-500 leading-relaxed flex-grow mb-6 sm:mb-8">
+                <p className="text-sm sm:text-[15px] text-gray-500 leading-relaxed flex-grow">
                   {benefit.description}
                 </p>
-                <div className="flex items-center text-[#0a5c48] font-semibold text-xs sm:text-sm group-hover:gap-3 transition-all duration-300 gap-2 mt-auto">
-                  <span>Explore opportunities</span>
-                  <ArrowRight className="w-4 h-4" />
-                </div>
               </motion.div>
             );
           })}
