@@ -15,6 +15,7 @@ interface CategoryEditorialContent {
   leadParagraph: string;
   secondaryParagraph: string;
   howItWorksHeadline: string;
+  rfqHeadline: string;
 }
 
 const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
@@ -25,6 +26,7 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
     secondaryParagraph:
       'Whether you operate service centres, fleet maintenance workshops, automotive spare parts retail counters, or source for export, our marketplace helps you access genuine OEM and aftermarket inventory well below standard wholesale cost, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus automotive parts and stock in four steps',
+    rfqHeadline: 'Looking for specific automotive stock?',
   },
   'apparel-footwear-accessories': {
     headline: 'Buy surplus apparel, footwear & accessories at wholesale prices',
@@ -33,6 +35,7 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
     secondaryParagraph:
       'Whether you resell through retail stores and online channels, supply uniforms and workwear, or source for export, our marketplace helps you reach brand-quality inventory well below standard wholesale cost, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus apparel and footwear in four steps',
+    rfqHeadline: 'Looking for specific apparel or footwear stock?',
   },
   'industrial-machinery-equipment': {
     headline: 'Buy surplus industrial machinery & equipment at wholesale prices',
@@ -41,6 +44,7 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
     secondaryParagraph:
       'Whether you equip manufacturing facilities, EPC contractors, rental fleets or industrial resellers, our marketplace helps you procure reliable equipment well below OEM replacement cost, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus industrial machinery in four steps',
+    rfqHeadline: 'Looking for specific industrial machinery stock?',
   },
   'electronics-ict': {
     headline: 'Buy surplus electronics & ICT hardware at wholesale prices',
@@ -49,6 +53,7 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
     secondaryParagraph:
       'Whether you supply electronics retailers, system integrators, refurbishment specialists or export distributors, our marketplace helps you source high-demand tech inventory below standard distribution cost, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus electronics and ICT stock in four steps',
+    rfqHeadline: 'Looking for specific electronics or ICT stock?',
   },
   'consumer-electronics': {
     headline: 'Buy surplus consumer electronics & devices at wholesale prices',
@@ -57,6 +62,7 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
     secondaryParagraph:
       'Whether you trade across brick-and-mortar outlets, e-commerce marketplaces or regional export channels, our marketplace helps you access quality branded electronics well below standard wholesale cost, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus consumer electronics in four steps',
+    rfqHeadline: 'Looking for specific consumer electronics stock?',
   },
   'electrical-lighting': {
     headline: 'Buy surplus electrical & lighting supplies at wholesale prices',
@@ -65,6 +71,7 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
     secondaryParagraph:
       'Whether you supply MEP contractors, commercial fit-out projects, electrical wholesalers or export buyers, our marketplace delivers genuine electrical inventory well below standard trade pricing, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus electrical and lighting stock in four steps',
+    rfqHeadline: 'Looking for specific electrical or lighting stock?',
   },
   electricals: {
     headline: 'Buy surplus electrical components & systems at wholesale prices',
@@ -73,6 +80,7 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
     secondaryParagraph:
       'Whether you manage facility upgrades, contracting projects or wholesale distribution, our marketplace helps you procure dependable electrical stock at significant savings, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus electrical stock in four steps',
+    rfqHeadline: 'Looking for specific electrical stock?',
   },
   'construction-hardware-mro': {
     headline: 'Buy surplus construction, hardware & MRO stock at wholesale prices',
@@ -81,6 +89,7 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
     secondaryParagraph:
       'Whether you support active civil sites, hardware retail yards, maintenance teams or international trade, our marketplace helps you source durable construction and MRO materials below wholesale rates, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus construction and MRO stock in four steps',
+    rfqHeadline: 'Looking for specific construction or MRO stock?',
   },
   'oil-gas-equipment-mro': {
     headline: 'Buy surplus oil & gas equipment and MRO stock at wholesale prices',
@@ -89,6 +98,7 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
     secondaryParagraph:
       'Whether you serve energy contractors, refinery maintenance teams, marine engineering firms or export yards, our marketplace unlocks precision oilfield and industrial spares at competitive clearance value, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus oil and gas equipment in four steps',
+    rfqHeadline: 'Looking for specific oil & gas equipment stock?',
   },
   'medical-laboratory-scientific-equipment': {
     headline: 'Buy surplus medical, lab & scientific equipment at wholesale prices',
@@ -97,6 +107,7 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
     secondaryParagraph:
       'Whether you supply clinics, research labs, healthcare distributors or regional facilities, our marketplace provides vetted medical and scientific stock well below standard procurement cost, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus medical and lab equipment in four steps',
+    rfqHeadline: 'Looking for specific medical or laboratory stock?',
   },
   'books-stationery-office-supplies': {
     headline: 'Buy surplus stationery & office supplies at wholesale prices',
@@ -105,6 +116,7 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
     secondaryParagraph:
       'Whether you stock retail bookstores, corporate procurement desks, schools or wholesale exporters, our marketplace makes quality office and stationery goods accessible below standard trade prices, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus stationery and office supplies in four steps',
+    rfqHeadline: 'Looking for specific stationery or office stock?',
   },
 };
 
@@ -186,6 +198,7 @@ function getCategoryEditorial(
     leadParagraph: `Surplus Market connects buyers with certified overstock, excess and liquidation stock in ${lowerTitle}${subHighlight}. Browse single items or full wholesale lots and pallets, with clear listing details so you can buy with confidence.`,
     secondaryParagraph: `Whether you resell through retail stores and online channels, fulfill commercial procurement needs, or source for export, our marketplace helps you reach quality ${lowerTitle} inventory well below standard wholesale cost, across the GCC and India.`,
     howItWorksHeadline: `How to buy surplus ${lowerTitle} in four steps`,
+    rfqHeadline: `Looking for specific ${lowerTitle} stock?`,
   };
 }
 
@@ -304,6 +317,48 @@ export default function CategoryAboutSection({
               </p>
             </div>
           ))}
+        </div>
+      </div>
+    </section>
+
+    {/* Request For Quotation Banner */}
+    <section
+      aria-labelledby="rfq-category-cta-heading"
+      className="w-full bg-white py-10 sm:py-14 lg:py-16 border-t border-gray-200/80"
+    >
+      <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
+        <div className="bg-[#0a2239] text-white rounded-2xl sm:rounded-3xl p-7 sm:p-10 md:p-12 lg:p-14 shadow-md">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 lg:gap-10">
+            <div className="max-w-xl">
+              <span className="block text-[11px] sm:text-xs font-extrabold tracking-widest uppercase text-[#34d399] mb-2.5">
+                REQUEST FOR QUOTATION
+              </span>
+              <h2
+                id="rfq-category-cta-heading"
+                className="!text-2xl sm:!text-3xl lg:!text-[32px] font-extrabold !text-white text-white tracking-tight leading-[1.15] mb-3"
+              >
+                {editorial.rfqHeadline}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Add the lots you need to an RFQ and our team will come back with a quote. Your identity stays confidential throughout.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
+              <Link
+                href={`/browse?q=${categoryQuery}`}
+                className="inline-flex items-center justify-center bg-white hover:bg-gray-100 text-[#0a2239] font-bold text-xs sm:text-sm px-6 py-3 rounded-lg shadow-xs transition-all whitespace-nowrap"
+              >
+                Browse inventory
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex items-center justify-center bg-transparent hover:bg-white/10 text-white border border-white/25 hover:border-white/50 font-bold text-xs sm:text-sm px-6 py-3 rounded-lg transition-all whitespace-nowrap"
+              >
+                Talk to our team
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </section>
