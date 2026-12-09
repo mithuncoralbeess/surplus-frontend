@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ShieldCheck, FileText, Lock, Globe } from 'lucide-react';
+import Accordion, { AccordionItemData } from '../../components/Accordion';
 
 export interface CategoryAboutSectionProps {
   categorySlug: string;
@@ -16,6 +17,9 @@ interface CategoryEditorialContent {
   secondaryParagraph: string;
   howItWorksHeadline: string;
   rfqHeadline: string;
+  faqTopicLabel: string;
+  faqCoverageQuestion: string;
+  faqCoverageAnswer: string;
 }
 
 const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
@@ -27,6 +31,10 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
       'Whether you operate service centres, fleet maintenance workshops, automotive spare parts retail counters, or source for export, our marketplace helps you access genuine OEM and aftermarket inventory well below standard wholesale cost, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus automotive parts and stock in four steps',
     rfqHeadline: 'Looking for specific automotive stock?',
+    faqTopicLabel: 'automotive parts, tyres and stock',
+    faqCoverageQuestion: 'What kinds of automotive stock can I buy?',
+    faqCoverageAnswer:
+      'The category covers auto parts, tyres and batteries, lubricants, oils, greases and fluids, vehicle accessories, workshop equipment and mixed lots. Stock is listed as single items or as wholesale lots and pallets.',
   },
   'apparel-footwear-accessories': {
     headline: 'Buy surplus apparel, footwear & accessories at wholesale prices',
@@ -36,6 +44,10 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
       'Whether you resell through retail stores and online channels, supply uniforms and workwear, or source for export, our marketplace helps you reach brand-quality inventory well below standard wholesale cost, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus apparel and footwear in four steps',
     rfqHeadline: 'Looking for specific apparel or footwear stock?',
+    faqTopicLabel: 'apparel, footwear and accessories',
+    faqCoverageQuestion: 'What kinds of apparel, footwear and accessories can I buy?',
+    faqCoverageAnswer:
+      'The category covers clothing for men, women and kids, footwear, bags, belts, caps and other accessories, plus uniforms, workwear and sportswear. Stock is listed as single items or as wholesale lots and pallets.',
   },
   'industrial-machinery-equipment': {
     headline: 'Buy surplus industrial machinery & equipment at wholesale prices',
@@ -45,6 +57,10 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
       'Whether you equip manufacturing facilities, EPC contractors, rental fleets or industrial resellers, our marketplace helps you procure reliable equipment well below OEM replacement cost, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus industrial machinery in four steps',
     rfqHeadline: 'Looking for specific industrial machinery stock?',
+    faqTopicLabel: 'industrial machinery and equipment',
+    faqCoverageQuestion: 'What kinds of industrial machinery and equipment can I buy?',
+    faqCoverageAnswer:
+      'The category covers compressors, generators, motors, pumps, CNC and workshop machines, welding equipment, material handling units and plant spares. Stock is listed as single units or as bundled wholesale lots.',
   },
   'electronics-ict': {
     headline: 'Buy surplus electronics & ICT hardware at wholesale prices',
@@ -54,6 +70,10 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
       'Whether you supply electronics retailers, system integrators, refurbishment specialists or export distributors, our marketplace helps you source high-demand tech inventory below standard distribution cost, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus electronics and ICT stock in four steps',
     rfqHeadline: 'Looking for specific electronics or ICT stock?',
+    faqTopicLabel: 'electronics and ICT hardware',
+    faqCoverageQuestion: 'What kinds of electronics and ICT stock can I buy?',
+    faqCoverageAnswer:
+      'The category covers enterprise IT equipment, laptops, servers, networking hardware, displays, consumer electronics, cables and accessories. Stock is listed as single items or manifested wholesale lots and pallets.',
   },
   'consumer-electronics': {
     headline: 'Buy surplus consumer electronics & devices at wholesale prices',
@@ -63,6 +83,10 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
       'Whether you trade across brick-and-mortar outlets, e-commerce marketplaces or regional export channels, our marketplace helps you access quality branded electronics well below standard wholesale cost, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus consumer electronics in four steps',
     rfqHeadline: 'Looking for specific consumer electronics stock?',
+    faqTopicLabel: 'consumer electronics and devices',
+    faqCoverageQuestion: 'What kinds of consumer electronics can I buy?',
+    faqCoverageAnswer:
+      'The category covers home appliances, audio gear, mobile accessories, personal electronics, smart devices and display units. Stock is available as individual items or manifested bulk pallets.',
   },
   'electrical-lighting': {
     headline: 'Buy surplus electrical & lighting supplies at wholesale prices',
@@ -72,6 +96,10 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
       'Whether you supply MEP contractors, commercial fit-out projects, electrical wholesalers or export buyers, our marketplace delivers genuine electrical inventory well below standard trade pricing, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus electrical and lighting stock in four steps',
     rfqHeadline: 'Looking for specific electrical or lighting stock?',
+    faqTopicLabel: 'electrical and lighting supplies',
+    faqCoverageQuestion: 'What kinds of electrical and lighting stock can I buy?',
+    faqCoverageAnswer:
+      'The category covers industrial and architectural LED lighting, power cables, switchgear, circuit breakers, distribution boards, conduits and accessories. Stock is listed as single SKUs or bulk project lots.',
   },
   electricals: {
     headline: 'Buy surplus electrical components & systems at wholesale prices',
@@ -81,6 +109,10 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
       'Whether you manage facility upgrades, contracting projects or wholesale distribution, our marketplace helps you procure dependable electrical stock at significant savings, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus electrical stock in four steps',
     rfqHeadline: 'Looking for specific electrical stock?',
+    faqTopicLabel: 'electrical components and equipment',
+    faqCoverageQuestion: 'What kinds of electrical stock can I buy?',
+    faqCoverageAnswer:
+      'The category covers switchgear, circuit protection devices, wiring and cabling, transformers, control components and lighting hardware. Stock is listed as single items or bulk wholesale lots.',
   },
   'construction-hardware-mro': {
     headline: 'Buy surplus construction, hardware & MRO stock at wholesale prices',
@@ -90,6 +122,10 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
       'Whether you support active civil sites, hardware retail yards, maintenance teams or international trade, our marketplace helps you source durable construction and MRO materials below wholesale rates, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus construction and MRO stock in four steps',
     rfqHeadline: 'Looking for specific construction or MRO stock?',
+    faqTopicLabel: 'construction materials, hardware and MRO supplies',
+    faqCoverageQuestion: 'What kinds of construction, hardware and MRO stock can I buy?',
+    faqCoverageAnswer:
+      'The category covers fasteners, adhesives, hand and power tools, plumbing fittings, safety gear, building materials and site MRO consumables. Stock is listed as individual packs or wholesale pallets.',
   },
   'oil-gas-equipment-mro': {
     headline: 'Buy surplus oil & gas equipment and MRO stock at wholesale prices',
@@ -99,6 +135,10 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
       'Whether you serve energy contractors, refinery maintenance teams, marine engineering firms or export yards, our marketplace unlocks precision oilfield and industrial spares at competitive clearance value, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus oil and gas equipment in four steps',
     rfqHeadline: 'Looking for specific oil & gas equipment stock?',
+    faqTopicLabel: 'oil and gas equipment and MRO spares',
+    faqCoverageQuestion: 'What kinds of oil & gas equipment can I buy?',
+    faqCoverageAnswer:
+      'The category covers industrial valves, pipes and flanges, instrumentation, gauges, gaskets, couplings and oilfield MRO spares. Stock is listed as single items or certified project-surplus lots.',
   },
   'medical-laboratory-scientific-equipment': {
     headline: 'Buy surplus medical, lab & scientific equipment at wholesale prices',
@@ -108,6 +148,10 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
       'Whether you supply clinics, research labs, healthcare distributors or regional facilities, our marketplace provides vetted medical and scientific stock well below standard procurement cost, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus medical and lab equipment in four steps',
     rfqHeadline: 'Looking for specific medical or laboratory stock?',
+    faqTopicLabel: 'medical, laboratory and scientific equipment',
+    faqCoverageQuestion: 'What kinds of medical and laboratory stock can I buy?',
+    faqCoverageAnswer:
+      'The category covers clinical supplies, laboratory glassware and instruments, diagnostic accessories, protective consumables and analytical hardware. Stock is listed as single units or bulk lots.',
   },
   'books-stationery-office-supplies': {
     headline: 'Buy surplus stationery & office supplies at wholesale prices',
@@ -117,6 +161,10 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
       'Whether you stock retail bookstores, corporate procurement desks, schools or wholesale exporters, our marketplace makes quality office and stationery goods accessible below standard trade prices, across the GCC and India.',
     howItWorksHeadline: 'How to buy surplus stationery and office supplies in four steps',
     rfqHeadline: 'Looking for specific stationery or office stock?',
+    faqTopicLabel: 'stationery, books and office supplies',
+    faqCoverageQuestion: 'What kinds of stationery and office supplies can I buy?',
+    faqCoverageAnswer:
+      'The category covers paper supplies, folders, writing instruments, desk accessories, printer consumables and commercial office stock. Available as single cartons or wholesale pallets.',
   },
 };
 
@@ -199,7 +247,46 @@ function getCategoryEditorial(
     secondaryParagraph: `Whether you resell through retail stores and online channels, fulfill commercial procurement needs, or source for export, our marketplace helps you reach quality ${lowerTitle} inventory well below standard wholesale cost, across the GCC and India.`,
     howItWorksHeadline: `How to buy surplus ${lowerTitle} in four steps`,
     rfqHeadline: `Looking for specific ${lowerTitle} stock?`,
+    faqTopicLabel: lowerTitle,
+    faqCoverageQuestion: `What kinds of ${lowerTitle} can I buy?`,
+    faqCoverageAnswer: `The category covers ${
+      cleanSubs.length > 0 ? `${cleanSubs.join(', ')} and related ` : ''
+    }${lowerTitle} overstock and liquidation inventory. Stock is listed as single items or as wholesale lots and pallets.`,
   };
+}
+
+function buildCategoryFaqItems(editorial: CategoryEditorialContent): AccordionItemData[] {
+  return [
+    {
+      id: 'coverage',
+      question: editorial.faqCoverageQuestion,
+      answer: editorial.faqCoverageAnswer,
+    },
+    {
+      id: 'lots-vs-single',
+      question: 'Can I buy full lots and pallets, or only single items?',
+      answer:
+        'Both are available. You can purchase individual units and smaller quantities directly from category listings, or enquire on full wholesale lots, cartons and manifested pallets for bulk pricing.',
+    },
+    {
+      id: 'moq',
+      question: 'Is there a minimum order quantity?',
+      answer:
+        'Minimum order quantities vary by listing. Each product and lot card clearly displays the MOQ and available stock quantity before you add items to your RFQ.',
+    },
+    {
+      id: 'verification',
+      question: 'How is the inventory verified?',
+      answer:
+        'Every listing is reviewed and approved by the Surplus Market team before going live, with product specifications, condition grading and manifest counts checked prior to quotation.',
+    },
+    {
+      id: 'confidentiality',
+      question: 'Will the seller see who I am?',
+      answer:
+        'No. Surplus Market operates as a confidential B2B trading platform — buyer and seller identities are never disclosed to each other throughout browsing, RFQ submission or order fulfillment.',
+    },
+  ];
 }
 
 export default function CategoryAboutSection({
@@ -209,6 +296,7 @@ export default function CategoryAboutSection({
 }: CategoryAboutSectionProps) {
   const editorial = getCategoryEditorial(categorySlug, categoryTitle, subCategories);
   const categoryQuery = encodeURIComponent(categoryTitle);
+  const faqItems = buildCategoryFaqItems(editorial);
 
   return (
     <>
@@ -358,6 +446,52 @@ export default function CategoryAboutSection({
                 Talk to our team
               </Link>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* Category FAQ Section */}
+    <section
+      aria-labelledby="faq-category-heading"
+      className="w-full bg-[#f8faf9] border-t border-gray-200/80 py-12 sm:py-16 lg:py-20"
+    >
+      <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left Column: Heading & Support Card */}
+          <div className="lg:col-span-4">
+            <span className="block text-[11px] sm:text-xs font-extrabold tracking-widest uppercase text-[#0f7a61] mb-2.5">
+              FAQ
+            </span>
+            <h2
+              id="faq-category-heading"
+              className="!text-2xl sm:!text-3xl lg:!text-[34px] font-extrabold !text-[#0f172a] text-slate-900 tracking-tight leading-[1.15] mb-3"
+            >
+              Frequently asked questions
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">
+              Answers to common questions about buying surplus {editorial.faqTopicLabel}.
+            </p>
+
+            <div className="bg-white border border-gray-200/90 rounded-2xl p-5 sm:p-6 shadow-2xs">
+              <h3 className="!text-sm sm:!text-base font-extrabold !text-[#0f172a] text-slate-900 mb-1.5">
+                Still have questions?
+              </h3>
+              <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed mb-4">
+                Our team can help you find the right lot or source stock to your requirements.
+              </p>
+              <Link
+                href="/contact"
+                className="inline-flex items-center justify-center bg-[#0f7a61] hover:bg-[#0c6651] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-lg shadow-xs transition-all"
+              >
+                Contact us
+              </Link>
+            </div>
+          </div>
+
+          {/* Right Column: Existing Accordion Component */}
+          <div className="lg:col-span-8">
+            <Accordion items={faqItems} defaultOpenIndex={0} />
           </div>
         </div>
       </div>
