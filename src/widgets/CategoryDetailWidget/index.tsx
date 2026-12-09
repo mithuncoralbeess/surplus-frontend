@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { Search, SearchX, ShieldCheck, Layers, ArrowLeft, Filter, Sparkles } from 'lucide-react';
 import ProductCard from '../../components/ProductCard';
+import CategoryAboutSection from '../CategoryAboutSection';
 import { useAppSelector } from '../../store';
 import { catalogService, ProductItem } from '../../services/catalogService';
 
@@ -91,8 +92,9 @@ export default function CategoryDetailWidget({ categorySlug }: CategoryDetailWid
   }, [apiProducts, selectedSubCategory]);
 
   return (
-    <div className="w-full bg-[#f8faf9] min-h-screen py-10 lg:py-16">
-      <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
+    <div className="w-full flex flex-col">
+      <div className="w-full bg-[#f8faf9] py-10 lg:py-16">
+        <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
         
         {/* Navigation Breadcrumb & Title */}
         <div className="mb-8">
@@ -235,7 +237,14 @@ export default function CategoryDetailWidget({ categorySlug }: CategoryDetailWid
           </div>
         </div>
 
+        </div>
       </div>
+
+      <CategoryAboutSection
+        categorySlug={normalizedSlug}
+        categoryTitle={categoryTitle}
+        subCategories={subCategoriesList}
+      />
     </div>
   );
 }
