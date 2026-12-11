@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useSession } from 'next-auth/react';
-import { X, UploadCloud, FileSpreadsheet, ChevronRight, Check, ArrowLeft, Download, Tag, Plus, Percent, Trash2, Edit2, User, CheckCircle2, Image as ImageIcon, Film, DollarSign, Info, ShieldCheck, Eye, Sparkles, ExternalLink, MapPin } from 'lucide-react';
+import { X, UploadCloud, FileSpreadsheet, ChevronRight, Check, ArrowLeft, Download, Tag, Plus, Percent, Trash2, Edit2, User, CheckCircle2, Image as ImageIcon, Film, DollarSign, Info, ShieldCheck, Eye, Sparkles, ExternalLink, MapPin, PlayCircle } from 'lucide-react';
 import { z } from 'zod';
 import { validateManifestUpload } from '../../lib/security/fileUploadValidator';
 import { sanitizeInput } from '../../lib/security/sanitizer';
@@ -519,6 +519,7 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authModalStep, setAuthModalStep] = useState(1);
   const [isAuthMandatory, setIsAuthMandatory] = useState(false);
+  const [showUploadVideoModal, setShowUploadVideoModal] = useState(false);
   const [formData, setFormData] = useState({
     fullName: '', 
     email: '', 
@@ -792,19 +793,6 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
       document.body.removeChild(link);
     } catch {
       window.open(encodeURI('/Surplus Market XLSX Format.xlsx'), '_blank');
-    }
-  };
-
-  const downloadSampleFilledManifest = () => {
-    try {
-      const link = document.createElement('a');
-      link.href = encodeURI('/Surplus market Mock Data.xlsx');
-      link.download = 'Surplus market Mock Data.xlsx';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch {
-      window.open(encodeURI('/Surplus market Mock Data.xlsx'), '_blank');
     }
   };
 
@@ -1672,7 +1660,7 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center gap-3 mt-3">
+              <div className="flex flex-wrap items-center justify-center gap-3 mt-3">
                 <a 
                   href={encodeURI('/Surplus Market XLSX Format.xlsx')}
                   download="Surplus Market XLSX Format.xlsx"
@@ -1686,18 +1674,14 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
                   Download blank template
                 </a>
                 <span className="text-gray-300 hidden sm:inline">•</span>
-                <a 
-                  href={encodeURI('/Surplus market Mock Data.xlsx')}
-                  download="Surplus market Mock Data.xlsx"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    downloadSampleFilledManifest();
-                  }}
+                <button
+                  type="button"
+                  onClick={() => setShowUploadVideoModal(true)}
                   className="flex items-center text-sm font-semibold text-[#0a5c48] hover:underline cursor-pointer"
                 >
-                  <FileSpreadsheet className="w-4 h-4 mr-1.5" />
-                  Download sample filled manifest (.xlsx)
-                </a>
+                  <PlayCircle className="w-4 h-4 mr-1.5" />
+                  Video on how to upload
+                </button>
               </div>
 
               {/* Parsed Excel Inventory Sheet Data Preview Table */}
@@ -3026,6 +3010,65 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
           </div>
         </div>
       )}
+      {/* How To Upload Video Tutorial Modal */}
+      {showUploadVideoModal && (
+        <div
+          className="fixed inset-0 z-[10000] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
+          onClick={() => setShowUploadVideoModal(false)}
+        >
+          <div
+            className="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-gray-200 flex items-center justify-between bg-gray-50">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-full bg-[#e0f0e9] text-[#0a5c48] flex items-center justify-center shrink-0">
+                  <PlayCircle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="text-sm sm:text-base font-bold !text-black text-black">
+                    How to Upload Your Inventory Manifest
+                  </h4>
+                  <p className="text-xs text-gray-500">
+                    Step-by-step walkthrough for preparing and uploading your Excel sheet
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowUploadVideoModal(false)}
+                aria-label="Close video tutorial"
+                className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-200/70 rounded-full transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-4 sm:p-5 bg-black flex items-center justify-center">
+              <video
+                src={encodeURI('/how to upload your inventory.mp4')}
+                controls
+                autoPlay
+                playsInline
+                className="w-full max-h-[70vh] rounded-lg bg-black outline-none"
+              >
+                Your browser does not support embedded video playback.
+              </video>
+            </div>
+
+            <div className="px-5 py-3.5 bg-gray-50 border-t border-gray-200 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowUploadVideoModal(false)}
+                className="px-5 py-2 bg-[#0a5c48] hover:bg-[#084838] text-white rounded-lg font-semibold transition-colors cursor-pointer text-xs sm:text-sm"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Auth & Mandatory Profile Completion Modal */}
       <AuthModal
         isOpen={showAuthModal}
