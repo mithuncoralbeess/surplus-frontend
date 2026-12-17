@@ -513,6 +513,9 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
     return (typeof window !== 'undefined' ? localStorage.getItem('vendor_id') : '') || '';
   });
   const [manifestFile, setManifestFile] = useState<File | null>(null);
+  const [isDraggingManifest, setIsDraggingManifest] = useState(false);
+  const [manifestMissingHeaders, setManifestMissingHeaders] = useState<string[]>([]);
+  const [manifestRowErrors, setManifestRowErrors] = useState<Array<{ row: number; missingFields: string[] }>>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
@@ -796,359 +799,452 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
     }
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const selectedFile = e.target.files[0];
-      const validation = validateManifestUpload(selectedFile);
+  const MANDATORY_EXCEL_FIELDS = [
+    'S.No*',
+    'Product Name*',
+    'Product Description*',
+    'Product Category*',
+    'Subcategory*',
+    'Available Quantity*',
+  ];
 
-      if (!validation.valid) {
-        setFormErrors(prev => ({
-          ...prev,
-          manifestFile: validation.error || 'Invalid manifest file format.'
-        }));
-        setManifestFile(null);
-        setManifestData([]);
-        return;
-      }
+  const processManifestFile = (selectedFile: File) => {
+    setManifestMissingHeaders([]);
+    setManifestRowErrors([]);
 
-      const reader = new FileReader();
-      reader.onload = async (evt) => {
-        try {
-          const buffer = evt.target?.result;
-          if (!buffer) return;
+    const validation = validateManifestUpload(selectedFile);
 
-          const XLSX = await import('xlsx');
-          const workbook = XLSX.read(buffer, { type: 'array' });
+    if (!validation.valid) {
+      setFormErrors(prev => ({
+        ...prev,
+        manifestFile: validation.error || 'Invalid manifest file format.'
+      }));
+      setManifestFile(null);
+      setManifestData([]);
+      return;
+    }
 
-          // 1. Target specifically the 'Inventory' tab (case-insensitive check) or the sole sheet for CSV files
-          const isCsv = selectedFile.name.toLowerCase().endsWith('.csv');
-          const inventorySheetName = workbook.SheetNames.find(
-            name => name.trim().toLowerCase() === 'inventory'
-          ) || (isCsv && workbook.SheetNames.length === 1 ? workbook.SheetNames[0] : null);
+    const reader = new FileReader();
+    reader.onload = async (evt) => {
+      try {
+        const buffer = evt.target?.result;
+        if (!buffer) return;
 
-          if (!inventorySheetName) {
-            setFormErrors(prev => ({
-              ...prev,
-              manifestFile: `Sheet Validation Failed: The uploaded Excel file must contain an 'Inventory' tab. Found tabs: [${workbook.SheetNames.join(', ')}]. Please use the standard template.`
-            }));
-            setManifestFile(null);
-            setManifestData([]);
-            return;
-          }
+        const XLSX = await import('xlsx');
+        const workbook = XLSX.read(buffer, { type: 'array' });
 
-          const worksheet = workbook.Sheets[inventorySheetName];
-          const rawRows: any[][] = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+        // Exact 32 Excel template columns (6 mandatory marked with *)
+        const TEMPLATE_HEADER_DEFINITIONS = [
+          { key: 'sno', label: 'S.No*', mandatory: true, matches: ['s.no', 'sno', 's no', 'sr.no', 'sr no', 'serial no', 'serial number', 's.no.'] },
+          { key: 'productName', label: 'Product Name*', mandatory: true, matches: ['product name', 'title', 'item name'] },
+          { key: 'productDescription', label: 'Product Description*', mandatory: true, matches: ['product description', 'description', 'notes'] },
+          { key: 'productCategory', label: 'Product Category*', mandatory: true, matches: ['product category', 'category'] },
+          { key: 'subcategory', label: 'Subcategory*', mandatory: true, matches: ['subcategory', 'sub category', 'sub-category', 'product subcategory'] },
+          { key: 'brand', label: 'Brand / Manufacturer', mandatory: false, matches: ['brand / manufacturer', 'brand/manufacturer', 'brand', 'manufacturer'] },
+          { key: 'model', label: 'Model / Part Number', mandatory: false, matches: ['model / part number', 'model/part number', 'model', 'part number', 'model no', 'part no'] },
+          { key: 'quantity', label: 'Available Quantity*', mandatory: true, matches: ['available quantity', 'quantity', 'qty'] },
+          { key: 'msrp', label: 'Original Price', mandatory: false, matches: ['original price', 'original msrp', 'msrp', 'retail price', 'original / retail msrp price'] },
+          { key: 'askPrice', label: 'Asking Price', mandatory: false, matches: ['asking price', 'surplus price', 'ask price', 'unit price'] },
+          { key: 'country', label: 'Country of Origin', mandatory: false, matches: ['country of origin', 'country', 'origin', 'manufacturing country'] },
+          { key: 'year', label: 'Year of Manufacture', mandatory: false, matches: ['year of manufacture', 'year', 'mfg year', 'manufacturing year'] },
+          { key: 'datasheet', label: 'Datasheet / Certificate Link', mandatory: false, matches: ['datasheet / certificate link', 'datasheet/certificate link', 'datasheet', 'certificate link', 'link', 'doc link'] },
+          { key: 'weight', label: 'Gross Weight per Unit', mandatory: false, matches: ['gross weight per unit', 'gross weight', 'weight', 'unit weight'] },
+          { key: 'length', label: 'Length', mandatory: false, matches: ['length'] },
+          { key: 'width', label: 'Width', mandatory: false, matches: ['width'] },
+          { key: 'height', label: 'Height', mandatory: false, matches: ['height'] },
+          { key: 'measurementUnit', label: 'Measurement Unit', mandatory: false, matches: ['measurement unit', 'dimension unit', 'unit of measure', 'unit'] },
+          { key: 'stockAge', label: 'Stock Age', mandatory: false, matches: ['stock age', 'age', 'inventory stock age'] },
+          { key: 'tested', label: 'Tested and verified', mandatory: false, matches: ['tested and verified', 'tested & verified', 'tested', 'verified'] },
+          { key: 'functionalStatus', label: 'Functional Status', mandatory: false, matches: ['functional status', 'functional'] },
+          { key: 'visibleDamage', label: 'Visible Damage?', mandatory: false, matches: ['visible damage?', 'visible damage', 'damage'] },
+          { key: 'missingParts', label: 'Missing Parts?', mandatory: false, matches: ['missing parts?', 'missing parts'] },
+          { key: 'warranty', label: 'Warranty Available?', mandatory: false, matches: ['warranty available?', 'warranty available', 'warranty'] },
+          { key: 'safetyCert', label: 'Safety Certificate Available?', mandatory: false, matches: ['safety certificate available?', 'safety certificate available', 'safety certificate'] },
+          { key: 'certificateType', label: 'Certificate Type', mandatory: false, matches: ['certificate type'] },
+          { key: 'regulatoryApproval', label: 'Regulatory Approval', mandatory: false, matches: ['regulatory approval', 'regulatory approvals', 'regulatory'] },
+          { key: 'hazardousMaterial', label: 'Hazardous Material?', mandatory: false, matches: ['hazardous material?', 'hazardous material', 'hazardous'] },
+          { key: 'recyclable', label: 'Recyclable?', mandatory: false, matches: ['recyclable?', 'recyclable'] },
+          { key: 'lifeRemaining', label: 'Estimated Product Life Remaining', mandatory: false, matches: ['estimated product life remaining', 'product life remaining', 'life remaining', 'estimated product life'] },
+          { key: 'sellerCustom1', label: 'Seller Custom Field 1', mandatory: false, matches: ['seller custom field 1', 'custom field 1', 'warehouse bay / shelf', 'bay / shelf', 'bay', 'shelf'] },
+          { key: 'sellerCustom2', label: 'Seller Custom Field 2', mandatory: false, matches: ['seller custom field 2', 'custom field 2'] },
+        ];
 
-          // Filter out completely empty rows
-          const validRows = rawRows.filter(row => Array.isArray(row) && row.some(cell => String(cell || '').trim() !== ''));
+        const normalizeHeader = (val: any): string =>
+          String(val ?? '')
+            .replace(/[\uFEFF\u00A0]/g, ' ')
+            .replace(/\*+$/g, '')
+            .replace(/^\*+/g, '')
+            .replace(/\?+$/g, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .toLowerCase();
 
-          if (validRows.length < 2) {
-            setFormErrors(prev => ({
-              ...prev,
-              manifestFile: "The 'Inventory' sheet must contain a header row and at least 1 item data row."
-            }));
-            setManifestFile(null);
-            setManifestData([]);
-            return;
-          }
-
-          // 2. Strict Header Validation Check
-          const TEMPLATE_HEADER_DEFINITIONS = [
-            { key: 'sno', label: 'S.No*', mandatory: true, matches: ['s.no', 'sno', 'serial no', 's.no.'] },
-            { key: 'productName', label: 'Product Name*', mandatory: true, matches: ['product name', 'title', 'item name'] },
-            { key: 'productDescription', label: 'Product Description*', mandatory: true, matches: ['product description', 'description', 'notes'] },
-            { key: 'productCategory', label: 'Product Category*', mandatory: true, matches: ['product category', 'category'] },
-            { key: 'subcategory', label: 'Subcategory*', mandatory: true, matches: ['subcategory', 'sub category'] },
-            { key: 'brand', label: 'Brand / Manufacturer', mandatory: false, matches: ['brand / manufacturer', 'brand', 'manufacturer'] },
-            { key: 'model', label: 'Model / Part Number', mandatory: false, matches: ['model / part number', 'model', 'part number', 'model no', 'part no'] },
-            { key: 'quantity', label: 'Available Quantity*', mandatory: true, matches: ['available quantity', 'quantity', 'qty'] },
-            { key: 'msrp', label: 'Original Price', mandatory: false, matches: ['original price', 'original msrp', 'msrp', 'retail price', 'original / retail msrp price'] },
-            { key: 'askPrice', label: 'Asking Price', mandatory: false, matches: ['asking price', 'surplus price', 'ask price', 'unit price'] },
-            { key: 'country', label: 'Country of Origin', mandatory: false, matches: ['country of origin', 'country', 'origin', 'manufacturing country'] },
-            { key: 'year', label: 'Year of Manufacture', mandatory: false, matches: ['year of manufacture', 'year', 'mfg year', 'manufacturing year'] },
-            { key: 'datasheet', label: 'Datasheet / Certificate Link', mandatory: false, matches: ['datasheet / certificate link', 'datasheet', 'certificate link', 'link', 'doc link'] },
-            { key: 'weight', label: 'Gross Weight per Unit', mandatory: false, matches: ['gross weight per unit', 'gross weight', 'weight', 'unit weight'] },
-            { key: 'length', label: 'Length', mandatory: false, matches: ['length'] },
-            { key: 'width', label: 'Width', mandatory: false, matches: ['width'] },
-            { key: 'height', label: 'Height', mandatory: false, matches: ['height'] },
-            { key: 'measurementUnit', label: 'Measurement Unit', mandatory: false, matches: ['measurement unit', 'dimension unit', 'unit of measure', 'unit'] },
-            { key: 'stockAge', label: 'Stock Age', mandatory: false, matches: ['stock age', 'age', 'inventory stock age'] },
-            { key: 'tested', label: 'Tested and verified', mandatory: false, matches: ['tested and verified', 'tested & verified', 'tested', 'verified'] },
-            { key: 'functionalStatus', label: 'Functional Status', mandatory: false, matches: ['functional status', 'functional'] },
-            { key: 'visibleDamage', label: 'Visible Damage?', mandatory: false, matches: ['visible damage?', 'visible damage', 'damage'] },
-            { key: 'missingParts', label: 'Missing Parts?', mandatory: false, matches: ['missing parts?', 'missing parts'] },
-            { key: 'warranty', label: 'Warranty Available?', mandatory: false, matches: ['warranty available?', 'warranty available', 'warranty'] },
-            { key: 'safetyCert', label: 'Safety Certificate Available?', mandatory: false, matches: ['safety certificate available?', 'safety certificate available', 'safety certificate'] },
-            { key: 'certificateType', label: 'Certificate Type', mandatory: false, matches: ['certificate type'] },
-            { key: 'regulatoryApproval', label: 'Regulatory Approval', mandatory: false, matches: ['regulatory approval', 'regulatory approvals', 'regulatory'] },
-            { key: 'hazardousMaterial', label: 'Hazardous Material?', mandatory: false, matches: ['hazardous material?', 'hazardous material', 'hazardous'] },
-            { key: 'recyclable', label: 'Recyclable?', mandatory: false, matches: ['recyclable?', 'recyclable'] },
-            { key: 'lifeRemaining', label: 'Estimated Product Life Remaining', mandatory: false, matches: ['estimated product life remaining', 'product life remaining', 'life remaining', 'estimated product life'] },
-            { key: 'sellerCustom1', label: 'Seller Custom Field 1', mandatory: false, matches: ['seller custom field 1', 'custom field 1', 'warehouse bay / shelf', 'bay / shelf', 'bay', 'shelf'] },
-            { key: 'sellerCustom2', label: 'Seller Custom Field 2', mandatory: false, matches: ['seller custom field 2', 'custom field 2'] },
-          ];
-
-          const rawHeaderRow = validRows[0].map(cell => String(cell || '').trim());
-          const colIndexMap: Record<string, number> = {};
-
-          for (let i = 0; i < rawHeaderRow.length; i++) {
-            const rawH = rawHeaderRow[i];
-            if (!rawH) continue; // skip trailing empty cells
-
-            const normalizedH = rawH.replace(/[\uFEFF\u00A0]/g, ' ').replace(/\*+$/g, '').replace(/^\*+/g, '').replace(/\?+$/g, '').trim().toLowerCase();
-
-            // Match against allowed definitions
-            const matchedDef = TEMPLATE_HEADER_DEFINITIONS.find(def => 
-              def.matches.some(m => {
-                const normM = m.replace(/[\uFEFF\u00A0]/g, ' ').replace(/\*+$/g, '').replace(/^\*+/g, '').replace(/\?+$/g, '').trim().toLowerCase();
-                return normM === normalizedH || normalizedH === def.key.toLowerCase();
-              })
+        const mapHeaderRow = (row: any[]): Record<string, number> => {
+          const map: Record<string, number> = {};
+          for (let i = 0; i < row.length; i++) {
+            const rawH = String(row[i] ?? '').trim();
+            if (!rawH) continue;
+            const normalizedH = normalizeHeader(rawH);
+            const matchedDef = TEMPLATE_HEADER_DEFINITIONS.find(def =>
+              def.matches.some(m => normalizeHeader(m) === normalizedH) || normalizedH === def.key.toLowerCase()
             );
+            if (matchedDef && map[matchedDef.key] === undefined) {
+              map[matchedDef.key] = i;
+            }
+          }
+          return map;
+        };
 
-            if (matchedDef) {
-              if (colIndexMap[matchedDef.key] === undefined) {
-                colIndexMap[matchedDef.key] = i;
-              }
+        const findBestHeaderRow = (rows: any[][]): { headerRowIdx: number; colMap: Record<string, number> } => {
+          let bestIdx = -1;
+          let bestMap: Record<string, number> = {};
+          let bestScore = -1;
+
+          const limit = Math.min(rows.length, 15);
+          for (let i = 0; i < limit; i++) {
+            const row = rows[i];
+            if (!Array.isArray(row) || !row.some(cell => String(cell ?? '').trim() !== '')) continue;
+            const candidateMap = mapHeaderRow(row);
+            const mandatoryHits = TEMPLATE_HEADER_DEFINITIONS.filter(d => d.mandatory && candidateMap[d.key] !== undefined).length;
+            const totalHits = Object.keys(candidateMap).length;
+            const score = mandatoryHits * 100 + totalHits;
+            if (score > bestScore) {
+              bestScore = score;
+              bestIdx = i;
+              bestMap = candidateMap;
             }
           }
 
-          // Check ONLY the mandatory fields marked with *
-          const missingMandatoryHeaders = TEMPLATE_HEADER_DEFINITIONS
-            .filter(d => d.mandatory && colIndexMap[d.key] === undefined)
-            .map(d => d.label);
+          return { headerRowIdx: bestIdx, colMap: bestMap };
+        };
 
-          if (missingMandatoryHeaders.length > 0) {
-            setFormErrors(prev => ({
-              ...prev,
-              manifestFile: `Header Validation Error: Missing mandatory column header(s) with * in manifest: [${missingMandatoryHeaders.join(', ')}]. Required mandatory headers: S.No*, Product Name*, Product Description*, Product Category*, Subcategory*, Available Quantity*.`
-            }));
-            setManifestFile(null);
-            setManifestData([]);
-            return;
-          }
+        // 1. Target 'Inventory' tab first; if absent, pick sheet matching mandatory headers or single-sheet file
+        let targetSheetName = workbook.SheetNames.find(
+          name => name.trim().toLowerCase() === 'inventory'
+        ) || null;
 
-          // 3. Row-level Mandatory Data Validation Check
-          const rowErrorMessages: string[] = [];
-          const parsedItems: any[] = [];
-          const brandSet = new Set<string>();
-          const categoryCountMap: Record<string, number> = {};
-          let totalQtySum = 0;
-          let totalRetailSum = 0;
-          let totalAskSum = 0;
-
-          for (let r = 1; r < validRows.length; r++) {
-            const row = validRows[r];
-            const rowNum = r + 1; // 1-indexed row number in Excel sheet
-
-            const snoVal = String(row[colIndexMap['sno']] || '').trim();
-            const nameVal = String(row[colIndexMap['productName']] || '').trim();
-            const descVal = String(row[colIndexMap['productDescription']] || '').trim();
-            const catVal = String(row[colIndexMap['productCategory']] || '').trim();
-            const subcatVal = String(row[colIndexMap['subcategory']] || '').trim();
-            const qtyRaw = String(row[colIndexMap['quantity']] || '').trim();
-            const qtyVal = Number(qtyRaw);
-
-            const missingInThisRow: string[] = [];
-            if (!snoVal) missingInThisRow.push('S.No*');
-            if (!nameVal) missingInThisRow.push('Product Name*');
-            if (!descVal) missingInThisRow.push('Product Description*');
-            if (!catVal) missingInThisRow.push('Product Category*');
-            if (!subcatVal) missingInThisRow.push('Subcategory*');
-            if (!qtyRaw || isNaN(qtyVal) || qtyVal <= 0) missingInThisRow.push('Available Quantity* (must be > 0)');
-
-            if (missingInThisRow.length > 0) {
-              rowErrorMessages.push(`Row ${rowNum}: Missing [${missingInThisRow.join(', ')}]`);
-            } else {
-              const brandVal = colIndexMap['brand'] !== undefined ? String(row[colIndexMap['brand']] || '').trim() : '';
-              if (brandVal) brandSet.add(brandVal);
-
-              categoryCountMap[catVal] = (categoryCountMap[catVal] || 0) + qtyVal;
-              totalQtySum += qtyVal;
-
-              const rawMsrpVal = colIndexMap['msrp'] !== undefined ? Number(row[colIndexMap['msrp']]) : 0;
-              const msrpVal = !isNaN(rawMsrpVal) ? Math.max(0, rawMsrpVal) : 0;
-
-              const rawAskVal = colIndexMap['askPrice'] !== undefined ? Number(row[colIndexMap['askPrice']]) : 0;
-              const askVal = !isNaN(rawAskVal) ? Math.max(0, rawAskVal) : 0;
-
-              totalRetailSum += qtyVal * msrpVal;
-              totalAskSum += qtyVal * askVal;
-
-              const modelVal = colIndexMap['model'] !== undefined ? String(row[colIndexMap['model']] || '').trim() : '';
-              const countryVal = colIndexMap['country'] !== undefined ? String(row[colIndexMap['country']] || '').trim() : '';
-              const yearVal = colIndexMap['year'] !== undefined ? String(row[colIndexMap['year']] || '').trim() : '';
-              const weightVal = colIndexMap['weight'] !== undefined ? String(row[colIndexMap['weight']] || '').trim() : '';
-              const lengthVal = colIndexMap['length'] !== undefined ? String(row[colIndexMap['length']] || '').trim() : '';
-              const widthVal = colIndexMap['width'] !== undefined ? String(row[colIndexMap['width']] || '').trim() : '';
-              const heightVal = colIndexMap['height'] !== undefined ? String(row[colIndexMap['height']] || '').trim() : '';
-              const unitVal = colIndexMap['measurementUnit'] !== undefined ? String(row[colIndexMap['measurementUnit']] || '').trim() : 'cm';
-              const stockAgeVal = colIndexMap['stockAge'] !== undefined ? String(row[colIndexMap['stockAge']] || '').trim() : '';
-              const testedVal = colIndexMap['tested'] !== undefined ? String(row[colIndexMap['tested']] || '').trim() : '';
-              const functionalVal = colIndexMap['functionalStatus'] !== undefined ? String(row[colIndexMap['functionalStatus']] || '').trim() : '';
-              const visibleDamageVal = colIndexMap['visibleDamage'] !== undefined ? String(row[colIndexMap['visibleDamage']] || '').trim() : '';
-              const missingPartsVal = colIndexMap['missingParts'] !== undefined ? String(row[colIndexMap['missingParts']] || '').trim() : '';
-              const warrantyVal = colIndexMap['warranty'] !== undefined ? String(row[colIndexMap['warranty']] || '').trim() : '';
-              const safetyVal = colIndexMap['safetyCert'] !== undefined ? String(row[colIndexMap['safetyCert']] || '').trim() : '';
-              const certTypeVal = colIndexMap['certificateType'] !== undefined ? String(row[colIndexMap['certificateType']] || '').trim() : '';
-              const regApprovalVal = colIndexMap['regulatoryApproval'] !== undefined ? String(row[colIndexMap['regulatoryApproval']] || '').trim() : '';
-              const hazardousVal = colIndexMap['hazardousMaterial'] !== undefined ? String(row[colIndexMap['hazardousMaterial']] || '').trim() : '';
-              const recyclableVal = colIndexMap['recyclable'] !== undefined ? String(row[colIndexMap['recyclable']] || '').trim() : '';
-              const lifeRemainingVal = colIndexMap['lifeRemaining'] !== undefined ? String(row[colIndexMap['lifeRemaining']] || '').trim() : '';
-              const custom1Val = colIndexMap['sellerCustom1'] !== undefined ? String(row[colIndexMap['sellerCustom1']] || '').trim() : '';
-              const custom2Val = colIndexMap['sellerCustom2'] !== undefined ? String(row[colIndexMap['sellerCustom2']] || '').trim() : '';
-              const datasheetVal = colIndexMap['datasheet'] !== undefined ? String(row[colIndexMap['datasheet']] || '').trim() : '';
-
-              parsedItems.push({
-                id: r,
-                // SKU & Identifiers
-                sku: snoVal,
-                s_no: snoVal,
-                // Title / Name
-                title: nameVal,
-                product_name: nameVal,
-                name: nameVal,
-                // Description (Col 3 in Excel)
-                description: descVal,
-                product_description: descVal,
-                notes: descVal,
-                // Category & Hierarchy
-                category: catVal,
-                product_category: catVal,
-                subcategory: subcatVal,
-                // Brand & Model
-                brand: brandVal,
-                manufacturer: brandVal,
-                model: modelVal,
-                model_part_number: modelVal,
-                // Quantity
-                qty: qtyVal,
-                available_quantity: qtyVal,
-                quantity: qtyVal,
-                // Pricing
-                msrp: msrpVal,
-                original_price: msrpVal,
-                askPrice: askVal,
-                asking_price: askVal,
-                price: askVal,
-                // Country & Year
-                country_of_origin: countryVal,
-                country: countryVal,
-                year_of_manufacture: yearVal,
-                year: yearVal,
-                // Dimensions & Weight
-                gross_weight_per_unit: weightVal,
-                weight: weightVal,
-                length: lengthVal,
-                width: widthVal,
-                height: heightVal,
-                measurement_unit: unitVal,
-                // Testing & Condition
-                stock_age: stockAgeVal,
-                tested_and_verified: testedVal,
-                functional_status: functionalVal,
-                visible_damage: visibleDamageVal,
-                missing_parts: missingPartsVal,
-                condition: 'New',
-                // Compliance & Warranty
-                warranty_available: warrantyVal,
-                safety_certificate_available: safetyVal,
-                certificate_type: certTypeVal,
-                regulatory_approval: regApprovalVal,
-                hazardous_material: hazardousVal,
-                recyclable: recyclableVal,
-                estimated_product_life_remaining: lifeRemainingVal,
-                // Custom fields & Datasheet
-                seller_custom_field_1: custom1Val,
-                seller_custom_field_2: custom2Val,
-                datasheet_certificate_link: datasheetVal,
-              });
+        if (!targetSheetName) {
+          let bestSheet: string | null = null;
+          let bestSheetMandatoryHits = 0;
+          for (const sheetName of workbook.SheetNames) {
+            const ws = workbook.Sheets[sheetName];
+            const sheetRows: any[][] = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            const { colMap } = findBestHeaderRow(sheetRows);
+            const hits = TEMPLATE_HEADER_DEFINITIONS.filter(d => d.mandatory && colMap[d.key] !== undefined).length;
+            if (hits > bestSheetMandatoryHits) {
+              bestSheetMandatoryHits = hits;
+              bestSheet = sheetName;
             }
           }
 
-          if (rowErrorMessages.length > 0) {
-            const summaryText = rowErrorMessages.length > 5
-              ? `${rowErrorMessages.slice(0, 5).join('; ')} ...and ${rowErrorMessages.length - 5} more row(s) with invalid data.`
-              : rowErrorMessages.join('; ');
-            setFormErrors(prev => ({
-              ...prev,
-              manifestFile: `Data Validation Failed in 'Inventory' sheet: ${summaryText} All mandatory fields with * (S.No*, Product Name*, Product Description*, Product Category*, Subcategory*, Available Quantity*) must be filled in with valid data for every row.`
-            }));
-            setManifestFile(null);
-            setManifestData([]);
-            return;
+          if (bestSheet && bestSheetMandatoryHits >= 3) {
+            targetSheetName = bestSheet;
+          } else if (workbook.SheetNames.length === 1) {
+            targetSheetName = workbook.SheetNames[0];
           }
+        }
 
-          if (parsedItems.length === 0) {
-            setFormErrors(prev => ({
-              ...prev,
-              manifestFile: "No valid inventory items found in 'Inventory' sheet. Please ensure your sheet contains at least 1 valid product row below the header."
-            }));
-            setManifestFile(null);
-            setManifestData([]);
-            return;
-          }
-
-          // Validation Passed cleanly!
-          setManifestFile(selectedFile);
-          setManifestData(parsedItems);
-          setManifestPage(1);
-
-          // Set primary Category Allocation from manifest top category
-          const categoriesList = Object.keys(categoryCountMap);
-          let topCategory = '';
-          if (categoriesList.length > 0 && totalQtySum > 0) {
-            // Find category with highest unit count in Excel file
-            topCategory = categoriesList.reduce((maxCat, cat) => 
-              categoryCountMap[cat] > (categoryCountMap[maxCat] || 0) ? cat : maxCat, categoriesList[0]);
-            
-            // Match with available category options or use topCategory name
-            const matchedCategory = CATEGORY_OPTIONS.find(c => c.toLowerCase() === topCategory.toLowerCase()) 
-              || CATEGORY_OPTIONS.find(c => c.toLowerCase().includes(topCategory.toLowerCase()))
-              || topCategory;
-
-            setFormData(prev => ({ ...prev, category: matchedCategory }));
-            setCategoryAllocations([{ id: '1', category: matchedCategory, allocation: 100 }]);
-          }
-
-          // Auto-fill Lot Form fields with 60% liquidation discount validation
-          const maxAllowedAsk = totalRetailSum > 0 ? (totalRetailSum * 0.40) : 0;
-          let initialAsk = '';
-          if (totalAskSum > 0 && totalAskSum <= maxAllowedAsk) {
-            // Manifest's asking price already has 60% or higher discount (e.g. 70%, 80%)
-            initialAsk = totalAskSum.toFixed(2);
-          } else if (maxAllowedAsk > 0) {
-            // Default to the 60% discount price so seller starts with a valid liquidation price
-            initialAsk = maxAllowedAsk.toFixed(2);
-          }
-
-          setFormData(prev => ({
-            ...prev,
-            title: prev.title || (topCategory ? `${topCategory} Wholesale Surplus Lot (${totalQtySum} Units)` : prev.title),
-            description: prev.description || `Wholesale lot inventory consisting of ${totalQtySum.toLocaleString()} total units across ${parsedItems.length} distinct SKUs in ${topCategory || 'Surplus Inventory'}. Featuring top brands: ${Array.from(brandSet).slice(0, 5).join(', ') || 'Various'}. Verified itemized manifest attached with complete product descriptions and specifications.`,
-            distinctSkus: String(parsedItems.length),
-            manualUnits: String(totalQtySum),
-            msrp: totalRetailSum > 0 ? String(totalRetailSum.toFixed(2)) : prev.msrp,
-            askPrice: prev.openForOffers ? '0' : (initialAsk || (totalAskSum > 0 ? String(totalAskSum.toFixed(2)) : prev.askPrice)),
-            keyBrands: Array.from(brandSet).join(', ') || prev.keyBrands
-          }));
-
-          setFormErrors(prev => {
-            const copy = { ...prev };
-            delete copy['manifestFile'];
-            return copy;
-          });
-
-        } catch (err: any) {
+        if (!targetSheetName) {
           setFormErrors(prev => ({
             ...prev,
-            manifestFile: `Failed to process Excel file: ${err?.message || 'Invalid or corrupted file format.'}`
+            manifestFile: `Sheet Validation Failed: Could not find an 'Inventory' tab or a sheet with the required columns. Found tabs: [${workbook.SheetNames.join(', ')}]. Please use the standard template.`
           }));
           setManifestFile(null);
           setManifestData([]);
+          return;
         }
-      };
 
-      reader.readAsArrayBuffer(selectedFile);
+        const worksheet = workbook.Sheets[targetSheetName];
+        const rawRows: any[][] = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+        // Locate header row while keeping original 1-indexed Excel row numbers intact
+        const { headerRowIdx, colMap: colIndexMap } = findBestHeaderRow(rawRows);
+
+        if (headerRowIdx === -1) {
+          setFormErrors(prev => ({
+            ...prev,
+            manifestFile: `The '${targetSheetName}' sheet appears to be empty. Please include the header row and at least 1 product row.`
+          }));
+          setManifestFile(null);
+          setManifestData([]);
+          return;
+        }
+
+        // 2. Strict Mandatory Header Validation Check
+        const missingMandatoryHeaders = TEMPLATE_HEADER_DEFINITIONS
+          .filter(d => d.mandatory && colIndexMap[d.key] === undefined)
+          .map(d => d.label);
+
+        if (missingMandatoryHeaders.length > 0) {
+          setManifestMissingHeaders(missingMandatoryHeaders);
+          setFormErrors(prev => ({
+            ...prev,
+            manifestFile: `Missing mandatory column header(s) in '${targetSheetName}' sheet: ${missingMandatoryHeaders.join(', ')}. Required headers: ${MANDATORY_EXCEL_FIELDS.join(', ')}.`
+          }));
+          setManifestFile(null);
+          setManifestData([]);
+          return;
+        }
+
+        // Collect all non-empty data rows below the header row with their true Excel row number
+        const dataRowsWithIndex: Array<{ excelRowNum: number; row: any[] }> = [];
+        for (let i = headerRowIdx + 1; i < rawRows.length; i++) {
+          const row = rawRows[i];
+          if (Array.isArray(row) && row.some(cell => String(cell ?? '').trim() !== '')) {
+            dataRowsWithIndex.push({ excelRowNum: i + 1, row });
+          }
+        }
+
+        if (dataRowsWithIndex.length === 0) {
+          setFormErrors(prev => ({
+            ...prev,
+            manifestFile: `The '${targetSheetName}' sheet must contain at least 1 item data row below the header row.`
+          }));
+          setManifestFile(null);
+          setManifestData([]);
+          return;
+        }
+
+        // 3. Strict Row-Level Mandatory Field Data Validation Check
+        const parseNumericCell = (val: any): number => {
+          const cleaned = String(val ?? '').replace(/[$,\s]/g, '').trim();
+          if (!cleaned) return NaN;
+          return Number(cleaned);
+        };
+
+        const rowIssues: Array<{ row: number; missingFields: string[] }> = [];
+        const parsedItems: any[] = [];
+        const brandSet = new Set<string>();
+        const categoryCountMap: Record<string, number> = {};
+        let totalQtySum = 0;
+        let totalRetailSum = 0;
+        let totalAskSum = 0;
+
+        for (let idx = 0; idx < dataRowsWithIndex.length; idx++) {
+          const { excelRowNum, row } = dataRowsWithIndex[idx];
+
+          const snoVal = String(row[colIndexMap['sno']] ?? '').trim();
+          const nameVal = String(row[colIndexMap['productName']] ?? '').trim();
+          const descVal = String(row[colIndexMap['productDescription']] ?? '').trim();
+          const catVal = String(row[colIndexMap['productCategory']] ?? '').trim();
+          const subcatVal = String(row[colIndexMap['subcategory']] ?? '').trim();
+          const qtyRaw = String(row[colIndexMap['quantity']] ?? '').trim();
+          const qtyVal = parseNumericCell(qtyRaw);
+
+          const missingInThisRow: string[] = [];
+          if (!snoVal) missingInThisRow.push('S.No*');
+          if (!nameVal) missingInThisRow.push('Product Name*');
+          if (!descVal) missingInThisRow.push('Product Description*');
+          if (!catVal) missingInThisRow.push('Product Category*');
+          if (!subcatVal) missingInThisRow.push('Subcategory*');
+          if (!qtyRaw) {
+            missingInThisRow.push('Available Quantity*');
+          } else if (isNaN(qtyVal) || !isFinite(qtyVal) || qtyVal <= 0) {
+            missingInThisRow.push('Available Quantity* (must be a number > 0)');
+          }
+
+          if (missingInThisRow.length > 0) {
+            rowIssues.push({ row: excelRowNum, missingFields: missingInThisRow });
+          } else {
+            const brandVal = colIndexMap['brand'] !== undefined ? String(row[colIndexMap['brand']] ?? '').trim() : '';
+            if (brandVal) brandSet.add(brandVal);
+
+            categoryCountMap[catVal] = (categoryCountMap[catVal] || 0) + qtyVal;
+            totalQtySum += qtyVal;
+
+            const rawMsrpVal = colIndexMap['msrp'] !== undefined ? parseNumericCell(row[colIndexMap['msrp']]) : 0;
+            const msrpVal = !isNaN(rawMsrpVal) && isFinite(rawMsrpVal) ? Math.max(0, rawMsrpVal) : 0;
+
+            const rawAskVal = colIndexMap['askPrice'] !== undefined ? parseNumericCell(row[colIndexMap['askPrice']]) : 0;
+            const askVal = !isNaN(rawAskVal) && isFinite(rawAskVal) ? Math.max(0, rawAskVal) : 0;
+
+            totalRetailSum += qtyVal * msrpVal;
+            totalAskSum += qtyVal * askVal;
+
+            const modelVal = colIndexMap['model'] !== undefined ? String(row[colIndexMap['model']] ?? '').trim() : '';
+            const countryVal = colIndexMap['country'] !== undefined ? String(row[colIndexMap['country']] ?? '').trim() : '';
+            const yearVal = colIndexMap['year'] !== undefined ? String(row[colIndexMap['year']] ?? '').trim() : '';
+            const weightVal = colIndexMap['weight'] !== undefined ? String(row[colIndexMap['weight']] ?? '').trim() : '';
+            const lengthVal = colIndexMap['length'] !== undefined ? String(row[colIndexMap['length']] ?? '').trim() : '';
+            const widthVal = colIndexMap['width'] !== undefined ? String(row[colIndexMap['width']] ?? '').trim() : '';
+            const heightVal = colIndexMap['height'] !== undefined ? String(row[colIndexMap['height']] ?? '').trim() : '';
+            const unitVal = colIndexMap['measurementUnit'] !== undefined ? String(row[colIndexMap['measurementUnit']] ?? '').trim() : 'cm';
+            const stockAgeVal = colIndexMap['stockAge'] !== undefined ? String(row[colIndexMap['stockAge']] ?? '').trim() : '';
+            const testedVal = colIndexMap['tested'] !== undefined ? String(row[colIndexMap['tested']] ?? '').trim() : '';
+            const functionalVal = colIndexMap['functionalStatus'] !== undefined ? String(row[colIndexMap['functionalStatus']] ?? '').trim() : '';
+            const visibleDamageVal = colIndexMap['visibleDamage'] !== undefined ? String(row[colIndexMap['visibleDamage']] ?? '').trim() : '';
+            const missingPartsVal = colIndexMap['missingParts'] !== undefined ? String(row[colIndexMap['missingParts']] ?? '').trim() : '';
+            const warrantyVal = colIndexMap['warranty'] !== undefined ? String(row[colIndexMap['warranty']] ?? '').trim() : '';
+            const safetyVal = colIndexMap['safetyCert'] !== undefined ? String(row[colIndexMap['safetyCert']] ?? '').trim() : '';
+            const certTypeVal = colIndexMap['certificateType'] !== undefined ? String(row[colIndexMap['certificateType']] ?? '').trim() : '';
+            const regApprovalVal = colIndexMap['regulatoryApproval'] !== undefined ? String(row[colIndexMap['regulatoryApproval']] ?? '').trim() : '';
+            const hazardousVal = colIndexMap['hazardousMaterial'] !== undefined ? String(row[colIndexMap['hazardousMaterial']] ?? '').trim() : '';
+            const recyclableVal = colIndexMap['recyclable'] !== undefined ? String(row[colIndexMap['recyclable']] ?? '').trim() : '';
+            const lifeRemainingVal = colIndexMap['lifeRemaining'] !== undefined ? String(row[colIndexMap['lifeRemaining']] ?? '').trim() : '';
+            const custom1Val = colIndexMap['sellerCustom1'] !== undefined ? String(row[colIndexMap['sellerCustom1']] ?? '').trim() : '';
+            const custom2Val = colIndexMap['sellerCustom2'] !== undefined ? String(row[colIndexMap['sellerCustom2']] ?? '').trim() : '';
+            const datasheetVal = colIndexMap['datasheet'] !== undefined ? String(row[colIndexMap['datasheet']] ?? '').trim() : '';
+
+            parsedItems.push({
+              id: idx + 1,
+              excelRowNum,
+              // SKU & Identifiers
+              sku: snoVal,
+              s_no: snoVal,
+              // Title / Name
+              title: nameVal,
+              product_name: nameVal,
+              name: nameVal,
+              // Description
+              description: descVal,
+              product_description: descVal,
+              notes: descVal,
+              // Category & Hierarchy
+              category: catVal,
+              product_category: catVal,
+              subcategory: subcatVal,
+              // Brand & Model
+              brand: brandVal,
+              manufacturer: brandVal,
+              model: modelVal,
+              model_part_number: modelVal,
+              // Quantity
+              qty: qtyVal,
+              available_quantity: qtyVal,
+              quantity: qtyVal,
+              // Pricing
+              msrp: msrpVal,
+              original_price: msrpVal,
+              askPrice: askVal,
+              asking_price: askVal,
+              price: askVal,
+              // Country & Year
+              country_of_origin: countryVal,
+              country: countryVal,
+              year_of_manufacture: yearVal,
+              year: yearVal,
+              // Dimensions & Weight
+              gross_weight_per_unit: weightVal,
+              weight: weightVal,
+              length: lengthVal,
+              width: widthVal,
+              height: heightVal,
+              measurement_unit: unitVal,
+              // Testing & Condition
+              stock_age: stockAgeVal,
+              tested_and_verified: testedVal,
+              functional_status: functionalVal,
+              visible_damage: visibleDamageVal,
+              missing_parts: missingPartsVal,
+              condition: 'New',
+              // Compliance & Warranty
+              warranty_available: warrantyVal,
+              safety_certificate_available: safetyVal,
+              certificate_type: certTypeVal,
+              regulatory_approval: regApprovalVal,
+              hazardous_material: hazardousVal,
+              recyclable: recyclableVal,
+              estimated_product_life_remaining: lifeRemainingVal,
+              // Custom fields & Datasheet
+              seller_custom_field_1: custom1Val,
+              seller_custom_field_2: custom2Val,
+              datasheet_certificate_link: datasheetVal,
+            });
+          }
+        }
+
+        if (rowIssues.length > 0) {
+          setManifestRowErrors(rowIssues);
+          setFormErrors(prev => ({
+            ...prev,
+            manifestFile: `Mandatory field data is missing or invalid in ${rowIssues.length} row(s) of '${targetSheetName}'. Fill all required (*) fields and re-upload your spreadsheet.`
+          }));
+          setManifestFile(null);
+          setManifestData([]);
+          return;
+        }
+
+        if (parsedItems.length === 0) {
+          setFormErrors(prev => ({
+            ...prev,
+            manifestFile: `No valid inventory items found in '${targetSheetName}' sheet. Please ensure your sheet contains at least 1 valid product row below the header.`
+          }));
+          setManifestFile(null);
+          setManifestData([]);
+          return;
+        }
+
+        // Validation Passed cleanly!
+        setManifestFile(selectedFile);
+        setManifestData(parsedItems);
+        setManifestPage(1);
+
+        // Set primary Category Allocation from manifest top category
+        const categoriesList = Object.keys(categoryCountMap);
+        let topCategory = '';
+        if (categoriesList.length > 0 && totalQtySum > 0) {
+          topCategory = categoriesList.reduce((maxCat, cat) =>
+            categoryCountMap[cat] > (categoryCountMap[maxCat] || 0) ? cat : maxCat, categoriesList[0]);
+
+          const matchedCategory = CATEGORY_OPTIONS.find(c => c.toLowerCase() === topCategory.toLowerCase())
+            || CATEGORY_OPTIONS.find(c => c.toLowerCase().includes(topCategory.toLowerCase()))
+            || topCategory;
+
+          setFormData(prev => ({ ...prev, category: matchedCategory }));
+          setCategoryAllocations([{ id: '1', category: matchedCategory, allocation: 100 }]);
+        }
+
+        // Auto-fill Lot Form fields with 60% liquidation discount validation
+        const maxAllowedAsk = totalRetailSum > 0 ? (totalRetailSum * 0.40) : 0;
+        let initialAsk = '';
+        if (totalAskSum > 0 && totalAskSum <= maxAllowedAsk) {
+          initialAsk = totalAskSum.toFixed(2);
+        } else if (maxAllowedAsk > 0) {
+          initialAsk = maxAllowedAsk.toFixed(2);
+        }
+
+        setFormData(prev => ({
+          ...prev,
+          title: prev.title || (topCategory ? `${topCategory} Wholesale Surplus Lot (${totalQtySum} Units)` : prev.title),
+          description: prev.description || `Wholesale lot inventory consisting of ${totalQtySum.toLocaleString()} total units across ${parsedItems.length} distinct SKUs in ${topCategory || 'Surplus Inventory'}. Featuring top brands: ${Array.from(brandSet).slice(0, 5).join(', ') || 'Various'}. Verified itemized manifest attached with complete product descriptions and specifications.`,
+          distinctSkus: String(parsedItems.length),
+          manualUnits: String(totalQtySum),
+          msrp: totalRetailSum > 0 ? String(totalRetailSum.toFixed(2)) : prev.msrp,
+          askPrice: prev.openForOffers ? '0' : (initialAsk || (totalAskSum > 0 ? String(totalAskSum.toFixed(2)) : prev.askPrice)),
+          keyBrands: Array.from(brandSet).join(', ') || prev.keyBrands
+        }));
+
+        setFormErrors(prev => {
+          const copy = { ...prev };
+          delete copy['manifestFile'];
+          return copy;
+        });
+
+      } catch (err: any) {
+        setFormErrors(prev => ({
+          ...prev,
+          manifestFile: `Failed to process Excel file: ${err?.message || 'Invalid or corrupted file format.'}`
+        }));
+        setManifestFile(null);
+        setManifestData([]);
+      }
+    };
+
+    reader.readAsArrayBuffer(selectedFile);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      processManifestFile(e.target.files[0]);
+    }
+  };
+
+  const handleManifestDrop = (e: React.DragEvent<HTMLLabelElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingManifest(false);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      processManifestFile(e.dataTransfer.files[0]);
     }
   };
 
@@ -1224,6 +1320,8 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
       setIsSuccess(false);
       setCurrentStep(1);
       setFormErrors({});
+      setManifestMissingHeaders([]);
+      setManifestRowErrors([]);
       setSubmitError('');
       setMediaFiles([]);
     } else {
@@ -1251,6 +1349,27 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
         }
         if (manifestData.length === 0) {
           setFormErrors({ manifestFile: "No valid inventory items found in manifest. Please upload a valid manifest file using our standard template to continue" });
+          return false;
+        }
+        const invalidRows: Array<{ row: number; missingFields: string[] }> = [];
+        manifestData.forEach((item, idx) => {
+          const missing: string[] = [];
+          if (!String(item.s_no ?? item.sku ?? '').trim()) missing.push('S.No*');
+          if (!String(item.product_name ?? item.title ?? '').trim()) missing.push('Product Name*');
+          if (!String(item.product_description ?? item.description ?? '').trim()) missing.push('Product Description*');
+          if (!String(item.product_category ?? item.category ?? '').trim()) missing.push('Product Category*');
+          if (!String(item.subcategory ?? '').trim()) missing.push('Subcategory*');
+          const qtyNum = Number(item.available_quantity ?? item.qty);
+          if (!qtyNum || isNaN(qtyNum) || qtyNum <= 0) missing.push('Available Quantity* (must be a number > 0)');
+          if (missing.length > 0) {
+            invalidRows.push({ row: item.excelRowNum || idx + 2, missingFields: missing });
+          }
+        });
+        if (invalidRows.length > 0) {
+          setManifestRowErrors(invalidRows);
+          setFormErrors({
+            manifestFile: `Mandatory field data is missing or invalid in ${invalidRows.length} row(s). Please fix the spreadsheet and re-upload.`
+          });
           return false;
         }
         step1Schema.parse({ manifestFile });
@@ -1619,11 +1738,45 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
           {currentStep === 1 && (
             <div className="max-w-4xl mx-auto flex flex-col items-center justify-center py-6">
               <h3 className="text-2xl font-bold !text-black !text-black text-black mb-2 text-center">Upload your inventory manifest</h3>
-              <p className="text-gray-500 text-center mb-6 max-w-xl">
-                Upload your .xlsx or .csv file. Our system will automatically detect the <strong>Inventory</strong> sheet tab and validate mandatory columns.
+              <p className="text-gray-500 text-center mb-4 max-w-xl">
+                Upload your .xlsx or .csv file. Our system automatically validates all mandatory fields before continuing.
               </p>
 
-              <label className="w-full max-w-2xl border-2 border-dashed border-gray-300 rounded-2xl p-10 flex flex-col items-center justify-center text-gray-500 hover:bg-[#0a5c48]/5 hover:border-[#0a5c48]/30 transition-colors cursor-pointer bg-white shadow-sm mb-2">
+              {/* Mandatory Excel Columns Strip */}
+              <div className="w-full max-w-2xl mb-5 p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#0a5c48] mb-2 text-center">
+                  Mandatory Spreadsheet Columns (Required for Every Row)
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                  {MANDATORY_EXCEL_FIELDS.map((field) => (
+                    <span
+                      key={field}
+                      className="px-2.5 py-1 rounded-full bg-white border border-emerald-200 text-[11px] font-semibold text-gray-800 shadow-2xs"
+                    >
+                      {field}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <label
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (!isDraggingManifest) setIsDraggingManifest(true);
+                }}
+                onDragLeave={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setIsDraggingManifest(false);
+                }}
+                onDrop={handleManifestDrop}
+                className={`w-full max-w-2xl border-2 border-dashed rounded-2xl p-10 flex flex-col items-center justify-center text-gray-500 transition-colors cursor-pointer bg-white shadow-sm mb-2 ${
+                  isDraggingManifest
+                    ? 'border-[#0a5c48] bg-[#0a5c48]/10'
+                    : 'border-gray-300 hover:bg-[#0a5c48]/5 hover:border-[#0a5c48]/30'
+                }`}
+              >
                 <input 
                   type="file" 
                   accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" 
@@ -1644,9 +1797,59 @@ const LotImportModal: React.FC<LotImportModalProps> = ({ isOpen, onClose }) => {
               {formErrors.manifestFile && (
                 <div className="w-full max-w-2xl mt-4 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 text-red-800 text-xs sm:text-sm animate-in fade-in duration-200">
                   <X className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-                  <div className="space-y-1">
+                  <div className="space-y-2 flex-1 min-w-0">
                     <strong className="font-bold text-red-900 block">Manifest Validation Failed</strong>
                     <p className="text-red-700 leading-relaxed">{formErrors.manifestFile}</p>
+
+                    {manifestMissingHeaders.length > 0 && (
+                      <div className="pt-1">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-red-900 block mb-1.5">
+                          Missing Mandatory Column Header(s):
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {manifestMissingHeaders.map((hdr) => (
+                            <span
+                              key={hdr}
+                              className="px-2 py-0.5 rounded-md bg-red-100 border border-red-300 text-red-900 font-semibold text-[11px]"
+                            >
+                              {hdr}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {manifestRowErrors.length > 0 && (
+                      <div className="pt-1">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-red-900 block mb-1.5">
+                          Rows Missing Mandatory Data ({manifestRowErrors.length}):
+                        </span>
+                        <div className="max-h-48 overflow-y-auto bg-white/80 border border-red-200 rounded-lg divide-y divide-red-100">
+                          {manifestRowErrors.slice(0, 50).map((issue) => (
+                            <div key={issue.row} className="px-3 py-2 flex flex-wrap items-center gap-1.5 text-xs">
+                              <span className="font-mono font-bold text-red-900 bg-red-100 px-2 py-0.5 rounded shrink-0">
+                                Row {issue.row}
+                              </span>
+                              <span className="text-red-700">Missing / Invalid:</span>
+                              {issue.missingFields.map((field) => (
+                                <span
+                                  key={field}
+                                  className="px-2 py-0.5 rounded bg-red-50 border border-red-200 text-red-800 font-semibold text-[11px]"
+                                >
+                                  {field}
+                                </span>
+                              ))}
+                            </div>
+                          ))}
+                          {manifestRowErrors.length > 50 && (
+                            <div className="px-3 py-2 text-xs font-semibold text-red-700 bg-red-50/70">
+                              + {manifestRowErrors.length - 50} more row(s) with missing mandatory fields.
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
                     <div className="pt-2">
                       <button
                         type="button"
