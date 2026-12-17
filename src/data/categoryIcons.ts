@@ -51,13 +51,23 @@ export const CATEGORY_ICON_PATHS: Record<string, string> = {
   'construction, hardware and mro': '/All Icons New/All Icons-04.png',
   'construction': '/All Icons New/All Icons-04.png',
   'building materials': '/All Icons New/All Icons-04.png',
+  'building-materials': '/All Icons New/All Icons-04.png',
   'hardware': '/All Icons New/All Icons-04.png',
   'hand tools': '/All Icons New/All Icons-04.png',
+  'hand-tools': '/All Icons New/All Icons-04.png',
+  'hand tools & hardware': '/All Icons New/All Icons-04.png',
   'power tools': '/All Icons New/All Icons-04.png',
+  'power-tools': '/All Icons New/All Icons-04.png',
+  'power tools & equipment': '/All Icons New/All Icons-04.png',
   'ppe': '/All Icons New/All Icons-04.png',
+  'ppe & safety': '/All Icons New/All Icons-04.png',
+  'ppe & safety gear': '/All Icons New/All Icons-04.png',
   'safety equipment & ppe': '/All Icons New/All Icons-04.png',
   'chisels and punches': '/All Icons New/All Icons-04.png',
   'abrasives': '/All Icons New/All Icons-04.png',
+  'abrasives & paints': '/All Icons New/All Icons-04.png',
+  'fasteners': '/All Icons New/All Icons-04.png',
+  'plumbing materials': '/All Icons New/All Icons-04.png',
 
   // 05: Consumer Electronics
   'consumer electronics': '/All Icons New/All Icons-05.png',
@@ -67,6 +77,7 @@ export const CATEGORY_ICON_PATHS: Record<string, string> = {
   'electrical & lighting': '/All Icons New/All Icons-06.png',
   'electrical-lighting': '/All Icons New/All Icons-06.png',
   'electrical and lighting': '/All Icons New/All Icons-06.png',
+  'electricals & lighting': '/All Icons New/All Icons-06.png',
   'electricals': '/All Icons New/All Icons-06.png',
   'lighting': '/All Icons New/All Icons-06.png',
 
@@ -76,17 +87,21 @@ export const CATEGORY_ICON_PATHS: Record<string, string> = {
 
   // 08: Electronics
   'electronics': '/All Icons New/All Icons-08.png',
+  'mobile phone and accessories': '/All Icons New/All Icons-08.png',
 
   // 09: Electronics & ICT
   'electronics & ict': '/All Icons New/All Icons-09.png',
   'electronics-ict': '/All Icons New/All Icons-09.png',
   'electronics and ict': '/All Icons New/All Icons-09.png',
+  'ict, electronics & telecom': '/All Icons New/All Icons-09.png',
+  'it & servers': '/All Icons New/All Icons-09.png',
   'ict': '/All Icons New/All Icons-09.png',
 
   // 10: Furniture & Interiors
   'furniture & interiors': '/All Icons New/All Icons-10.png',
   'furniture-interiors': '/All Icons New/All Icons-10.png',
   'furniture and interiors': '/All Icons New/All Icons-10.png',
+  'furniture & office interiors': '/All Icons New/All Icons-10.png',
   'furniture': '/All Icons New/All Icons-10.png',
   'decor': '/All Icons New/All Icons-10.png',
   'interior décor': '/All Icons New/All Icons-10.png',
@@ -115,13 +130,23 @@ export const CATEGORY_ICON_PATHS: Record<string, string> = {
   'industrial machinery & equipment': '/All Icons New/All Icons-14.png',
   'industrial-machinery-equipment': '/All Icons New/All Icons-14.png',
   'industrial machinery and equipment': '/All Icons New/All Icons-14.png',
+  'industrial machinery & pumps': '/All Icons New/All Icons-14.png',
+  'industrial-machinery-pumps': '/All Icons New/All Icons-14.png',
+  'industrial equipment': '/All Icons New/All Icons-14.png',
   'industrial machinery': '/All Icons New/All Icons-14.png',
+  'heavy equipment': '/All Icons New/All Icons-14.png',
+  'automation & controls': '/All Icons New/All Icons-14.png',
+  'automation-controls': '/All Icons New/All Icons-14.png',
+  'lifting accessories': '/All Icons New/All Icons-14.png',
+  'lifting-accessories': '/All Icons New/All Icons-14.png',
   'machinery': '/All Icons New/All Icons-14.png',
 
   // 15: Medical, Laboratory & Scientific Equipment
   'medical, laboratory & scientific equipment': '/All Icons New/All Icons-15.png',
   'medical-laboratory-scientific-equipment': '/All Icons New/All Icons-15.png',
   'medical, laboratory and scientific equipment': '/All Icons New/All Icons-15.png',
+  'medical, laboratory & scientific': '/All Icons New/All Icons-15.png',
+  'medical & laboratory': '/All Icons New/All Icons-15.png',
   'medical': '/All Icons New/All Icons-15.png',
   'laboratory': '/All Icons New/All Icons-15.png',
 
@@ -153,29 +178,35 @@ export const CATEGORY_ICON_PATHS: Record<string, string> = {
   'sports': '/All Icons New/All Icons-19.png',
 };
 
+const SORTED_CATEGORY_ICON_ENTRIES = Object.entries(CATEGORY_ICON_PATHS).sort(
+  (a, b) => b[0].length - a[0].length
+);
+
 /**
  * Resolves a category name or slug to its proper icon path in /All Icons New/.
- * Always ignores backend image URLs in megamenu and uses the brand icon set.
+ * Uses exact match -> normalized match -> longest specific substring match so
+ * specific categories (e.g. "Electronics & ICT", "Electrical Parts") never match
+ * a shorter generic prefix first.
  */
 export const getCategoryIconPath = (nameOrSlug?: string): string => {
   if (!nameOrSlug) return '/All Icons New/All Icons-11.png';
   const clean = nameOrSlug.toLowerCase().trim();
 
-  // Direct match
+  // 1. Direct exact match
   if (CATEGORY_ICON_PATHS[clean]) {
     return CATEGORY_ICON_PATHS[clean];
   }
 
-  // Normalized alphanumeric match
+  // 2. Normalized alphanumeric exact match
   const normalizedKey = clean.replace(/[^a-z0-9]/g, '');
-  for (const [key, iconPath] of Object.entries(CATEGORY_ICON_PATHS)) {
+  for (const [key, iconPath] of SORTED_CATEGORY_ICON_ENTRIES) {
     if (key.replace(/[^a-z0-9]/g, '') === normalizedKey) {
       return iconPath;
     }
   }
 
-  // Substring match
-  for (const [key, iconPath] of Object.entries(CATEGORY_ICON_PATHS)) {
+  // 3. Most-specific substring match (longest key first)
+  for (const [key, iconPath] of SORTED_CATEGORY_ICON_ENTRIES) {
     if (clean.includes(key) || key.includes(clean)) {
       return iconPath;
     }

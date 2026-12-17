@@ -4,6 +4,7 @@ import CommonBanner from '../../../widgets/CommonBanner';
 import BuyFeaturedLots from '../../../widgets/BuyFeaturedLots';
 import { BreadcrumbJsonLd } from '../../../components/StructuredData';
 import { fetchWithFailover } from '../../../lib/loadBalancer';
+import { fetchApiCategoriesServer } from '../../../lib/categoriesServer';
 import { mapApiLotToLotItem, LotItem } from '../../../services/catalogService';
 
 export const revalidate = 120;
@@ -64,7 +65,10 @@ function LotsGridFallback() {
 }
 
 export default async function BuyLotPage() {
-  const initialLots = await getInitialLots();
+  const [initialLots, initialCategories] = await Promise.all([
+    getInitialLots(),
+    fetchApiCategoriesServer(120),
+  ]);
 
   return (
     <main className="min-h-screen bg-[#f8fafc] flex flex-col w-full">
@@ -87,7 +91,11 @@ export default async function BuyLotPage() {
       />
 
       <Suspense fallback={<LotsGridFallback />}>
-        <BuyFeaturedLots defaultMode="lot" initialLots={initialLots} />
+        <BuyFeaturedLots
+          defaultMode="lot"
+          initialLots={initialLots}
+          initialCategories={initialCategories}
+        />
       </Suspense>
     </main>
   );

@@ -2,6 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
+import { getCategoryIconPath } from '../../data/categoryIcons';
 
 interface RegionalCategory {
   abbr: string;
@@ -98,9 +100,16 @@ export default function RegionalCategoryGrid({
             className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/90 p-3.5 sm:p-5 hover:border-[#0f7a61]/60 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between group cursor-pointer min-h-[130px] sm:min-h-[145px]"
           >
             <div>
-              <span className="inline-flex items-center justify-center px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg bg-[#e8f5f1] text-[#0f7a61] font-bold text-[10px] sm:text-xs mb-2 sm:mb-3 group-hover:bg-[#0f7a61] group-hover:text-white transition-colors">
-                {cat.abbr}
-              </span>
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#e8f5f1] border border-emerald-200/70 flex items-center justify-center mb-2.5 sm:mb-3 group-hover:bg-[#0f7a61] group-hover:border-[#0f7a61] transition-all duration-200">
+                <Image
+                  src={getCategoryIconPath(cat.slug || cat.name)}
+                  alt={cat.name}
+                  width={24}
+                  height={24}
+                  className="w-5 h-5 sm:w-6 sm:h-6 object-contain transition-all duration-200 group-hover:brightness-0 group-hover:invert"
+                  unoptimized
+                />
+              </div>
               <div className="text-xs sm:text-sm md:text-base font-bold !text-black text-black group-hover:text-[#0f7a61] transition-colors leading-snug line-clamp-2">
                 {cat.name}
               </div>

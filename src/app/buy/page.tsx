@@ -2,8 +2,9 @@ import CategoryExplorer from "../../widgets/CategoryExplorer";
 import { Metadata } from 'next';
 import { getPageMetadata } from '../../services/pageSeoService';
 import { BreadcrumbJsonLd } from '../../components/StructuredData';
+import { fetchApiCategoriesServer } from '../../lib/categoriesServer';
 
-export const revalidate = 300;
+export const revalidate = 120;
 
 const fallbackMetadata: Metadata = {
   title: "Buy Surplus Inventory & Wholesale Lots",
@@ -29,7 +30,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return getPageMetadata('buy', fallbackMetadata);
 }
 
-export default function BuyPage() {
+export default async function BuyPage() {
+  const initialCategories = await fetchApiCategoriesServer(120);
+
   return (
     <main className="flex min-h-screen flex-col items-center w-full">
       <BreadcrumbJsonLd
@@ -38,7 +41,7 @@ export default function BuyPage() {
           { name: 'Buy', url: '/buy' },
         ]}
       />
-      <CategoryExplorer />
+      <CategoryExplorer initialCategories={initialCategories} />
     </main>
   );
 }

@@ -27,9 +27,10 @@ import {
 import { useLanguage } from '../../context/LanguageContext';
 import { useCart } from '../../context/CartContext';
 import { useNotifications } from '../../context/NotificationContext';
-import { useAppSelector } from '../../store';
+import { useAppDispatch, useAppSelector } from '../../store';
+import { fetchCategories } from '../../store/slices/categorySlice';
 import { performLogout } from '../../lib/authCleanup';
-import { getCategoryIconPath, DEFAULT_MEGAMENU_CATEGORIES } from '../../data/categoryIcons';
+import { getCategoryIconPath } from '../../data/categoryIcons';
 
 interface MobileNavDrawerProps {
   isOpen: boolean;
@@ -48,7 +49,8 @@ export default function MobileNavDrawer({
   const { t, tCategory, dir } = useLanguage();
   const { totalCount, openCartDrawer } = useCart();
   const { unreadCount } = useNotifications();
-  const { categories } = useAppSelector((state) => state.categories);
+  const dispatch = useAppDispatch();
+  const { categories, loading, fetched } = useAppSelector((state) => state.categories);
 
   const [mounted, setMounted] = useState(false);
   const [isBuyExpanded, setIsBuyExpanded] = useState(false);
@@ -57,6 +59,12 @@ export default function MobileNavDrawer({
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (isBuyExpanded && categories.length === 0 && !loading && !fetched) {
+      dispatch(fetchCategories());
+    }
+  }, [isBuyExpanded, categories.length, loading, fetched, dispatch]);
 
   // Close drawer strictly on genuine route navigation
   useEffect(() => {
@@ -88,7 +96,7 @@ export default function MobileNavDrawer({
 
   const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
 
-  // Prepare display categories
+  // Strictly use categories from API (no static/fallback list)
   const displayCategories = categories && categories.length > 0
     ? categories.slice(0, 8).map((cat) => ({
       id: cat.id,
@@ -99,13 +107,7 @@ export default function MobileNavDrawer({
       icon: getCategoryIconPath(cat.slug || cat.name),
       slug: cat.slug || cat.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
     }))
-    : DEFAULT_MEGAMENU_CATEGORIES.map((cat) => ({
-      id: cat.slug,
-      name: cat.name,
-      count: `${cat.count} ${t('megamenu.items', 'items')}`,
-      icon: cat.icon,
-      slug: cat.slug,
-    }));
+    : [];
 
   if (!isOpen || !mounted) return null;
 

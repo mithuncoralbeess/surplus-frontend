@@ -1661,17 +1661,7 @@ export default function SimpleListingModal({ isOpen, onClose }: SimpleListingMod
                         Complete Profile
                       </button>
                     </div>
-                  ) : (
-                    <div className="flex items-center justify-between px-4 py-2.5 bg-emerald-50/80 border border-emerald-200/80 rounded-2xl text-xs text-[#0a5c48]">
-                      <div className="flex items-center gap-2">
-                        <ShieldCheck className="w-4 h-4 text-[#0a5c48] shrink-0" />
-                        <span>Submitting as Verified Vendor: <strong className="font-mono text-gray-900">ID #{vendorId}</strong></span>
-                      </div>
-                      <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md font-bold text-[11px]">
-                        Verified Vendor
-                      </span>
-                    </div>
-                  )}
+                  ) : null}
 
                   {submitError && (
                     <div className="p-4 bg-red-50 border border-red-200 rounded-2xl text-red-700 text-sm font-medium">

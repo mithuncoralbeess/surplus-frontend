@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { 
@@ -28,26 +29,39 @@ import {
 } from 'lucide-react';
 import { catalogService, LotItem, ProductItem } from '../../services/catalogService';
 import { useCurrency } from '../../context/CurrencyContext';
-import { useAppSelector } from '../../store';
+import { useAppDispatch, useAppSelector } from '../../store';
+import { Category, fetchCategories, setCategories } from '../../store/slices/categorySlice';
 import ProductCard from '../../components/ProductCard';
 import LotCard from '../../components/LotCard';
 import { createLotUrl } from '../../lib/slugs';
 import { isSlowNetwork } from '../../lib/network';
+import { getCategoryIconPath } from '../../data/categoryIcons';
 
 export interface BuyFeaturedLotsProps {
   defaultMode?: 'lot' | 'product';
   initialProducts?: ProductItem[];
   initialLots?: LotItem[];
+  initialCategories?: Category[];
 }
 
 export default function BuyFeaturedLots({
   defaultMode = 'product',
   initialProducts = [],
   initialLots = [],
+  initialCategories = [],
 }: BuyFeaturedLotsProps = {}) {
   const searchParams = useSearchParams();
   const { formatPrice } = useCurrency();
+  const dispatch = useAppDispatch();
   const { categories: reduxCategories } = useAppSelector((state) => state.categories);
+
+  useEffect(() => {
+    if (initialCategories.length > 0) {
+      dispatch(setCategories(initialCategories));
+    } else if (reduxCategories.length === 0) {
+      dispatch(fetchCategories());
+    }
+  }, [dispatch, initialCategories, reduxCategories.length]);
 
   const [mounted, setMounted] = useState<boolean>(false);
   useEffect(() => {
@@ -153,32 +167,23 @@ export default function BuyFeaturedLots({
     return () => clearTimeout(timer);
   }, [searchFilter]);
 
-  // Compute Dynamic Categories from Redux Store (guarded by mounted for SSR hydration stability)
+  // Compute Dynamic Categories strictly from API (no static/fallback categories)
   const dynamicCategories = useMemo(() => {
     const list = ["All Categories"];
-    if (mounted && reduxCategories && reduxCategories.length > 0) {
-      reduxCategories.forEach((cat) => {
+    const sourceCategories =
+      mounted && reduxCategories && reduxCategories.length > 0
+        ? reduxCategories
+        : initialCategories;
+
+    if (sourceCategories && sourceCategories.length > 0) {
+      sourceCategories.forEach((cat) => {
         if (cat.name && !list.includes(cat.name)) {
           list.push(cat.name);
         }
       });
-    } else {
-      // Stable fallback during SSR and initial hydration
-      return [
-        "All Categories",
-        "Consumer Electronics",
-        "Construction, Hardware & MRO",
-        "Books, Stationery & Office Supplies",
-        "Electricals",
-        "IT & Servers",
-        "Power Tools",
-        "PPE & Safety",
-        "Lighting",
-        "Heavy Equipment"
-      ];
     }
     return list;
-  }, [mounted, reduxCategories]);
+  }, [mounted, reduxCategories, initialCategories]);
 
   // Fetch Dynamic Data from API (fast initial batch + background expansion, no dependency loop)
   const fetchData = useCallback(async () => {
@@ -488,18 +493,31 @@ export default function BuyFeaturedLots({
           <div className="flex gap-2 overflow-x-auto pb-3 mb-4 scrollbar-hide border-b border-slate-100">
             {dynamicCategories.map((cat) => {
               const isActive = selectedCategory === cat;
+              const isAll = cat === 'All Categories';
               return (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
                     isActive
                       ? 'bg-[#0a5c48] text-white shadow-sm'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
                   }`}
                 >
-                  {cat}
+                  {!isAll && (
+                    <Image
+                      src={getCategoryIconPath(cat)}
+                      alt={cat}
+                      width={16}
+                      height={16}
+                      className={`w-4 h-4 object-contain shrink-0 transition-all ${
+                        isActive ? 'brightness-0 invert' : ''
+                      }`}
+                      unoptimized
+                    />
+                  )}
+                  <span>{cat}</span>
                 </button>
               );
             })}

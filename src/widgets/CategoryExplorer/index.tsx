@@ -1,78 +1,55 @@
 "use client";
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
-  Search, ArrowRight, ChevronRight,
-  Hammer, Zap, Wrench, PenTool, HardHat, Drill, Lamp, Disc, Laptop, Truck, Box, Cpu, Stethoscope, Layers, Sparkles,
-  Tag, ShoppingBag, Package, ShieldCheck, Lock, CheckCircle2, Boxes, FileSpreadsheet, Headphones, X
+  Search, ArrowRight, ChevronRight, Sparkles,
+  Package, Boxes, Headphones, X
 } from 'lucide-react';
-import { useAppSelector } from '../../store';
+import { useAppDispatch, useAppSelector } from '../../store';
+import { Category, fetchCategories, setCategories } from '../../store/slices/categorySlice';
 import { useLanguage } from '../../context/LanguageContext';
+import { getCategoryIconPath } from '../../data/categoryIcons';
 
-const ICON_MAP: Record<string, any> = {
-  'building materials': Hammer,
-  'electricals': Zap,
-  'electricals & lighting': Zap,
-  'electrical parts': Zap,
-  'hand tools': Wrench,
-  'hand tools & hardware': Wrench,
-  'power tools': Drill,
-  'power tools & equipment': Drill,
-  'ppe': HardHat,
-  'ppe & safety gear': HardHat,
-  'automation & controls': Cpu,
-  'industrial machinery & pumps': Box,
-  'industrial equipment': Box,
-  'ict, electronics & telecom': Laptop,
-  'electronics-ict': Laptop,
-  'consumer electronics': Laptop,
-  'furniture & office interiors': Lamp,
-  'books, stationery & office supplies': Lamp,
-  'logistics & material handling': Truck,
-  'medical & laboratory': Stethoscope,
-  'abrasives & paints': Disc,
-  'automotive': Truck,
-  'apparel, footwear & accessories': Tag,
-  'oil & gas equipment & mro': Layers,
-  'oil-gas-equipment-mro': Layers,
-  'chisels and punches': PenTool,
-};
+interface CategoryExplorerProps {
+  initialCategories?: Category[];
+}
 
-const getCategoryIcon = (name: string) => {
-  const normalized = name.toLowerCase().trim();
-  return ICON_MAP[normalized] || Layers;
-};
-
-// Refined pastel badge colors for visual categorization
-const BG_COLORS = [
-  'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-  'bg-blue-50 text-blue-700 border-blue-200/80',
-  'bg-amber-50 text-amber-700 border-amber-200/80',
-  'bg-purple-50 text-purple-700 border-purple-200/80',
-  'bg-indigo-50 text-indigo-700 border-indigo-200/80',
-  'bg-teal-50 text-teal-700 border-teal-200/80',
-  'bg-rose-50 text-rose-700 border-rose-200/80',
-  'bg-cyan-50 text-cyan-700 border-cyan-200/80',
-];
-
-const TOP_SEO_CATEGORIES = [
-  { name: 'Electricals & Lighting', slug: 'electricals' },
-  { name: 'Industrial Machinery', slug: 'industrial-machinery-pumps' },
-  { name: 'Power Tools & Equipment', slug: 'power-tools' },
-  { name: 'Hand Tools & Hardware', slug: 'hand-tools' },
-  { name: 'PPE & Safety Gear', slug: 'ppe' },
-  { name: 'Building Materials', slug: 'building-materials' },
-  { name: 'Consumer Electronics', slug: 'consumer-electronics' },
-  { name: 'Automotive', slug: 'automotive' },
-];
-
-export default function CategoryExplorer() {
+export default function CategoryExplorer({ initialCategories = [] }: CategoryExplorerProps) {
   const { t, tCategory } = useLanguage();
+  const dispatch = useAppDispatch();
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Get categories strictly from Redux store (which auto-caches to localStorage)
-  const { categories, loading } = useAppSelector((state) => state.categories);
+  // Strictly use categories & subcategories from backend API (no static/fallback lists)
+  const { categories: reduxCategories, loading } = useAppSelector((state) => state.categories);
+
+  useEffect(() => {
+    if (initialCategories.length > 0) {
+      dispatch(setCategories(initialCategories));
+    } else {
+      dispatch(fetchCategories());
+    }
+  }, [dispatch, initialCategories]);
+
+  const categories = reduxCategories.length > 0 ? reduxCategories : initialCategories;
+
+  const normalizeSubName = (sub: any): string =>
+    typeof sub === 'string' ? sub : String(sub?.name || sub?.title || '');
+
+  const normalizeSubSlug = (sub: any): string => {
+    if (typeof sub === 'object' && sub?.slug) return String(sub.slug);
+    return normalizeSubName(sub).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  };
+
+  // Popular categories strictly derived from live API categories
+  const popularCategories = useMemo(() => {
+    return categories.slice(0, 8).map((cat) => ({
+      id: cat.id,
+      name: cat.name,
+      slug: cat.slug || cat.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    }));
+  }, [categories]);
 
   // Calculate total counts
   const totalCategories = categories.length;
@@ -90,16 +67,18 @@ export default function CategoryExplorer() {
     return categories.filter((cat) => {
       if (!q) return true;
 
-      const catMatch = cat.name.toLowerCase().includes(q);
+      const catMatch = (cat.name || '').toLowerCase().includes(q);
       const subs = cat.subcategories || cat.sub_categories || [];
-      const subMatch = subs.some((s: any) => s.name.toLowerCase().includes(q));
+      const subMatch = subs.some((s: any) => normalizeSubName(s).toLowerCase().includes(q));
 
       return catMatch || subMatch;
     }).map((cat) => {
       const subs = cat.subcategories || cat.sub_categories || [];
       if (!q) return { ...cat, displaySubs: subs };
 
-      const filteredSubs = subs.filter((s: any) => s.name.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q));
+      const filteredSubs = subs.filter(
+        (s: any) => normalizeSubName(s).toLowerCase().includes(q) || (cat.name || '').toLowerCase().includes(q)
+      );
       return {
         ...cat,
         displaySubs: filteredSubs.length > 0 ? filteredSubs : subs,
@@ -202,22 +181,32 @@ export default function CategoryExplorer() {
             </div>
           </div>
 
-          {/* SEO Crawl Links: Popular Categories */}
-          <div className="pt-5 border-t border-white/10 flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-emerald-200/80 font-bold mr-1 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
-              Popular Categories:
-            </span>
-            {TOP_SEO_CATEGORIES.map((cat) => (
-              <Link
-                key={cat.slug}
-                href={`/buy/${cat.slug}`}
-                className="px-3 py-1 rounded-full bg-white/10 hover:bg-emerald-400/20 text-emerald-100 hover:text-white border border-white/15 hover:border-emerald-300/40 transition-all font-medium cursor-pointer"
-              >
-                {cat.name}
-              </Link>
-            ))}
-          </div>
+          {/* Popular Categories strictly from API */}
+          {popularCategories.length > 0 && (
+            <div className="pt-5 border-t border-white/10 flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-emerald-200/80 font-bold mr-1 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
+                Popular Categories:
+              </span>
+              {popularCategories.map((cat) => (
+                <Link
+                  key={cat.id ?? cat.slug}
+                  href={`/buy/${cat.slug}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-emerald-400/20 text-emerald-100 hover:text-white border border-white/15 hover:border-emerald-300/40 transition-all font-medium cursor-pointer"
+                >
+                  <Image
+                    src={getCategoryIconPath(cat.slug || cat.name)}
+                    alt={cat.name}
+                    width={14}
+                    height={14}
+                    className="w-3.5 h-3.5 object-contain brightness-0 invert opacity-90 shrink-0"
+                    unoptimized
+                  />
+                  <span>{tCategory(cat.name)}</span>
+                </Link>
+              ))}
+            </div>
+          )}
 
         </div>
       </section>
@@ -294,9 +283,8 @@ export default function CategoryExplorer() {
             </div>
           ) : filteredCategories.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
-              {filteredCategories.map((cat, idx) => {
-                const Icon = getCategoryIcon(cat.name);
-                const colorClass = BG_COLORS[idx % BG_COLORS.length];
+              {filteredCategories.map((cat) => {
+                const iconPath = getCategoryIconPath(cat.slug || cat.name);
                 const subs = cat.displaySubs || [];
                 const catSlug = cat.slug || cat.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 const categoryUrl = `/buy/${catSlug}`;
@@ -310,11 +298,18 @@ export default function CategoryExplorer() {
                     <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0f7a61] to-[#14b875] opacity-0 group-hover:opacity-100 transition-opacity" />
 
                     <div>
-                      {/* Top Row: Dual-tone Icon + Subcategory Count Pill */}
+                      {/* Top Row: Brand Category Icon + Subcategory Count Pill */}
                       <div className="flex items-center justify-between mb-4">
                         <Link href={categoryUrl} className="block cursor-pointer">
-                          <div className={`w-12 h-12 rounded-2xl flex items-center justify-center border ${colorClass} group-hover:scale-105 transition-transform duration-300 shadow-2xs`}>
-                            <Icon className="w-6 h-6" strokeWidth={1.75} />
+                          <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-emerald-50/70 border border-emerald-200/70 group-hover:bg-[#0f7a61] group-hover:border-[#0f7a61] group-hover:scale-105 transition-all duration-300 shadow-2xs">
+                            <Image
+                              src={iconPath}
+                              alt={cat.name}
+                              width={28}
+                              height={28}
+                              className="w-7 h-7 object-contain transition-all duration-300 group-hover:brightness-0 group-hover:invert"
+                              unoptimized
+                            />
                           </div>
                         </Link>
                         <span className="text-[11px] font-bold text-gray-600 bg-gray-100/90 group-hover:bg-[#e6f7ef] group-hover:text-[#0f7a61] px-2.5 py-1 rounded-full transition-colors border border-gray-200/60">
@@ -332,14 +327,16 @@ export default function CategoryExplorer() {
                       {/* Interactive Subcategory Chip / Pill Rows */}
                       <div className="space-y-1.5 mb-5">
                         {subs.slice(0, 5).map((sub: any, sIdx: number) => {
-                          const subSlug = sub.slug || sub.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                          const subName = normalizeSubName(sub);
+                          const subSlug = normalizeSubSlug(sub);
+                          if (!subName) return null;
                           return (
                             <Link
-                              key={sub.id || sIdx}
+                              key={(typeof sub === 'object' && sub?.id) || sIdx}
                               href={`${categoryUrl}?sub=${subSlug}`}
                               className="text-xs font-medium text-gray-600 bg-gray-50/70 hover:bg-[#e6f7ef] hover:text-[#0f7a61] px-2.5 py-1.5 rounded-lg border border-gray-100/90 hover:border-emerald-200 transition-all flex items-center justify-between group/sub truncate cursor-pointer"
                             >
-                              <span className="truncate">{tCategory(sub.name)}</span>
+                              <span className="truncate">{tCategory(subName)}</span>
                               <ChevronRight className="w-3 h-3 text-gray-400 group-hover/sub:text-[#0f7a61] group-hover/sub:translate-x-0.5 rtl:group-hover/sub:-translate-x-0.5 transition-all shrink-0 ml-1.5" />
                             </Link>
                           );
@@ -372,22 +369,32 @@ export default function CategoryExplorer() {
               })}
             </div>
           ) : (
-            /* Empty Search State */
+            /* Empty State */
             <div className="py-16 sm:py-20 bg-white rounded-3xl border border-gray-200/80 text-center max-w-lg mx-auto p-8 shadow-xs">
               <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-[#0f7a61] flex items-center justify-center mx-auto mb-4 border border-emerald-100">
                 <Search className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-extrabold !text-black !text-black text-black mb-2">No matching categories found</h3>
+              <h3 className="text-xl font-extrabold !text-black !text-black text-black mb-2">
+                {searchQuery ? 'No matching categories found' : 'No categories available'}
+              </h3>
               <p className="text-sm text-gray-500 mb-6 leading-relaxed">
-                We couldn&apos;t find any categories matching <strong className="text-gray-800">&quot;{searchQuery}&quot;</strong>. Try searching for a broader term like &quot;tools&quot;, &quot;materials&quot;, or &quot;electronics&quot;.
+                {searchQuery ? (
+                  <>
+                    We couldn&apos;t find any categories matching <strong className="text-gray-800">&quot;{searchQuery}&quot;</strong>. Try searching for a different term.
+                  </>
+                ) : (
+                  'Categories are currently being updated. Please check back shortly.'
+                )}
               </p>
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="bg-[#0f7a61] hover:bg-[#0c6651] text-white font-bold text-xs px-6 py-3 rounded-full transition-colors cursor-pointer shadow-sm"
-              >
-                Clear Search &amp; View All Categories
-              </button>
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="bg-[#0f7a61] hover:bg-[#0c6651] text-white font-bold text-xs px-6 py-3 rounded-full transition-colors cursor-pointer shadow-sm"
+                >
+                  Clear Search &amp; View All Categories
+                </button>
+              )}
             </div>
           )}
 

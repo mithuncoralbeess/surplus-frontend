@@ -5,6 +5,7 @@ import CommonBanner from "../../../widgets/CommonBanner";
 import CategoryDetailWidget from "../../../widgets/CategoryDetailWidget";
 import { BreadcrumbJsonLd } from '../../../components/StructuredData';
 import { fetchWithFailover } from '../../../lib/loadBalancer';
+import { fetchApiCategoriesServer } from '../../../lib/categoriesServer';
 import { mapApiProductToProductItem, ProductItem } from '../../../services/catalogService';
 
 export const revalidate = 300;
@@ -74,7 +75,16 @@ export default async function BuyCategoryPage(props: PageProps) {
     notFound();
   }
 
-  const readableTitle = categorySlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  const fallbackTitle = categorySlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  const normalizedSlug = categorySlug.toLowerCase().trim();
+
+  const initialCategories = await fetchApiCategoriesServer(300);
+  const matchedApiCategory = initialCategories.find((cat) => {
+    const slug = (cat.slug || cat.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')).toLowerCase();
+    return slug === normalizedSlug || cat.name.toLowerCase() === normalizedSlug.replace(/-/g, ' ');
+  });
+
+  const readableTitle = matchedApiCategory?.name || fallbackTitle;
   const initialProducts = await getInitialCategoryProducts(readableTitle);
 
   return (
@@ -95,7 +105,11 @@ export default async function BuyCategoryPage(props: PageProps) {
           { label: readableTitle }
         ]}
       />
-      <CategoryDetailWidget categorySlug={categorySlug} initialProducts={initialProducts} />
+      <CategoryDetailWidget
+        categorySlug={categorySlug}
+        initialProducts={initialProducts}
+        initialCategories={initialCategories}
+      />
     </main>
   );
 }

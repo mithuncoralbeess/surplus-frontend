@@ -4,6 +4,7 @@ import CommonBanner from '../../../widgets/CommonBanner';
 import BuyFeaturedLots from '../../../widgets/BuyFeaturedLots';
 import { BreadcrumbJsonLd } from '../../../components/StructuredData';
 import { fetchWithFailover } from '../../../lib/loadBalancer';
+import { fetchApiCategoriesServer } from '../../../lib/categoriesServer';
 import { mapApiProductToProductItem, ProductItem } from '../../../services/catalogService';
 
 export const revalidate = 120;
@@ -66,7 +67,10 @@ function ProductsGridFallback() {
 }
 
 export default async function BuyProductPage() {
-  const initialProducts = await getInitialProducts();
+  const [initialProducts, initialCategories] = await Promise.all([
+    getInitialProducts(),
+    fetchApiCategoriesServer(120),
+  ]);
 
   return (
     <main className="min-h-screen bg-[#f8fafc] flex flex-col w-full">
@@ -89,7 +93,11 @@ export default async function BuyProductPage() {
       />
 
       <Suspense fallback={<ProductsGridFallback />}>
-        <BuyFeaturedLots defaultMode="product" initialProducts={initialProducts} />
+        <BuyFeaturedLots
+          defaultMode="product"
+          initialProducts={initialProducts}
+          initialCategories={initialCategories}
+        />
       </Suspense>
     </main>
   );

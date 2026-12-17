@@ -18,34 +18,7 @@ import { useVoiceSearch } from '../../hooks/useVoiceSearch';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { fetchCategories, Category, SubCategory } from '../../store/slices/categorySlice';
-
-const ICON_MAP: Record<string, any> = {
-  'apparel': Tag,
-  'clothing': Tag,
-  'automotive': Truck,
-  'books': PenTool,
-  'stationery': PenTool,
-  'construction': Hammer,
-  'building': Hammer,
-  'consumer electronics': Laptop,
-  'electronics': Cpu,
-  'ict': Cpu,
-  'electrical': Zap,
-  'lighting': Lamp,
-  'hardware': Wrench,
-  'tools': Drill,
-  'safety': HardHat,
-  'ppe': HardHat,
-  'industrial': Box,
-};
-
-const getCategoryIcon = (name: string) => {
-  const normalized = (name || '').toLowerCase().trim();
-  for (const [key, icon] of Object.entries(ICON_MAP)) {
-    if (normalized.includes(key)) return icon;
-  }
-  return Package;
-};
+import { getCategoryIconPath } from '../../data/categoryIcons';
 
 const BrowseSearchBanner = () => {
   const router = useRouter();
@@ -111,8 +84,9 @@ const BrowseSearchBanner = () => {
 
       return {
         category: cat.name,
+        slug: cat.slug,
         id: cat.id,
-        icon: getCategoryIcon(cat.name),
+        iconPath: getCategoryIconPath(cat.slug || cat.name),
         prompts,
         subCount: subs.length
       };
@@ -761,7 +735,6 @@ const BrowseSearchBanner = () => {
                       <>
                         <div className="flex gap-1.5 overflow-x-auto pb-2 scrollbar-hide">
                           {promptCategories.map((cat, idx) => {
-                            const Icon = cat.icon;
                             const isActive = safeActiveIndex === idx;
                             return (
                               <button
@@ -774,7 +747,14 @@ const BrowseSearchBanner = () => {
                                     : 'bg-gray-100 hover:bg-gray-200/80 text-gray-600'
                                 }`}
                               >
-                                <Icon className="w-3 h-3" />
+                                <Image
+                                  src={cat.iconPath}
+                                  alt={cat.category}
+                                  width={14}
+                                  height={14}
+                                  className={`w-3.5 h-3.5 object-contain shrink-0 ${isActive ? 'brightness-0 invert' : ''}`}
+                                  unoptimized
+                                />
                                 <span>{cat.category}</span>
                                 {cat.subCount > 0 && (
                                   <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-medium ${
@@ -909,7 +889,14 @@ const BrowseSearchBanner = () => {
                             onClick={() => handleSelectPrompt(cat.name)}
                             className="flex items-center gap-2 bg-gray-50 hover:bg-emerald-50 text-gray-700 hover:text-[#0f7a61] border border-gray-200/70 hover:border-emerald-300 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer group shadow-2xs"
                           >
-                            <Package className="w-3.5 h-3.5 text-gray-400 group-hover:text-[#0f7a61] transition-colors" />
+                            <Image
+                              src={getCategoryIconPath(cat.slug || cat.name)}
+                              alt={cat.name}
+                              width={16}
+                              height={16}
+                              className="w-4 h-4 object-contain shrink-0"
+                              unoptimized
+                            />
                             <span className="font-semibold">{cat.name}</span>
                             <span className="text-gray-400 text-[10px] group-hover:text-[#0f7a61]/70">
                               ({subCount} {subCount === 1 ? 'subcategory' : 'subcategories'})

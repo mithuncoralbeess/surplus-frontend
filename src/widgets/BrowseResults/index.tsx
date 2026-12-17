@@ -13,6 +13,7 @@ import {
   AiSearchResponse 
 } from '../../lib/aiSearchEngine';
 import { slugify } from '../../lib/slugs';
+import { getCategoryIconPath } from '../../data/categoryIcons';
 import ProductCard from '../../components/ProductCard';
 import LotCard from '../../components/LotCard';
 import BrowseSourcingDesk from '../BrowseSourcingDesk';
@@ -116,14 +117,22 @@ const BrowseResults = () => {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 max-w-xl mx-auto">
             <span className="text-xs font-semibold text-gray-400 mr-1">Popular categories:</span>
-            {(reduxCategories && reduxCategories.length > 0 ? reduxCategories.slice(0, 8).map(c => c.name) : []).map((tag) => (
+            {(reduxCategories && reduxCategories.length > 0 ? reduxCategories.slice(0, 8) : []).map((cat) => (
               <button
-                key={tag}
+                key={cat.id || cat.name}
                 type="button"
-                onClick={() => router.push(`/browse?q=${encodeURIComponent(tag)}`)}
-                className="text-xs bg-gray-100 hover:bg-emerald-50 hover:text-[#0f7a61] hover:border-emerald-200 border border-gray-200/80 px-3 py-1.5 rounded-full font-medium transition-colors cursor-pointer text-gray-700"
+                onClick={() => router.push(`/browse?q=${encodeURIComponent(cat.name)}`)}
+                className="inline-flex items-center gap-1.5 text-xs bg-gray-100 hover:bg-emerald-50 hover:text-[#0f7a61] hover:border-emerald-200 border border-gray-200/80 px-3 py-1.5 rounded-full font-medium transition-colors cursor-pointer text-gray-700"
               >
-                {tag}
+                <Image
+                  src={getCategoryIconPath(cat.slug || cat.name)}
+                  alt={cat.name}
+                  width={14}
+                  height={14}
+                  className="w-3.5 h-3.5 object-contain shrink-0"
+                  unoptimized
+                />
+                <span>{cat.name}</span>
               </button>
             ))}
           </div>

@@ -2,26 +2,45 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, SearchX, ShieldCheck, Layers, ArrowLeft, Filter, Sparkles } from 'lucide-react';
+import Image from 'next/image';
+import { Search, SearchX, ArrowLeft, Filter, Sparkles } from 'lucide-react';
 import ProductCard from '../../components/ProductCard';
 import CategoryAboutSection from '../CategoryAboutSection';
-import { useAppSelector } from '../../store';
+import { useAppDispatch, useAppSelector } from '../../store';
+import { Category, fetchCategories, setCategories } from '../../store/slices/categorySlice';
 import { catalogService, ProductItem } from '../../services/catalogService';
+import { getCategoryIconPath } from '../../data/categoryIcons';
 
 interface CategoryDetailWidgetProps {
   categorySlug: string;
   initialProducts?: ProductItem[];
+  initialCategories?: Category[];
 }
 
 
-export default function CategoryDetailWidget({ categorySlug, initialProducts = [] }: CategoryDetailWidgetProps) {
+export default function CategoryDetailWidget({
+  categorySlug,
+  initialProducts = [],
+  initialCategories = [],
+}: CategoryDetailWidgetProps) {
+  const dispatch = useAppDispatch();
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [apiProducts, setApiProducts] = useState<ProductItem[]>(initialProducts);
   const [loadingProducts, setLoadingProducts] = useState<boolean>(initialProducts.length === 0);
 
-  // Read categories from Redux store
-  const { categories } = useAppSelector((state) => state.categories);
+  // Strictly use categories & subcategories from backend API
+  const { categories: reduxCategories } = useAppSelector((state) => state.categories);
+
+  useEffect(() => {
+    if (initialCategories.length > 0) {
+      dispatch(setCategories(initialCategories));
+    } else if (reduxCategories.length === 0) {
+      dispatch(fetchCategories());
+    }
+  }, [dispatch, initialCategories, reduxCategories.length]);
+
+  const categories = reduxCategories.length > 0 ? reduxCategories : initialCategories;
 
   // Normalize slug for matching
   const normalizedSlug = (categorySlug || '').toLowerCase().trim();
@@ -75,12 +94,28 @@ export default function CategoryDetailWidget({ categorySlug, initialProducts = [
     };
   }, [categoryTitle, searchQuery]);
 
-  // Extract subcategories array
+  // Extract subcategories array strictly from API category object
   const subCategoriesList = useMemo(() => {
     if (!currentCategory) return [];
     const subs = currentCategory.subcategories || currentCategory.sub_categories || [];
-    return subs.map((s: any) => typeof s === 'string' ? s : s.name);
+    return subs
+      .map((s: any) => (typeof s === 'string' ? s : s?.name || s?.title || ''))
+      .filter(Boolean);
   }, [currentCategory]);
+
+  // Sync optional ?sub= query param with API subcategories
+  useEffect(() => {
+    if (typeof window === 'undefined' || subCategoriesList.length === 0) return;
+    const subParam = new URLSearchParams(window.location.search).get('sub')?.toLowerCase().trim();
+    if (!subParam) return;
+    const matchedSub = subCategoriesList.find((name) => {
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      return slug === subParam || name.toLowerCase() === subParam.replace(/-/g, ' ');
+    });
+    if (matchedSub) {
+      setSelectedSubCategory(matchedSub);
+    }
+  }, [subCategoriesList]);
 
   // Filter products for this subcategory
   const filteredProducts = useMemo(() => {
@@ -112,13 +147,25 @@ export default function CategoryDetailWidget({ categorySlug, initialProducts = [
           </Link>
           
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <span className="inline-flex items-center gap-1.5 bg-[#e6f7ef] text-[#0f7a61] text-xs font-bold px-3 py-1 rounded-full mb-2 border border-[#0f7a61]/20">
-                <Sparkles className="w-3.5 h-3.5" /> Certified Inventory
-              </span>
-              <h2 className="text-3xl lg:text-4xl font-extrabold !text-black !text-black text-black tracking-tight capitalize">
-                {categoryTitle}
-              </h2>
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white border border-emerald-200/80 shadow-xs flex items-center justify-center shrink-0">
+                <Image
+                  src={getCategoryIconPath(currentCategory?.slug || categoryTitle || normalizedSlug)}
+                  alt={categoryTitle}
+                  width={32}
+                  height={32}
+                  className="w-7 h-7 sm:w-8 sm:h-8 object-contain"
+                  unoptimized
+                />
+              </div>
+              <div>
+                <span className="inline-flex items-center gap-1.5 bg-[#e6f7ef] text-[#0f7a61] text-xs font-bold px-3 py-1 rounded-full mb-1.5 border border-[#0f7a61]/20">
+                  <Sparkles className="w-3.5 h-3.5" /> Certified Inventory
+                </span>
+                <h2 className="text-3xl lg:text-4xl font-extrabold !text-black !text-black text-black tracking-tight capitalize">
+                  {categoryTitle}
+                </h2>
+              </div>
             </div>
 
             {/* Search Bar Input */}
