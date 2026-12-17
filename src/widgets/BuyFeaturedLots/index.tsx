@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import Image from 'next/image';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { 
@@ -33,12 +32,19 @@ import { useAppSelector } from '../../store';
 import ProductCard from '../../components/ProductCard';
 import LotCard from '../../components/LotCard';
 import { createLotUrl } from '../../lib/slugs';
+import { isSlowNetwork } from '../../lib/network';
 
 export interface BuyFeaturedLotsProps {
   defaultMode?: 'lot' | 'product';
+  initialProducts?: ProductItem[];
+  initialLots?: LotItem[];
 }
 
-export default function BuyFeaturedLots({ defaultMode = 'product' }: BuyFeaturedLotsProps = {}) {
+export default function BuyFeaturedLots({
+  defaultMode = 'product',
+  initialProducts = [],
+  initialLots = [],
+}: BuyFeaturedLotsProps = {}) {
   const searchParams = useSearchParams();
   const { formatPrice } = useCurrency();
   const { categories: reduxCategories } = useAppSelector((state) => state.categories);
@@ -53,11 +59,32 @@ export default function BuyFeaturedLots({ defaultMode = 'product' }: BuyFeatured
   const [searchFilter, setSearchFilter] = useState<string>('');
   const [debouncedSearch, setDebouncedSearch] = useState<string>('');
 
-  // Dynamic API State
-  const [lots, setLots] = useState<LotItem[]>([]);
-  const [products, setProducts] = useState<ProductItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  // Dynamic API State (hydrated immediately from SSR initial data if provided)
+  const [lots, setLots] = useState<LotItem[]>(initialLots);
+  const [products, setProducts] = useState<ProductItem[]>(initialProducts);
+  const [loading, setLoading] = useState<boolean>(() =>
+    defaultMode === 'product' ? initialProducts.length === 0 : initialLots.length === 0
+  );
   const [visibleProductCount, setVisibleProductCount] = useState<number>(20);
+  const lotsCountRef = useRef<number>(initialLots.length);
+  const productsCountRef = useRef<number>(initialProducts.length);
+  const usedInitialDataRef = useRef<boolean>(
+    defaultMode === 'product' ? initialProducts.length > 0 : initialLots.length > 0
+  );
+
+  useEffect(() => {
+    if (isSlowNetwork()) {
+      setVisibleProductCount(12);
+    }
+  }, []);
+
+  useEffect(() => {
+    lotsCountRef.current = lots.length;
+  }, [lots.length]);
+
+  useEffect(() => {
+    productsCountRef.current = products.length;
+  }, [products.length]);
 
   // Interactive UI State
   const [selectedLotForManifest, setSelectedLotForManifest] = useState<LotItem | null>(null);
@@ -153,51 +180,104 @@ export default function BuyFeaturedLots({ defaultMode = 'product' }: BuyFeatured
     return list;
   }, [mounted, reduxCategories]);
 
-  // Fetch Dynamic Data from API
+  // Fetch Dynamic Data from API (fast initial batch + background expansion, no dependency loop)
   const fetchData = useCallback(async () => {
-    setLoading(true);
     const normalizedCat = selectedCategory.trim().toLowerCase();
     const queryCategory = !normalizedCat || normalizedCat === "all categories" || normalizedCat === "all" ? undefined : selectedCategory;
     const querySearch = debouncedSearch.trim() || undefined;
+    const isUnfilteredDefault = !queryCategory && !querySearch;
+    const slow = typeof window !== 'undefined' && isSlowNetwork();
+
+    // If SSR already populated the initial unfiltered view, keep cards visible while expanding quietly
+    const hasInitialHydration =
+      isUnfilteredDefault &&
+      usedInitialDataRef.current &&
+      ((purchaseMode === 'product' && productsCountRef.current > 0) ||
+        (purchaseMode === 'lot' && lotsCountRef.current > 0));
+
+    if (!hasInitialHydration) {
+      setLoading(true);
+    }
 
     if (purchaseMode === 'product') {
       try {
-        const data = await catalogService.getProducts({
-          category: queryCategory,
-          search: querySearch,
-          limit: 1000
-        });
-        setProducts(data);
-        // Pre-fetch lots count for the toggle badge if empty
-        if (lots.length === 0) {
+        const fastLimit = slow ? 24 : 48;
+        if (!hasInitialHydration) {
+          const fastData = await catalogService.getProducts({
+            category: queryCategory,
+            search: querySearch,
+            limit: fastLimit,
+          });
+          setProducts(fastData);
+          setLoading(false);
+        }
+
+        // Expand catalog in the background on non-slow connections so filtering/Load More sees everything
+        if (!slow) {
+          catalogService
+            .getProducts({
+              category: queryCategory,
+              search: querySearch,
+              limit: 300,
+            })
+            .then((fullData) => {
+              if (Array.isArray(fullData) && fullData.length > 0) {
+                setProducts(fullData);
+              }
+            })
+            .catch(() => {});
+        }
+
+        // Pre-fetch lots count for the toggle badge if empty (skip on slow networks)
+        if (!slow && lotsCountRef.current === 0) {
           catalogService.getLots({ limit: 12 }).then(l => setLots(Array.isArray(l) ? l : [])).catch(() => {});
         }
       } catch (err) {
         console.warn('[BuyFeaturedLots] Error fetching dynamic products:', err);
-        setProducts([]);
+        if (!hasInitialHydration) setProducts([]);
       } finally {
         setLoading(false);
       }
     } else {
       try {
-        const data = await catalogService.getLots({
-          category: queryCategory,
-          search: querySearch,
-          limit: 1000
-        });
-        setLots(Array.isArray(data) ? data : []);
-        // Pre-fetch products count for the toggle badge if empty
-        if (products.length === 0) {
+        const fastLimit = slow ? 18 : 36;
+        if (!hasInitialHydration) {
+          const fastData = await catalogService.getLots({
+            category: queryCategory,
+            search: querySearch,
+            limit: fastLimit,
+          });
+          setLots(Array.isArray(fastData) ? fastData : []);
+          setLoading(false);
+        }
+
+        if (!slow) {
+          catalogService
+            .getLots({
+              category: queryCategory,
+              search: querySearch,
+              limit: 200,
+            })
+            .then((fullData) => {
+              if (Array.isArray(fullData) && fullData.length > 0) {
+                setLots(fullData);
+              }
+            })
+            .catch(() => {});
+        }
+
+        // Pre-fetch products count for the toggle badge if empty (skip on slow networks)
+        if (!slow && productsCountRef.current === 0) {
           catalogService.getProducts({ limit: 12 }).then(p => setProducts(Array.isArray(p) ? p : [])).catch(() => {});
         }
       } catch (err) {
         console.warn('[BuyFeaturedLots] Error fetching dynamic lots:', err);
-        setLots([]);
+        if (!hasInitialHydration) setLots([]);
       } finally {
         setLoading(false);
       }
     }
-  }, [purchaseMode, selectedCategory, debouncedSearch, lots.length, products.length]);
+  }, [purchaseMode, selectedCategory, debouncedSearch]);
 
   useEffect(() => {
     fetchData();
@@ -839,10 +919,11 @@ export default function BuyFeaturedLots({ defaultMode = 'product' }: BuyFeatured
               /* Dynamic Products from API */
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {displayedProducts.map((product) => (
+                  {displayedProducts.map((product, idx) => (
                     <div key={product.id} className="h-full">
                       <ProductCard 
                         {...product} 
+                        priority={idx < 4}
                         isLoading={false} 
                       />
                     </div>
@@ -897,10 +978,11 @@ export default function BuyFeaturedLots({ defaultMode = 'product' }: BuyFeatured
             ) : sortedLots.length > 0 ? (
               /* Dynamic Lots from API using LotCard */
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                {sortedLots.map((lot) => (
+                {sortedLots.map((lot, idx) => (
                   <div key={lot.id} className="h-full">
                     <LotCard
                       {...lot}
+                      priority={idx < 3}
                       onViewManifest={() => setSelectedLotForManifest(lot)}
                     />
                   </div>

@@ -1,6 +1,11 @@
+import { cache } from 'react';
 import { permanentRedirect, notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { catalogService } from '../../../../services/catalogService';
+
+const getProductCached = cache(async (productId: string, categoryId: string) => {
+  return catalogService.getProductById(productId, categoryId);
+});
 
 interface PageProps {
   params: Promise<{
@@ -14,7 +19,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const productIdentifier = decodeURIComponent(product || '');
   const categoryIdentifier = decodeURIComponent(category || '');
 
-  const initialProduct = await catalogService.getProductById(productIdentifier, categoryIdentifier);
+  const initialProduct = await getProductCached(productIdentifier, categoryIdentifier);
   const canonicalUrl = initialProduct?.seo?.url 
     ? (initialProduct.seo.url.startsWith('http') ? initialProduct.seo.url : `https://www.surplusmarket.com${initialProduct.seo.url.startsWith('/') ? initialProduct.seo.url : `/${initialProduct.seo.url}`}`)
     : `https://www.surplusmarket.com/buy/product/${categoryIdentifier}/${productIdentifier}`;
@@ -44,7 +49,7 @@ export default async function RedirectToCanonicalProduct(props: PageProps) {
     notFound();
   }
 
-  const initialProduct = await catalogService.getProductById(productIdentifier, categoryIdentifier);
+  const initialProduct = await getProductCached(productIdentifier, categoryIdentifier);
   if (!initialProduct) {
     notFound();
   }

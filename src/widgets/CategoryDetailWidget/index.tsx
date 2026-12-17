@@ -10,14 +10,15 @@ import { catalogService, ProductItem } from '../../services/catalogService';
 
 interface CategoryDetailWidgetProps {
   categorySlug: string;
+  initialProducts?: ProductItem[];
 }
 
 
-export default function CategoryDetailWidget({ categorySlug }: CategoryDetailWidgetProps) {
+export default function CategoryDetailWidget({ categorySlug, initialProducts = [] }: CategoryDetailWidgetProps) {
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [apiProducts, setApiProducts] = useState<ProductItem[]>([]);
-  const [loadingProducts, setLoadingProducts] = useState<boolean>(true);
+  const [apiProducts, setApiProducts] = useState<ProductItem[]>(initialProducts);
+  const [loadingProducts, setLoadingProducts] = useState<boolean>(initialProducts.length === 0);
 
   // Read categories from Redux store
   const { categories } = useAppSelector((state) => state.categories);
@@ -42,7 +43,10 @@ export default function CategoryDetailWidget({ categorySlug }: CategoryDetailWid
   // Fetch products from /api/products/
   useEffect(() => {
     let isMounted = true;
-    setLoadingProducts(true);
+    const hasInitialForView = !searchQuery.trim() && initialProducts.length > 0 && apiProducts.length > 0;
+    if (!hasInitialForView) {
+      setLoadingProducts(true);
+    }
 
     catalogService.getProducts({ category: categoryTitle, search: searchQuery })
       .then((data) => {
@@ -52,14 +56,16 @@ export default function CategoryDetailWidget({ categorySlug }: CategoryDetailWid
             if (!item.title || item.title.trim() === '') return false;
             return true;
           });
-          setApiProducts(productsOnly);
+          if (productsOnly.length > 0 || !hasInitialForView) {
+            setApiProducts(productsOnly);
+          }
           setLoadingProducts(false);
         }
       })
       .catch((err) => {
         console.warn('[CategoryDetailWidget] API fetch error:', err);
         if (isMounted) {
-          setApiProducts([]);
+          if (!hasInitialForView) setApiProducts([]);
           setLoadingProducts(false);
         }
       });
@@ -209,10 +215,11 @@ export default function CategoryDetailWidget({ categorySlug }: CategoryDetailWid
                 />
               ))
             ) : filteredProducts.length > 0 ? (
-              filteredProducts.map((product) => (
+              filteredProducts.map((product, idx) => (
                 <ProductCard
                   key={product.id}
                   {...product}
+                  priority={idx < 4}
                   isLoading={false}
                 />
               ))

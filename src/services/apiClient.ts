@@ -5,6 +5,7 @@
  */
 
 import { loadBalancer, fetchWithFailover, UpstreamNodeHealth } from '../lib/loadBalancer';
+import { isSlowNetwork } from '../lib/network';
 
 /**
  * Resolves request URL.
@@ -82,6 +83,7 @@ const DEFAULT_CACHE_TTL_MS = 3 * 60 * 1000;
 
 // LocalStorage Persistent Cache Key Prefix
 const STORAGE_PREFIX = 'surplus_api_cache_v6:';
+const SESSION_CATALOG_PREFIX = 'surplus_cat_cache_v1:';
 const LEGACY_STORAGE_PREFIXES = ['surplus_api_cache_v1:', 'surplus_api_cache_v2:', 'surplus_api_cache_v3:', 'surplus_api_cache_v4:', 'surplus_api_cache_v5:'];
 
 function purgeLegacyStorageCaches(): void {
@@ -121,6 +123,48 @@ const PERSISTENT_ENDPOINTS = [
  */
 function shouldPersistEndpoint(endpoint: string): boolean {
   return PERSISTENT_ENDPOINTS.some((prefix) => endpoint.includes(prefix));
+}
+
+/**
+ * Safely reads cached catalog response from sessionStorage (fast back/forward & reload hydration)
+ */
+function readSessionCatalogCache<T = any>(cacheKey: string): CacheEntry<T> | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = sessionStorage.getItem(`${SESSION_CATALOG_PREFIX}${cacheKey}`);
+    if (!raw) return null;
+    const entry: CacheEntry<T> = JSON.parse(raw);
+    if (!entry || !entry.response || typeof entry.expiresAt !== 'number') {
+      sessionStorage.removeItem(`${SESSION_CATALOG_PREFIX}${cacheKey}`);
+      return null;
+    }
+    return entry;
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionCatalogCache<T = any>(cacheKey: string, entry: CacheEntry<T>): void {
+  if (typeof window === 'undefined') return;
+  setTimeout(() => {
+    try {
+      const serialized = JSON.stringify(entry);
+      // Avoid clogging sessionStorage with huge payloads (> 350 KB)
+      if (serialized.length > 350_000) return;
+      sessionStorage.setItem(`${SESSION_CATALOG_PREFIX}${cacheKey}`, serialized);
+    } catch {
+      try {
+        const keysToRemove: string[] = [];
+        for (let i = 0; i < sessionStorage.length; i++) {
+          const k = sessionStorage.key(i);
+          if (k && k.startsWith(SESSION_CATALOG_PREFIX)) keysToRemove.push(k);
+        }
+        keysToRemove.slice(0, 5).forEach((k) => sessionStorage.removeItem(k));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }, 0);
 }
 
 /**
@@ -258,7 +302,7 @@ async function executeNetworkFetch<T = any>(
     const { response, nodeUrl } = await fetchWithFailover(targetForFailover, {
       ...config,
       timeoutMs: timeout,
-      maxRetries: 2,
+      maxRetries: typeof window !== 'undefined' && isSlowNetwork() ? 1 : 2,
     });
 
     const text = await response.text();
@@ -369,23 +413,29 @@ export async function apiClient<T = any>(
     },
   };
 
-  // Product and Lot listings must reflect immediate backend status changes (active/inactive, approved/declined)
+  // Product and Lot listings use short-TTL in-memory + sessionStorage SWR caching for instant transitions
   const isRealTimeCatalogEndpoint = endpoint.includes('/api/products/') || endpoint.includes('/api/lots/');
   const shouldCache = isGetRequest && cacheTtl !== false && (!isRealTimeCatalogEndpoint || cacheTtl !== undefined);
   const ttlMs = typeof cacheTtl === 'number' ? cacheTtl : DEFAULT_CACHE_TTL_MS;
   const cacheKey = `${method}:${url}`;
   const allowPersistence = !isRealTimeCatalogEndpoint && (persistCache ?? shouldPersistEndpoint(endpoint));
+  const allowSessionCatalogCache = isRealTimeCatalogEndpoint && isGetRequest && shouldCache;
 
   // 1. Check Memory and Persistent Storage Cache if applicable
   if (shouldCache && !revalidate) {
     // Check in-memory cache
     let entry = memoryCache.get(cacheKey);
 
-    // If not in memory, check localStorage
+    // If not in memory, check localStorage or sessionStorage catalog cache
     if (!entry && allowPersistence) {
       entry = readStorageCache<T>(cacheKey) || undefined;
       if (entry) {
         // Hydrate memory cache
+        memoryCache.set(cacheKey, entry);
+      }
+    } else if (!entry && allowSessionCatalogCache) {
+      entry = readSessionCatalogCache<T>(cacheKey) || undefined;
+      if (entry) {
         memoryCache.set(cacheKey, entry);
       }
     }
@@ -445,6 +495,8 @@ export async function apiClient<T = any>(
                 memoryCache.set(cacheKey, newEntry);
                 if (allowPersistence) {
                   writeStorageCache(cacheKey, newEntry);
+                } else if (allowSessionCatalogCache) {
+                  writeSessionCatalogCache(cacheKey, newEntry);
                 }
               }
               return freshRes;
@@ -519,6 +571,8 @@ export async function apiClient<T = any>(
         memoryCache.set(cacheKey, newEntry);
         if (allowPersistence) {
           writeStorageCache(cacheKey, newEntry);
+        } else if (allowSessionCatalogCache) {
+          writeSessionCatalogCache(cacheKey, newEntry);
         }
       }
     }

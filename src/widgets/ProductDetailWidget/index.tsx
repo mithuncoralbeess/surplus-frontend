@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 import Link from 'next/link';
 import { 
   ShieldCheck, Tag, CheckCircle2, 
@@ -15,9 +14,11 @@ import { catalogService, ProductItem } from '../../services/catalogService';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useCart } from '../../context/CartContext';
 import ProductCard from '../../components/ProductCard';
+import AdaptiveImage from '../../components/AdaptiveImage';
 import { ProductJsonLd, BreadcrumbJsonLd } from '../../components/StructuredData';
 import { scrollToTop } from '../../lib/scroll';
 import { slugify } from '../../lib/slugs';
+import { isSlowNetwork } from '../../lib/network';
 
 const VirtualWarehouseExplorer = dynamic(() => import('../../components/VirtualWarehouseExplorer'), { ssr: false });
 
@@ -32,10 +33,16 @@ export default function ProductDetailWidget({ productId, category, initialProduc
   const { formatPrice, convertToUsd } = useCurrency();
   const { addToCart, openCartDrawer, isInCart } = useCart();
 
-  const [product, setProduct] = useState<ProductItem | null>(initialProduct || null);
+  const [product, setProduct] = useState<ProductItem | null>(
+    () => initialProduct || catalogService.getCachedProductSync(productId) || null
+  );
   const [relatedProducts, setRelatedProducts] = useState<ProductItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(!initialProduct);
-  const [activeImage, setActiveImage] = useState<string>(initialProduct?.image || '');
+  const [loading, setLoading] = useState<boolean>(
+    () => !(initialProduct || catalogService.getCachedProductSync(productId))
+  );
+  const [activeImage, setActiveImage] = useState<string>(
+    () => initialProduct?.image || catalogService.getCachedProductSync(productId)?.image || ''
+  );
   const [activeTab, setActiveTab] = useState<'overview' | 'specs' | 'shipping'>('overview');
 
   const inCart = Boolean(
@@ -90,24 +97,29 @@ export default function ProductDetailWidget({ productId, category, initialProduc
         });
     }
 
-    // Fetch related products (prefer same category if available)
+    // Defer related products fetch so it never competes with hero image / critical content on slow networks
     const relCat = category || product?.category || '';
-    catalogService.getProducts(relCat ? { category: relCat, limit: 12 } : { limit: 12 })
-      .then((list) => {
-        if (isMounted) {
-          const currentSlug = slugify(productId);
-          const filtered = list.filter(p => 
-            String(p.id) !== productId &&
-            slugify(p.title) !== currentSlug &&
-            String(p.product_id || '').toLowerCase() !== productId.toLowerCase()
-          );
-          setRelatedProducts(filtered.slice(0, 4));
-        }
-      })
-      .catch(() => {});
+    const relatedDelayMs = typeof window !== 'undefined' && isSlowNetwork() ? 1400 : 250;
+    const relatedTimer = setTimeout(() => {
+      if (!isMounted) return;
+      catalogService.getProducts(relCat ? { category: relCat, limit: 8 } : { limit: 8 })
+        .then((list) => {
+          if (isMounted) {
+            const currentSlug = slugify(productId);
+            const filtered = list.filter(p => 
+              String(p.id) !== productId &&
+              slugify(p.title) !== currentSlug &&
+              String(p.product_id || '').toLowerCase() !== productId.toLowerCase()
+            );
+            setRelatedProducts(filtered.slice(0, 4));
+          }
+        })
+        .catch(() => {});
+    }, relatedDelayMs);
 
     return () => {
       isMounted = false;
+      clearTimeout(relatedTimer);
     };
   }, [productId, category]);
 
@@ -399,9 +411,10 @@ export default function ProductDetailWidget({ productId, category, initialProduc
             {/* Left Column: Image Gallery (6 cols) */}
             <div className="lg:col-span-6 space-y-4">
               <div className="relative aspect-[4/3] w-full bg-gray-50 rounded-xl sm:rounded-2xl border border-gray-100 overflow-hidden shadow-xs group">
-                <Image
+                <AdaptiveImage
                   src={currentImage}
                   alt={displayTitle}
+                  variant="detail"
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -440,9 +453,10 @@ export default function ProductDetailWidget({ productId, category, initialProduc
                       }`}
                     >
                       <div className="relative w-full h-full rounded-[9px] overflow-hidden">
-                        <Image
+                        <AdaptiveImage
                           src={imgUrl}
                           alt={`Thumbnail ${idx + 1}`}
+                          variant="thumb"
                           fill
                           sizes="(max-width: 640px) 64px, 80px"
                           className="object-cover"

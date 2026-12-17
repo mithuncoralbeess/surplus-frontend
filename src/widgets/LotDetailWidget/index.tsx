@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 import Link from 'next/link';
 import { 
   ShieldCheck, Tag, CheckCircle2, 
@@ -18,6 +17,7 @@ import { catalogService, LotItem } from '../../services/catalogService';
 import { slugify } from '../../lib/slugs';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useCart } from '../../context/CartContext';
+import AdaptiveImage from '../../components/AdaptiveImage';
 import { ProductJsonLd, BreadcrumbJsonLd } from '../../components/StructuredData';
 
 const VirtualWarehouseExplorer = dynamic(() => import('../../components/VirtualWarehouseExplorer'), { ssr: false });
@@ -32,9 +32,15 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
   const { formatPrice, convertToUsd } = useCurrency();
   const { addToCart, openCartDrawer, isInCart } = useCart();
 
-  const [lot, setLot] = useState<LotItem | null>(initialLot || null);
-  const [selectedImage, setSelectedImage] = useState<string | null>(initialLot?.image || null);
-  const [loading, setLoading] = useState<boolean>(!initialLot);
+  const [lot, setLot] = useState<LotItem | null>(
+    () => initialLot || catalogService.getCachedLotSync(lotId) || null
+  );
+  const [selectedImage, setSelectedImage] = useState<string | null>(
+    () => initialLot?.image || catalogService.getCachedLotSync(lotId)?.image || null
+  );
+  const [loading, setLoading] = useState<boolean>(
+    () => !(initialLot || catalogService.getCachedLotSync(lotId))
+  );
 
   const inCart = Boolean(
     (lot && (
@@ -355,9 +361,10 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
             {/* Left Image Showcase */}
             <div className="lg:col-span-6 space-y-4">
               <div className="relative aspect-[4/3] w-full bg-gray-50 rounded-xl sm:rounded-2xl border border-gray-100 overflow-hidden shadow-xs group">
-                <Image
+                <AdaptiveImage
                   src={selectedImage || image}
                   alt={title}
+                  variant="detail"
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -400,7 +407,7 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
                           (selectedImage || image) === img ? 'border-[#0a5c48] ring-2 ring-[#0a5c48]/40 scale-105' : 'border-gray-200 hover:border-gray-400 opacity-80 hover:opacity-100'
                         }`}
                       >
-                        <Image src={img} alt={`Warehouse view ${i + 1}`} fill className="object-cover" />
+                        <AdaptiveImage src={img} alt={`Warehouse view ${i + 1}`} variant="thumb" fill sizes="64px" className="object-cover" />
                       </button>
                     ) : null
                   ))}

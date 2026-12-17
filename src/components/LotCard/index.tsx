@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from 'react';
-import Image from 'next/image';
+import React, { useState, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   MapPin,
   Tag,
@@ -12,6 +12,9 @@ import {
 import { useCurrency } from '../../context/CurrencyContext';
 import { useCart } from '../../context/CartContext';
 import { createLotUrl } from '../../lib/slugs';
+import { catalogService, LotItem } from '../../services/catalogService';
+import { useNetworkQuality } from '../../hooks/useNetworkQuality';
+import AdaptiveImage from '../AdaptiveImage';
 
 export interface LotCardProps {
   id?: string | number;
@@ -32,6 +35,7 @@ export interface LotCardProps {
   category?: string;
   manifest_items?: any[];
   isLoading?: boolean;
+  priority?: boolean;
   onViewManifest?: () => void;
   open_for_offers?: boolean | string;
   openForOffers?: boolean | string;
@@ -65,6 +69,7 @@ const LotCard: React.FC<LotCardProps> = ({
   location = "Warehouse",
   category = "Surplus Lot",
   isLoading = false,
+  priority = false,
   onViewManifest,
   open_for_offers,
   openForOffers,
@@ -79,10 +84,13 @@ const LotCard: React.FC<LotCardProps> = ({
   inventory_location,
   ...rest
 }) => {
+  const router = useRouter();
+  const { isSlow } = useNetworkQuality();
   const { formatPrice, convertToUsd } = useCurrency();
   const { addToCart, isInCart, openCartDrawer } = useCart();
   const [isAdded, setIsAdded] = useState(false);
   const [imageError, setImageError] = useState(false);
+  const prefetchedRef = useRef(false);
   const inCart = id ? isInCart(id) : false;
 
   const isOpenForOffers = Boolean(
@@ -264,18 +272,69 @@ const LotCard: React.FC<LotCardProps> = ({
   const lotIdText = String(id || 'LOT');
   const lotLink = createLotUrl(title || lotIdText, lotIdText);
 
+  const primeLotData = useCallback(() => {
+    if (!id && !title) return;
+    catalogService.primeLot(
+      {
+        ...rest,
+        id: id ?? lotIdText,
+        image,
+        title,
+        condition: conditionText,
+        units,
+        pallets,
+        msrp,
+        price,
+        liquidation_price,
+        liquidating_price,
+        offer,
+        currency,
+        location,
+        category: categoryText,
+        inventory_country,
+        country,
+        inventory_location,
+        open_for_offers: isOpenForOffers,
+      } as LotItem,
+      lotLink
+    );
+  }, [
+    id, lotIdText, image, title, conditionText, units, pallets, msrp, price,
+    liquidation_price, liquidating_price, offer, currency, location, categoryText,
+    inventory_country, country, inventory_location, isOpenForOffers, lotLink, rest,
+  ]);
+
+  const handleIntentPrefetch = useCallback(() => {
+    primeLotData();
+    if (!prefetchedRef.current && !isSlow && lotLink) {
+      prefetchedRef.current = true;
+      try {
+        router.prefetch(lotLink);
+      } catch {
+        // Ignore prefetch errors
+      }
+    }
+  }, [primeLotData, isSlow, lotLink, router]);
+
   return (
-    <div className="group relative flex flex-col bg-white border border-gray-200/90 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-shadow h-full">
+    <div
+      onPointerEnter={handleIntentPrefetch}
+      className="group relative flex flex-col bg-white border border-gray-200/90 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-shadow h-full"
+    >
       {/* Top Image Container */}
       <Link
         href={lotLink}
+        prefetch={isSlow ? false : undefined}
+        onClick={primeLotData}
         className="relative aspect-[3/2] w-full bg-gray-50 overflow-hidden cursor-pointer block"
       >
         {image && !imageError ? (
-          <Image
+          <AdaptiveImage
             src={image}
             alt={title}
+            variant="card"
             fill
+            priority={priority}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1536px) 33vw, 25vw"
             className="object-cover group-hover:scale-105 transition-transform duration-300"
             onError={() => setImageError(true)}
@@ -332,7 +391,7 @@ const LotCard: React.FC<LotCardProps> = ({
         </div>
 
         {/* Title */}
-        <Link href={lotLink}>
+        <Link href={lotLink} prefetch={isSlow ? false : undefined} onClick={primeLotData}>
           <div className="font-bold !text-black text-black text-[15px] leading-tight mb-2 line-clamp-2 cursor-pointer hover:text-[#0f7a61] transition-colors">
             {title}
           </div>
@@ -422,6 +481,8 @@ const LotCard: React.FC<LotCardProps> = ({
         <div className="grid grid-cols-2 gap-2 mt-auto">
           <Link
             href={lotLink}
+            prefetch={isSlow ? false : undefined}
+            onClick={primeLotData}
             className="border border-slate-300 bg-white text-slate-800 font-bold py-2.5 px-0 text-xs sm:text-sm w-full rounded-xl flex items-center justify-center cursor-pointer hover:bg-slate-50 transition-colors"
           >
             View Lot
@@ -462,4 +523,4 @@ const LotCard: React.FC<LotCardProps> = ({
   );
 };
 
-export default LotCard;
+export default React.memo(LotCard);

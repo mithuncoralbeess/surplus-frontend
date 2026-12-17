@@ -668,10 +668,123 @@ let allLotsCache: LotItem[] | null = null;
 let lastLotsFetchTime = 0;
 
 const CACHE_TTL_MS = 60_000; // 60s in-memory TTL prevents redundant backend roundtrips and delivers 0ms instant page transitions
+const PRIMED_PRODUCT_STORAGE_PREFIX = 'surplus_primed_prod_v1:';
+const PRIMED_LOT_STORAGE_PREFIX = 'surplus_primed_lot_v1:';
 const queryProductsCache = new Map<string, { data: ProductItem[]; timestamp: number }>();
 const queryLotsCache = new Map<string, { data: LotItem[]; timestamp: number }>();
 const pendingProductFetches = new Map<string, Promise<ProductItem | null>>();
 const pendingLotFetches = new Map<string, Promise<LotItem | null>>();
+
+/**
+ * Resolves as soon as ANY promise returns a non-null truthy match,
+ * instead of blocking until the slowest fallback query finishes.
+ */
+function resolveFirstMatch<T>(promises: Promise<T | null>[]): Promise<T | null> {
+  if (promises.length === 0) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    let remaining = promises.length;
+    let settled = false;
+
+    for (const p of promises) {
+      Promise.resolve(p)
+        .then((val) => {
+          if (!settled && val) {
+            settled = true;
+            resolve(val);
+            return;
+          }
+          remaining -= 1;
+          if (!settled && remaining === 0) {
+            settled = true;
+            resolve(null);
+          }
+        })
+        .catch(() => {
+          remaining -= 1;
+          if (!settled && remaining === 0) {
+            settled = true;
+            resolve(null);
+          }
+        });
+    }
+  });
+}
+
+function indexProductInMemory(p: ProductItem, extraKeys: string[] = []): void {
+  if (!p) return;
+  for (const k of extraKeys) {
+    if (k) productCache.set(k, p);
+  }
+  if (p.id !== undefined && p.id !== null) {
+    productCache.set(String(p.id), p);
+  }
+  if (p.sku) {
+    productCache.set(String(p.sku), p);
+    productCache.set(String(p.sku).toLowerCase(), p);
+    const slugSku = slugify(p.sku);
+    if (slugSku) productCache.set(slugSku, p);
+  }
+  if (p.product_id) {
+    productCache.set(String(p.product_id), p);
+    productCache.set(String(p.product_id).toLowerCase(), p);
+    const slugProdId = slugify(p.product_id);
+    if (slugProdId) productCache.set(slugProdId, p);
+  }
+  if (p.model) {
+    productCache.set(String(p.model).toLowerCase(), p);
+    const slugModel = slugify(p.model);
+    if (slugModel) productCache.set(slugModel, p);
+  }
+  if (p.title) {
+    const s = slugify(p.title);
+    if (s) productCache.set(s, p);
+    productCache.set(p.title.toLowerCase().trim(), p);
+  }
+  if (p.seo?.slug) {
+    productCache.set(p.seo.slug.toLowerCase().trim(), p);
+    const sSlug = slugify(p.seo.slug);
+    if (sSlug) productCache.set(sSlug, p);
+  }
+  if (p.seo?.h1) {
+    productCache.set(p.seo.h1.toLowerCase().trim(), p);
+    const sH1 = slugify(p.seo.h1);
+    if (sH1) productCache.set(sH1, p);
+  }
+  if (p.seo?.product_title) {
+    productCache.set(p.seo.product_title.toLowerCase().trim(), p);
+    const sPt = slugify(p.seo.product_title);
+    if (sPt) productCache.set(sPt, p);
+  }
+  if (p.seo?.url) {
+    const lastSeg = p.seo.url.split('/').filter(Boolean).pop();
+    if (lastSeg) {
+      productCache.set(lastSeg.toLowerCase(), p);
+      const sLast = slugify(lastSeg);
+      if (sLast) productCache.set(sLast, p);
+    }
+  }
+}
+
+function indexLotInMemory(l: LotItem, extraKeys: string[] = []): void {
+  if (!l) return;
+  for (const k of extraKeys) {
+    if (k) lotCache.set(k, l);
+  }
+  if (l.id !== undefined && l.id !== null) {
+    lotCache.set(String(l.id), l);
+  }
+  if (l.lot_number) {
+    lotCache.set(String(l.lot_number), l);
+    lotCache.set(String(l.lot_number).toLowerCase(), l);
+    const slugLot = slugify(l.lot_number);
+    if (slugLot) lotCache.set(slugLot, l);
+  }
+  if (l.title) {
+    const slug = slugify(l.title);
+    if (slug) lotCache.set(slug, l);
+    lotCache.set(l.title.toLowerCase().trim(), l);
+  }
+}
 
 export const catalogService = {
   /**
@@ -924,8 +1037,127 @@ export const catalogService = {
   },
 
   /**
+   * Primes a product into in-memory + sessionStorage cache for 0ms Product Detail transitions.
+   */
+  primeProduct(p: ProductItem | null | undefined, slugOrUrl?: string): void {
+    if (!p) return;
+    const extra: string[] = [];
+    if (slugOrUrl) {
+      const seg = slugOrUrl.split('/').filter(Boolean).pop() || slugOrUrl;
+      extra.push(seg, seg.toLowerCase(), slugify(seg));
+    }
+    indexProductInMemory(p, extra);
+    if (typeof window !== 'undefined') {
+      try {
+        const storageKey = slugOrUrl
+          ? (slugOrUrl.split('/').filter(Boolean).pop() || String(p.id)).toLowerCase()
+          : String(p.seo?.slug || slugify(p.title) || p.id).toLowerCase();
+        sessionStorage.setItem(
+          `${PRIMED_PRODUCT_STORAGE_PREFIX}${storageKey}`,
+          JSON.stringify({ data: p, ts: Date.now() })
+        );
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+  },
+
+  /**
+   * Synchronously checks in-memory & sessionStorage for a cached product (0ms hydration).
+   */
+  getCachedProductSync(id: string | number): ProductItem | null {
+    if (!id) return null;
+    const key = String(id).trim();
+    if (!key) return null;
+    const keyLower = key.toLowerCase();
+    const targetSlug = slugify(key);
+
+    if (productCache.has(key)) return productCache.get(key)!;
+    if (productCache.has(keyLower)) return productCache.get(keyLower)!;
+    if (targetSlug && productCache.has(targetSlug)) return productCache.get(targetSlug)!;
+
+    if (typeof window !== 'undefined') {
+      try {
+        const raw =
+          sessionStorage.getItem(`${PRIMED_PRODUCT_STORAGE_PREFIX}${keyLower}`) ||
+          (targetSlug ? sessionStorage.getItem(`${PRIMED_PRODUCT_STORAGE_PREFIX}${targetSlug}`) : null);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.data && Date.now() - Number(parsed.ts || 0) < 5 * 60 * 1000) {
+            indexProductInMemory(parsed.data, [key, keyLower, targetSlug]);
+            return parsed.data as ProductItem;
+          }
+        }
+      } catch {
+        // Ignore parse errors
+      }
+    }
+    return null;
+  },
+
+  /**
+   * Primes a lot into in-memory + sessionStorage cache for 0ms Lot Detail transitions.
+   */
+  primeLot(l: LotItem | null | undefined, slugOrUrl?: string): void {
+    if (!l) return;
+    const extra: string[] = [];
+    if (slugOrUrl) {
+      const seg = slugOrUrl.split('/').filter(Boolean).pop() || slugOrUrl;
+      extra.push(seg, seg.toLowerCase(), slugify(seg));
+    }
+    indexLotInMemory(l, extra);
+    if (typeof window !== 'undefined') {
+      try {
+        const storageKey = slugOrUrl
+          ? (slugOrUrl.split('/').filter(Boolean).pop() || String(l.id)).toLowerCase()
+          : String(slugify(l.title) || l.id).toLowerCase();
+        sessionStorage.setItem(
+          `${PRIMED_LOT_STORAGE_PREFIX}${storageKey}`,
+          JSON.stringify({ data: l, ts: Date.now() })
+        );
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+  },
+
+  /**
+   * Synchronously checks in-memory & sessionStorage for a cached lot (0ms hydration).
+   */
+  getCachedLotSync(id: string | number): LotItem | null {
+    if (!id) return null;
+    const key = String(id).trim();
+    if (!key) return null;
+    const keyLower = key.toLowerCase();
+    const targetSlug = slugify(key);
+
+    if (lotCache.has(key)) return lotCache.get(key)!;
+    if (lotCache.has(keyLower)) return lotCache.get(keyLower)!;
+    if (targetSlug && lotCache.has(targetSlug)) return lotCache.get(targetSlug)!;
+
+    if (typeof window !== 'undefined') {
+      try {
+        const raw =
+          sessionStorage.getItem(`${PRIMED_LOT_STORAGE_PREFIX}${keyLower}`) ||
+          (targetSlug ? sessionStorage.getItem(`${PRIMED_LOT_STORAGE_PREFIX}${targetSlug}`) : null);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.data && Date.now() - Number(parsed.ts || 0) < 5 * 60 * 1000) {
+            indexLotInMemory(parsed.data, [key, keyLower, targetSlug]);
+            return parsed.data as LotItem;
+          }
+        }
+      } catch {
+        // Ignore parse errors
+      }
+    }
+    return null;
+  },
+
+  /**
    * Fetch single product by ID, SKU, model number, or slugified title.
-   * Multi-strategy parallel resolution with instant cache lookup.
+   * Fast-first parallel resolution: resolves the instant the first query matches
+   * instead of blocking on full-catalog limit=1000 downloads.
    */
   async getProductById(id: string | number, categoryHint?: string): Promise<ProductItem | null> {
     if (!id) return null;
@@ -974,45 +1206,13 @@ export const catalogService = {
     };
 
     const cacheProduct = (p: ProductItem) => {
-      productCache.set(key, p);
-      productCache.set(keyLower, p);
-      if (targetSlug) productCache.set(targetSlug, p);
-      productCache.set(String(p.id), p);
-      if (p.sku) {
-        productCache.set(String(p.sku), p);
-        productCache.set(String(p.sku).toLowerCase(), p);
-      }
-      if (p.product_id) {
-        productCache.set(String(p.product_id), p);
-        productCache.set(String(p.product_id).toLowerCase(), p);
-      }
-      if (p.model) {
-        productCache.set(String(p.model).toLowerCase(), p);
-      }
-      const s = slugify(p.title);
-      if (s) productCache.set(s, p);
-      if (p.seo?.slug) {
-        productCache.set(p.seo.slug.toLowerCase().trim(), p);
-        const sSlug = slugify(p.seo.slug);
-        if (sSlug) productCache.set(sSlug, p);
-      }
-      if (p.seo?.h1) {
-        productCache.set(p.seo.h1.toLowerCase().trim(), p);
-        const sH1 = slugify(p.seo.h1);
-        if (sH1) productCache.set(sH1, p);
-      }
-      if (p.seo?.product_title) {
-        productCache.set(p.seo.product_title.toLowerCase().trim(), p);
-        const sPt = slugify(p.seo.product_title);
-        if (sPt) productCache.set(sPt, p);
-      }
+      indexProductInMemory(p, [key, keyLower, targetSlug]);
     };
 
-    // 1. Instant Cache Lookup (only when in-memory cache TTL > 0)
+    // 1. Instant Cache Lookup (in-memory + sessionStorage)
     if (CACHE_TTL_MS > 0) {
-      if (productCache.has(key)) return productCache.get(key)!;
-      if (productCache.has(keyLower)) return productCache.get(keyLower)!;
-      if (targetSlug && productCache.has(targetSlug)) return productCache.get(targetSlug)!;
+      const syncHit = this.getCachedProductSync(key);
+      if (syncHit) return syncHit;
 
       if (allProductsCache && allProductsCache.length > 0) {
         const match = allProductsCache.find(matchesProduct);
@@ -1023,100 +1223,145 @@ export const catalogService = {
       }
     }
 
-    // 2. Multi-tier parallel API execution with in-flight deduplication
+    // 2. Fast-first parallel API execution with in-flight deduplication
     const inFlightKey = `${key}:${categoryHint || ''}`;
     if (pendingProductFetches.has(inFlightKey)) {
       return pendingProductFetches.get(inFlightKey)!;
     }
 
+    const extractFromSearch = (res: ApiResponse): ProductItem | null => {
+      if (res.success && res.data) {
+        const raw = Array.isArray(res.data) ? res.data : (res.data.products || res.data.results || []);
+        const mapped = raw.map(mapApiProductToProductItem);
+        mapped.forEach((item: ProductItem) => indexProductInMemory(item));
+        return mapped.find(matchesProduct) || null;
+      }
+      return null;
+    };
+
     const fetchPromise = (async (): Promise<ProductItem | null> => {
       try {
-        await ensureLiveExchangeRates();
-        const searchPromises: Promise<ProductItem | null>[] = [];
+        // Trigger non-blocking forex rate refresh
+        void ensureLiveExchangeRates();
 
-        // A) Category-scoped fetch if categoryHint is present
-        const cleanCat = categoryHint && categoryHint !== 'All' && categoryHint !== 'all' && categoryHint !== 'general' && categoryHint !== 'item'
-          ? categoryHint.trim()
-          : '';
-        if (cleanCat) {
-          searchPromises.push(
-            this.getProducts({ category: cleanCat, limit: 1000 })
-              .then(catList => catList.find(matchesProduct) || null)
-              .catch(() => null)
-          );
-        }
+        const fastPromises: Promise<ProductItem | null>[] = [];
+        const tokens = key.split(/[-_\s]+/).filter(Boolean);
+        const cleanCat =
+          categoryHint &&
+          categoryHint !== 'All' &&
+          categoryHint !== 'all' &&
+          categoryHint !== 'general' &&
+          categoryHint !== 'item'
+            ? categoryHint.trim()
+            : '';
 
-        // B) Full catalog fetch (loads and caches all products with limit=1000)
-        if (!allProductsCache || allProductsCache.length === 0) {
-          searchPromises.push(
-            this.getProducts({ limit: 1000 })
-              .then(fullList => fullList.find(matchesProduct) || null)
-              .catch(() => null)
-          );
-        }
-
-        // C) Direct keyword search by key (matches product slug, SKU or code)
-        searchPromises.push(
-          apiClient(`/api/products/?search=${encodeURIComponent(key)}`, { silent: true, cacheTtl: CACHE_TTL_MS, staleWhileRevalidate: true })
-            .then(res => {
-              if (res.success && res.data) {
-                const raw = Array.isArray(res.data) ? res.data : (res.data.products || res.data.results || []);
-                const mapped = raw.map(mapApiProductToProductItem);
-                return mapped.find(matchesProduct) || null;
-              }
-              return null;
+        // A) Direct numeric ID lookup if applicable
+        if (/^\d+$/.test(key)) {
+          fastPromises.push(
+            apiClient(`/api/products/${encodeURIComponent(key)}/`, {
+              silent: true,
+              timeout: 4000,
+              cacheTtl: CACHE_TTL_MS,
+              staleWhileRevalidate: true,
             })
+              .then((res) => {
+                if (res.success && res.data) {
+                  const payload = res.data?.product || res.data?.data || res.data;
+                  if (payload && (payload.id || payload.title)) {
+                    return mapApiProductToProductItem(payload, 0);
+                  }
+                }
+                return null;
+              })
+              .catch(() => null)
+          );
+        }
+
+        // B) Direct keyword search by key (fast, small payload)
+        fastPromises.push(
+          apiClient(`/api/products/?search=${encodeURIComponent(key)}&limit=20`, {
+            silent: true,
+            timeout: 4500,
+            cacheTtl: CACHE_TTL_MS,
+            staleWhileRevalidate: true,
+          })
+            .then(extractFromSearch)
             .catch(() => null)
         );
 
-        // D) Targeted keyword searches if key contains tokens or hyphens
-        const tokens = key.split(/[-_\s]+/).filter(Boolean);
-        // If slug has model/part number at the end (e.g. '40206-01gx3')
+        // C) Model/part number suffix search (fast, small payload)
         if (tokens.length >= 2) {
           const lastPart = tokens.slice(-2).join('-');
-          searchPromises.push(
-            apiClient(`/api/products/?search=${encodeURIComponent(lastPart)}`, { silent: true, cacheTtl: CACHE_TTL_MS, staleWhileRevalidate: true })
-              .then(res => {
-                if (res.success && res.data) {
-                  const raw = Array.isArray(res.data) ? res.data : (res.data.products || res.data.results || []);
-                  const mapped = raw.map(mapApiProductToProductItem);
-                  return mapped.find(matchesProduct) || null;
-                }
-                return null;
-              })
+          fastPromises.push(
+            apiClient(`/api/products/?search=${encodeURIComponent(lastPart)}&limit=20`, {
+              silent: true,
+              timeout: 4500,
+              cacheTtl: CACHE_TTL_MS,
+              staleWhileRevalidate: true,
+            })
+              .then(extractFromSearch)
               .catch(() => null)
           );
         }
-        // Also try brand / first token
+
+        // D) Category-scoped fetch with moderate limit (much faster than limit=1000)
+        if (cleanCat) {
+          fastPromises.push(
+            this.getProducts({ category: cleanCat, limit: 120 })
+              .then((catList) => catList.find(matchesProduct) || null)
+              .catch(() => null)
+          );
+        }
+
+        // Resolve IMMEDIATELY as soon as the fastest matching query returns
+        const fastMatch = await resolveFirstMatch(fastPromises);
+        if (fastMatch) {
+          cacheProduct(fastMatch);
+          return fastMatch;
+        }
+
+        // Tier 2 Fallback: only executed if all fast queries missed
+        const fallbackPromises: Promise<ProductItem | null>[] = [];
         if (tokens.length >= 1 && tokens[0].length >= 3) {
-          searchPromises.push(
-            apiClient(`/api/products/?search=${encodeURIComponent(tokens[0])}`, { silent: true, cacheTtl: CACHE_TTL_MS, staleWhileRevalidate: true })
-              .then(res => {
-                if (res.success && res.data) {
-                  const raw = Array.isArray(res.data) ? res.data : (res.data.products || res.data.results || []);
-                  const mapped = raw.map(mapApiProductToProductItem);
-                  return mapped.find(matchesProduct) || null;
-                }
-                return null;
-              })
+          fallbackPromises.push(
+            apiClient(`/api/products/?search=${encodeURIComponent(tokens[0])}&limit=40`, {
+              silent: true,
+              timeout: 5000,
+              cacheTtl: CACHE_TTL_MS,
+              staleWhileRevalidate: true,
+            })
+              .then(extractFromSearch)
               .catch(() => null)
           );
         }
 
-        const settled = await Promise.allSettled(searchPromises);
-        for (const r of settled) {
-          if (r.status === 'fulfilled' && r.value) {
-            cacheProduct(r.value);
-            return r.value;
-          }
+        if (cleanCat) {
+          fallbackPromises.push(
+            this.getProducts({ category: cleanCat, limit: 500 })
+              .then((catList) => catList.find(matchesProduct) || null)
+              .catch(() => null)
+          );
         }
 
-        // Final check in allProductsCache (in case another parallel query finished)
+        if (!allProductsCache || allProductsCache.length === 0) {
+          fallbackPromises.push(
+            this.getProducts({ limit: 500 })
+              .then((fullList) => fullList.find(matchesProduct) || null)
+              .catch(() => null)
+          );
+        }
+
+        const fallbackMatch = await resolveFirstMatch(fallbackPromises);
+        if (fallbackMatch) {
+          cacheProduct(fallbackMatch);
+          return fallbackMatch;
+        }
+
         if (allProductsCache && allProductsCache.length > 0) {
-          const fallbackMatch = allProductsCache.find(matchesProduct);
-          if (fallbackMatch) {
-            cacheProduct(fallbackMatch);
-            return fallbackMatch;
+          const finalMatch = allProductsCache.find(matchesProduct);
+          if (finalMatch) {
+            cacheProduct(finalMatch);
+            return finalMatch;
           }
         }
       } catch (err) {
@@ -1133,35 +1378,31 @@ export const catalogService = {
   },
 
   /**
-   * Fetch single lot by ID, lot_id, or slugified title
-   * Optimized with instant in-memory cache and parallel execution.
+   * Fetch single lot by ID, lot_id, or slugified title.
+   * Fast-first parallel execution: resolves immediately on first match.
    */
   async getLotById(id: string | number): Promise<LotItem | null> {
     if (!id) return null;
-    const key = String(id);
-    const keyLower = key.toLowerCase().trim();
+    const key = String(id).trim();
+    const keyLower = key.toLowerCase();
     const targetSlug = slugify(key);
 
-    // 1. Instant Cache Lookup (only when in-memory cache TTL > 0)
+    const matchesLot = (l: LotItem): boolean =>
+      String(l.id).toLowerCase() === keyLower ||
+      String(l.lot_number || '').toLowerCase() === keyLower ||
+      (Boolean(targetSlug) && slugify(l.title) === targetSlug) ||
+      l.title.toLowerCase().trim() === keyLower ||
+      encodeURIComponent(l.title) === key;
+
+    // 1. Instant Cache Lookup (in-memory + sessionStorage)
     if (CACHE_TTL_MS > 0) {
-      if (lotCache.has(key)) {
-        return lotCache.get(key)!;
-      }
-      if (targetSlug && lotCache.has(targetSlug)) {
-        return lotCache.get(targetSlug)!;
-      }
+      const syncHit = this.getCachedLotSync(key);
+      if (syncHit) return syncHit;
+
       if (allLotsCache) {
-        const match = allLotsCache.find(
-          (l) =>
-            String(l.id) === key ||
-            String(l.lot_number || '').toLowerCase() === keyLower ||
-            (targetSlug && slugify(l.title) === targetSlug) ||
-            l.title.toLowerCase().trim() === keyLower ||
-            encodeURIComponent(l.title) === key
-        );
+        const match = allLotsCache.find(matchesLot);
         if (match) {
-          lotCache.set(key, match);
-          if (targetSlug) lotCache.set(targetSlug, match);
+          indexLotInMemory(match, [key, keyLower, targetSlug]);
           return match;
         }
       }
@@ -1174,39 +1415,48 @@ export const catalogService = {
 
     const fetchPromise = (async (): Promise<LotItem | null> => {
       try {
-        await ensureLiveExchangeRates();
+        // Non-blocking forex rate refresh
+        void ensureLiveExchangeRates();
+
         const isNumericId = /^\d+$/.test(key);
         const isLotNum = /^lot-?\d+/i.test(key);
-        const [singleRes, listRes] = await Promise.allSettled([
-          (isNumericId || isLotNum) ? apiClient(`/api/lots/${id}/`, { silent: true, cacheTtl: CACHE_TTL_MS, staleWhileRevalidate: true }) : Promise.resolve(null),
-          this.getLots()
-        ]);
+        const lotPromises: Promise<LotItem | null>[] = [];
 
-        if (singleRes.status === 'fulfilled' && singleRes.value && singleRes.value.success) {
-          const payload = singleRes.value.data?.lot || singleRes.value.data?.data || singleRes.value.data;
-          if (payload) {
-            const mapped = mapApiLotToLotItem(payload, 0);
-            lotCache.set(key, mapped);
-            if (mapped.lot_number) lotCache.set(String(mapped.lot_number), mapped);
-            if (targetSlug) lotCache.set(targetSlug, mapped);
-            return mapped;
-          }
+        if (isNumericId || isLotNum) {
+          lotPromises.push(
+            apiClient(`/api/lots/${encodeURIComponent(key)}/`, {
+              silent: true,
+              timeout: 4500,
+              cacheTtl: CACHE_TTL_MS,
+              staleWhileRevalidate: true,
+            })
+              .then((res) => {
+                if (res.success && res.data) {
+                  const payload = res.data?.lot || res.data?.data || res.data;
+                  if (payload) {
+                    const mapped = mapApiLotToLotItem(payload, 0);
+                    indexLotInMemory(mapped, [key, keyLower, targetSlug]);
+                    return mapped;
+                  }
+                }
+                return null;
+              })
+              .catch(() => null)
+          );
         }
 
-        const list = listRes.status === 'fulfilled' && Array.isArray(listRes.value) ? listRes.value : (allLotsCache || []);
-        const match = list.find(
-          (l) =>
-            String(l.id).toLowerCase() === keyLower ||
-            String(l.lot_number || '').toLowerCase() === keyLower ||
-            (targetSlug && slugify(l.title) === targetSlug) ||
-            l.title.toLowerCase().trim() === keyLower ||
-            encodeURIComponent(l.title) === key
+        lotPromises.push(
+          this.getLots({ limit: 48 })
+            .then((list) => {
+              const found = list.find(matchesLot) || null;
+              if (found) indexLotInMemory(found, [key, keyLower, targetSlug]);
+              return found;
+            })
+            .catch(() => null)
         );
-        if (match) {
-          lotCache.set(key, match);
-          if (targetSlug) lotCache.set(targetSlug, match);
-          return match;
-        }
+
+        const match = await resolveFirstMatch(lotPromises);
+        if (match) return match;
       } catch (err) {
         console.warn(`[catalogService] Error fetching lot ${id}:`, err);
       }

@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { cache } from 'react';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import LotDetailWidget from '../../../../widgets/LotDetailWidget';
-import { getPageMetadata } from '../../../../services/pageSeoService';
 import { catalogService } from '../../../../services/catalogService';
 
-export const revalidate = 60;
+export const revalidate = 300;
+
+const getLotCached = cache(async (lotId: string) => {
+  return catalogService.getLotById(lotId);
+});
 
 interface PageProps {
   params: Promise<{
@@ -39,7 +42,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   };
 
   try {
-    const fetchedLot = await catalogService.getLotById(lot);
+    const fetchedLot = await getLotCached(lot);
     if (fetchedLot) {
       const lotTitle = fetchedLot.title || readableTitle;
       return {
@@ -79,8 +82,8 @@ export default async function LotDetailPage(props: PageProps) {
   const { lot } = await props.params;
   const lotIdentifier = decodeURIComponent(lot || '');
 
-  // Server-side fetch: ensures complete HTML in initial render for Googlebot
-  const initialLot = await catalogService.getLotById(lotIdentifier);
+  // Server-side fetch (deduplicated with generateMetadata via React.cache)
+  const initialLot = await getLotCached(lotIdentifier);
 
   // Permanently unavailable or invalid lots return HTTP 404 (prevents Soft 404s)
   if (!initialLot) {

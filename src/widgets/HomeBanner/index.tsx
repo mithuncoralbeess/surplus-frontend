@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import Image from 'next/image';
 import {
   Search,
@@ -219,20 +220,20 @@ const HomeBanner = () => {
 
             {/* Action Buttons Row */}
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <button
-                onClick={() => router.push('/browse')}
+              <Link
+                href="/browse"
                 className="btn btn-primary"
               >
                 {t('hero.ctaBuy', 'Browse Inventory')}
                 <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-              </button>
+              </Link>
 
-              <button
-                onClick={() => router.push('/sell')}
+              <Link
+                href="/sell"
                 className="btn btn-secondary"
               >
                 {t('hero.ctaSell', 'Sell Inventory')}
-              </button>
+              </Link>
             </div>
 
             {/* Micro Trust & Assurance Strip */}

@@ -70,37 +70,37 @@ export async function ensureLiveExchangeRates(): Promise<Record<string, number>>
     return globalExchangeRates;
   }
 
-  if (inFlightRatesFetch) {
-    return inFlightRatesFetch;
+  if (!inFlightRatesFetch) {
+    inFlightRatesFetch = (async () => {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller
+        ? setTimeout(() => controller.abort(), isBrowser ? 2500 : 1000)
+        : null;
+
+      try {
+        const response = await fetch('https://open.er-api.com/v6/latest/USD', {
+          signal: controller?.signal,
+          ...(isBrowser ? {} : ({ next: { revalidate: 3600 } } as any)),
+        });
+        if (response.ok) {
+          const data = await response.json();
+          if (data && data.rates && typeof data.rates === 'object') {
+            updateGlobalExchangeRates(data.rates);
+          }
+        }
+      } catch {
+        // Keep existing rates if external forex API is unreachable or timed out
+      } finally {
+        if (timer) clearTimeout(timer);
+        inFlightRatesFetch = null;
+      }
+      return globalExchangeRates;
+    })();
   }
 
-  inFlightRatesFetch = (async () => {
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = controller
-      ? setTimeout(() => controller.abort(), isBrowser ? 3500 : 1500)
-      : null;
-
-    try {
-      const response = await fetch('https://open.er-api.com/v6/latest/USD', {
-        signal: controller?.signal,
-        ...(isBrowser ? {} : ({ next: { revalidate: 3600 } } as any)),
-      });
-      if (response.ok) {
-        const data = await response.json();
-        if (data && data.rates && typeof data.rates === 'object') {
-          updateGlobalExchangeRates(data.rates);
-        }
-      }
-    } catch {
-      // Keep existing rates if external forex API is unreachable or timed out
-    } finally {
-      if (timer) clearTimeout(timer);
-      inFlightRatesFetch = null;
-    }
-    return globalExchangeRates;
-  })();
-
-  return inFlightRatesFetch;
+  // Never block SSR or catalog requests waiting on external forex API:
+  // return current cached/default rates immediately while live rates refresh in the background.
+  return globalExchangeRates;
 }
 
 /**

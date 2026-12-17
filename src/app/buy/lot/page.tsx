@@ -3,6 +3,10 @@ import { Metadata } from 'next';
 import CommonBanner from '../../../widgets/CommonBanner';
 import BuyFeaturedLots from '../../../widgets/BuyFeaturedLots';
 import { BreadcrumbJsonLd } from '../../../components/StructuredData';
+import { fetchWithFailover } from '../../../lib/loadBalancer';
+import { mapApiLotToLotItem, LotItem } from '../../../services/catalogService';
+
+export const revalidate = 120;
 
 export const metadata: Metadata = {
   title: 'Wholesale Lots & Liquidation Pallets',
@@ -20,7 +24,48 @@ export const metadata: Metadata = {
   },
 };
 
-export default function BuyLotPage() {
+async function getInitialLots(): Promise<LotItem[]> {
+  try {
+    const { response } = await fetchWithFailover('/api/lots/?limit=18', {
+      next: { revalidate: 120 },
+      timeoutMs: 1500,
+      maxRetries: 0,
+    });
+    if (!response.ok) return [];
+    const json = await response.json();
+    const raw = Array.isArray(json) ? json : json?.lots || json?.results || json?.data || [];
+    return raw.map(mapApiLotToLotItem);
+  } catch {
+    return [];
+  }
+}
+
+function LotsGridFallback() {
+  return (
+    <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl py-10">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        {Array.from({ length: 6 }).map((_, idx) => (
+          <div key={idx} className="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-xs animate-pulse">
+            <div className="aspect-[3/2] bg-gray-200" />
+            <div className="p-4 space-y-3">
+              <div className="h-3 bg-gray-200 rounded w-24" />
+              <div className="h-4 bg-gray-200 rounded w-3/4" />
+              <div className="h-6 bg-gray-200 rounded w-1/3" />
+              <div className="grid grid-cols-2 gap-2 pt-2">
+                <div className="h-9 bg-gray-200 rounded-xl" />
+                <div className="h-9 bg-gray-200 rounded-xl" />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default async function BuyLotPage() {
+  const initialLots = await getInitialLots();
+
   return (
     <main className="min-h-screen bg-[#f8fafc] flex flex-col w-full">
       <BreadcrumbJsonLd
@@ -41,10 +86,9 @@ export default function BuyLotPage() {
         ]}
       />
 
-      <Suspense fallback={<div className="p-12 text-center text-slate-500 font-medium">Loading wholesale lots catalog...</div>}>
-        <BuyFeaturedLots defaultMode="lot" />
+      <Suspense fallback={<LotsGridFallback />}>
+        <BuyFeaturedLots defaultMode="lot" initialLots={initialLots} />
       </Suspense>
     </main>
   );
 }
-

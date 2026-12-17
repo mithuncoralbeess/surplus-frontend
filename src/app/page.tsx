@@ -57,8 +57,11 @@ async function getHomepageInitialData(): Promise<{
   initialLots: LotItem[];
 }> {
   try {
+    // Non-blocking live forex refresh so homepage SSR never waits on external currency API
+    void ensureLiveExchangeRates();
+
     const [prodRes, lotRes] = await Promise.allSettled([
-      fetchWithFailover("/api/products/?limit=32", {
+      fetchWithFailover("/api/products/?limit=16", {
         next: { revalidate: 60 },
         timeoutMs: 1500,
         maxRetries: 0,
@@ -68,7 +71,6 @@ async function getHomepageInitialData(): Promise<{
         timeoutMs: 1500,
         maxRetries: 0,
       }),
-      ensureLiveExchangeRates(),
     ]);
 
     let initialProducts: ProductItem[] = [];

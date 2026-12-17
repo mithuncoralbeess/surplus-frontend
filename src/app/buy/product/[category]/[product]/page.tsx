@@ -1,10 +1,14 @@
-import React from 'react';
+import React, { cache } from 'react';
 import { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import ProductDetailWidget from '../../../../../widgets/ProductDetailWidget';
 import { catalogService } from '../../../../../services/catalogService';
 
-export const revalidate = 60;
+export const revalidate = 300;
+
+const getProductCached = cache(async (productId: string, categoryId: string) => {
+  return catalogService.getProductById(productId, categoryId);
+});
 
 interface PageProps {
   params: Promise<{
@@ -46,7 +50,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   };
 
   try {
-    const fetchedProduct = await catalogService.getProductById(productIdentifier, categoryIdentifier);
+    const fetchedProduct = await getProductCached(productIdentifier, categoryIdentifier);
     if (fetchedProduct) {
       const seo = fetchedProduct.seo;
       const prodTitle = seo?.h1 || seo?.product_title || fetchedProduct.title || readableTitle;
@@ -95,8 +99,8 @@ export default async function ProductDetailPage(props: PageProps) {
   const productIdentifier = decodeURIComponent(product || '');
   const categoryIdentifier = decodeURIComponent(category || '');
 
-  // Server-side fetch: guarantees complete HTML in initial render for Googlebot
-  const initialProduct = await catalogService.getProductById(productIdentifier, categoryIdentifier);
+  // Server-side fetch (deduplicated with generateMetadata via React.cache)
+  const initialProduct = await getProductCached(productIdentifier, categoryIdentifier);
 
   // Permanently unavailable or invalid products return HTTP 404 (eliminates Soft 404s)
   if (!initialProduct) {

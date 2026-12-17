@@ -4,8 +4,31 @@ import { notFound } from 'next/navigation';
 import CommonBanner from "../../../widgets/CommonBanner";
 import CategoryDetailWidget from "../../../widgets/CategoryDetailWidget";
 import { BreadcrumbJsonLd } from '../../../components/StructuredData';
+import { fetchWithFailover } from '../../../lib/loadBalancer';
+import { mapApiProductToProductItem, ProductItem } from '../../../services/catalogService';
 
 export const revalidate = 300;
+
+async function getInitialCategoryProducts(categoryTitle: string): Promise<ProductItem[]> {
+  try {
+    const { response } = await fetchWithFailover(
+      `/api/products/?category=${encodeURIComponent(categoryTitle)}&limit=24`,
+      {
+        next: { revalidate: 300 },
+        timeoutMs: 1500,
+        maxRetries: 0,
+      }
+    );
+    if (!response.ok) return [];
+    const json = await response.json();
+    const raw = Array.isArray(json) ? json : json?.products || json?.results || json?.data || [];
+    return raw
+      .filter((item: any) => item.type !== 'lot' && !item.is_lot)
+      .map(mapApiProductToProductItem);
+  } catch {
+    return [];
+  }
+}
 
 interface PageProps {
   params: Promise<{ category: string }>;
@@ -52,6 +75,7 @@ export default async function BuyCategoryPage(props: PageProps) {
   }
 
   const readableTitle = categorySlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  const initialProducts = await getInitialCategoryProducts(readableTitle);
 
   return (
     <main className="flex min-h-screen flex-col items-center w-full">
@@ -71,7 +95,7 @@ export default async function BuyCategoryPage(props: PageProps) {
           { label: readableTitle }
         ]}
       />
-      <CategoryDetailWidget categorySlug={categorySlug} />
+      <CategoryDetailWidget categorySlug={categorySlug} initialProducts={initialProducts} />
     </main>
   );
 }

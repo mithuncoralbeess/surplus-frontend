@@ -191,10 +191,11 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
             />
           ))
         ) : lots.length > 0 ? (
-          lots.map((lot) => (
+          lots.map((lot, idx) => (
             <LotCard
               key={lot.id}
               {...lot}
+              priority={idx < 3}
               isLoading={false}
             />
           ))

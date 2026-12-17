@@ -3,6 +3,7 @@
 import { ReactNode, useEffect, useRef, Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { scrollToTop, scrollToHashOrTop } from "../../lib/scroll";
+import { isSlowNetwork } from "../../lib/network";
 
 /**
  * Route Scroll Watcher:
@@ -73,7 +74,7 @@ export default function LenisProvider({ children }: { children: ReactNode }) {
 
     window.addEventListener('submit', handleGlobalFormSubmit, true);
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || isSlowNetwork()) {
       return () => {
         window.removeEventListener('submit', handleGlobalFormSubmit, true);
       };

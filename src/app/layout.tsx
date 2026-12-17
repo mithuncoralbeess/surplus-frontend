@@ -104,12 +104,31 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const apiPreconnect = (
+    process.env.NEXT_PUBLIC_API_URL ||
+    process.env.NEXT_PUBLIC_BACKEND_URL ||
+    process.env.BACKEND_API_URL ||
+    ''
+  )
+    .trim()
+    .replace(/\/$/, '');
+
   return (
     <html
       lang="en"
       className={`${inter.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        {apiPreconnect && (
+          <>
+            <link rel="preconnect" href={apiPreconnect} crossOrigin="anonymous" />
+            <link rel="dns-prefetch" href={apiPreconnect} />
+          </>
+        )}
+        <link rel="dns-prefetch" href="https://images.unsplash.com" />
+        <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="anonymous" />
+      </head>
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         {/* Google Tag Manager (noscript) */}
         <noscript>

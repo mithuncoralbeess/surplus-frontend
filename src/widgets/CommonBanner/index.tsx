@@ -1,10 +1,10 @@
 "use client";
 
 import React from 'react';
-import Image from 'next/image';
 import { motion } from '../../lib/motion';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
+import AdaptiveImage from '../../components/AdaptiveImage';
 
 export interface CommonBannerProps {
   title: string;
@@ -29,12 +29,14 @@ const CommonBanner: React.FC<CommonBannerProps> = ({
       <div className="absolute inset-0 z-0">
         <div className="absolute inset-0 bg-gradient-to-r from-[#0d2a1f]/95 via-[#0d2a1f]/85 to-transparent z-10"></div>
         {image && image.trim() !== '' && (
-          <Image 
+          <AdaptiveImage 
             src={image} 
             alt={title || "Banner background"} 
+            variant="banner"
             fill
             sizes="100vw"
             priority
+            showBlurPlaceholder={false}
             className="object-cover opacity-50 mix-blend-luminosity"
           />
         )}

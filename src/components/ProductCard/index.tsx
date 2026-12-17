@@ -1,10 +1,15 @@
-import React, { useState } from 'react';
-import Image from 'next/image';
+"use client";
+
+import React, { useState, useRef, useCallback } from 'react';
 import Link from 'next/link';
-import { ShieldCheck, Tag, CheckCircle2, Package, MapPin } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ShieldCheck, CheckCircle2, Package } from 'lucide-react';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useCart } from '../../context/CartContext';
 import { createProductUrl } from '../../lib/slugs';
+import { catalogService, ProductItem } from '../../services/catalogService';
+import { useNetworkQuality } from '../../hooks/useNetworkQuality';
+import AdaptiveImage from '../AdaptiveImage';
 
 export interface ProductCardProps {
   id?: string | number;
@@ -59,10 +64,13 @@ const ProductCard: React.FC<ProductCardProps> = ({
   country,
   ...rest
 }) => {
+  const router = useRouter();
+  const { isSlow } = useNetworkQuality();
   const { formatPrice, convertToUsd } = useCurrency();
   const { addToCart, isInCart } = useCart();
   const [isRfqAdded, setIsRfqAdded] = useState(false);
   const [imageError, setImageError] = useState(false);
+  const prefetchedRef = useRef(false);
 
   const inCart = id ? isInCart(id) : false;
   const effectiveMoq = Math.max(1, Number(moq || 1));
@@ -229,18 +237,69 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const cardTitle = (rest as any)?.seo?.h1 || (rest as any)?.seo?.product_title || title;
   const productLink = (rest as any)?.seo?.url || (rest as any)?.url || createProductUrl(categoryText, cardTitle || sku || id, sku || id);
 
+  const primeProductData = useCallback(() => {
+    if (!id && !sku && !title) return;
+    catalogService.primeProduct(
+      {
+        ...rest,
+        id: id ?? sku ?? title,
+        sku,
+        image,
+        category: categoryText,
+        title,
+        moq: effectiveMoq,
+        estQty,
+        price,
+        originalPrice,
+        offer,
+        currency,
+        isCertified,
+        isNew,
+        location,
+        inventory_location,
+        inventory_country,
+        inventory_city,
+        country,
+      } as ProductItem,
+      productLink
+    );
+  }, [
+    id, sku, image, categoryText, title, effectiveMoq, estQty, price,
+    originalPrice, offer, currency, isCertified, isNew, location,
+    inventory_location, inventory_country, inventory_city, country,
+    productLink, rest,
+  ]);
+
+  const handleIntentPrefetch = useCallback(() => {
+    primeProductData();
+    if (!prefetchedRef.current && !isSlow && productLink) {
+      prefetchedRef.current = true;
+      try {
+        router.prefetch(productLink);
+      } catch {
+        // Ignore prefetch errors
+      }
+    }
+  }, [primeProductData, isSlow, productLink, router]);
+
   return (
-    <div className="group relative flex flex-col bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow h-full">
+    <div
+      onPointerEnter={handleIntentPrefetch}
+      className="group relative flex flex-col bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow h-full"
+    >
 
       {/* Image Container */}
       <Link
         href={productLink}
+        prefetch={isSlow ? false : undefined}
+        onClick={primeProductData}
         className="relative aspect-[3/2] w-full bg-gray-50 overflow-hidden cursor-pointer block"
       >
         {image && !imageError ? (
-          <Image
+          <AdaptiveImage
             src={image}
             alt={cardTitle}
+            variant="card"
             fill
             priority={priority}
             sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 280px"
@@ -291,7 +350,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
         </div>
 
         {/* Title */}
-        <Link href={productLink}>
+        <Link href={productLink} prefetch={isSlow ? false : undefined} onClick={primeProductData}>
           <div className="font-bold !text-black text-black text-sm sm:text-[15px] leading-snug mb-3 line-clamp-2 min-h-[42px] cursor-pointer hover:text-[#0f7a61] transition-colors">
             {cardTitle}
           </div>
@@ -334,6 +393,8 @@ const ProductCard: React.FC<ProductCardProps> = ({
         <div className="grid grid-cols-2 gap-2 mt-auto">
           <Link
             href={productLink}
+            prefetch={isSlow ? false : undefined}
+            onClick={primeProductData}
             className="border border-slate-300 bg-white text-slate-800 font-bold py-2.5 px-0 text-xs sm:text-sm w-full rounded-xl flex items-center justify-center cursor-pointer hover:bg-slate-50 transition-colors"
           >
             View Details
@@ -373,5 +434,5 @@ const ProductCard: React.FC<ProductCardProps> = ({
   );
 };
 
-export default ProductCard;
+export default React.memo(ProductCard);
 

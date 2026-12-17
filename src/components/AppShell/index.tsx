@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import { useSession } from 'next-auth/react';
 import Header from '../../widgets/Header';
 import Footer from '../Footer';
+import NavigationProgress from '../NavigationProgress';
 import { apiClient } from '../../services/apiClient';
 import { useCart } from '../../context/CartContext';
 import { useNotifications } from '../../context/NotificationContext';
@@ -217,6 +218,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   // Normal live website
   return (
     <>
+      <NavigationProgress />
       <Header />
       <div className="flex-1 w-full">{children}</div>
       <Footer />
