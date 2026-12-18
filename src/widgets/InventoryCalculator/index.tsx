@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import CommonBanner from '../CommonBanner';
+import Accordion, { AccordionItemData } from '../../components/Accordion';
+import { FaqJsonLd } from '../../components/StructuredData';
 import { 
   Calculator, 
   RotateCcw, 
@@ -19,6 +21,47 @@ import { motion } from '../../lib/motion';
 const CURRENCIES = [
   { code: "USD", symbol: "$" }
 ];
+
+const INVENTORY_AGING_FAQS: { question: string; answer: string }[] = [
+  {
+    question: "How to calculate cost of finished goods inventory?",
+    answer:
+      "Add direct materials, labor, and manufacturing overhead for completed items that remain unsold.",
+  },
+  {
+    question: "How to calculate slow moving inventory?",
+    answer:
+      "Review inventory days calculation and identify items with limited sales over a defined time period.",
+  },
+  {
+    question: "How to calculate average inventory?",
+    answer:
+      "Add beginning and ending inventory values, then divide by two to calculate the average inventory.",
+  },
+  {
+    question: "How to calculate ending inventory?",
+    answer:
+      "Ending inventory equals beginning inventory plus purchases minus cost of goods sold.",
+  },
+  {
+    question: "How do you calculate inventory turnover?",
+    answer:
+      "Divide the cost of goods sold by the average inventory to measure sales efficiency.",
+  },
+  {
+    question: "How to calculate inventory aging?",
+    answer:
+      "Measure the number of days each item remains in stock and group them into age ranges using inventory aging calculation methods.",
+  },
+];
+
+const INVENTORY_AGING_ACCORDION_ITEMS: AccordionItemData[] = INVENTORY_AGING_FAQS.map(
+  (faq, index) => ({
+    id: `inv-aging-faq-${index}`,
+    question: faq.question,
+    answer: faq.answer,
+  })
+);
 
 export default function InventoryCalculatorWidget() {
   const [currency, setCurrency] = useState("USD");
@@ -339,6 +382,110 @@ export default function InventoryCalculatorWidget() {
 
             </div>
 
+          </div>
+
+          {/* Editorial Content & FAQs */}
+          <div className="space-y-8 pt-4">
+            <FaqJsonLd faqs={INVENTORY_AGING_FAQS} />
+
+            {/* Intro & Guide Sections */}
+            <article className="bg-white rounded-3xl p-6 sm:p-8 md:p-10 border border-gray-200/90 shadow-xs space-y-8">
+              <section className="space-y-3">
+                <h2 className="!text-xl sm:!text-2xl font-extrabold !text-black text-black tracking-tight leading-snug">
+                  Inventory Aging Calculator for Surplus Inventory
+                </h2>
+                <p className="text-sm sm:text-base text-gray-600 leading-relaxed font-normal">
+                  An inventory aging calculator is what businesses need today to avoid stock sitting idle. This way, they can manage their excess stock easily by understanding how long products remain unsold. By tracking inventory days, identifying slow-moving goods, and estimating value loss over time, companies can control holding costs and plan on-time resale. Surplus Market introduces an exclusive Inventory Aging Calculator to support accurate inventory aging calculation, alongside helping buyers and sellers act on reliable data instead of assumptions.
+                </p>
+              </section>
+
+              <section className="space-y-3 pt-6 border-t border-gray-100">
+                <h2 className="!text-xl sm:!text-2xl font-extrabold !text-black text-black tracking-tight leading-snug">
+                  Make Data-Driven Surplus Buying and Selling Decisions
+                </h2>
+                <p className="text-sm sm:text-base text-gray-600 leading-relaxed font-normal">
+                  Smart surplus decisions have no place for assumptions, as they rely more on visibility. With an Inventory aging calculator, businesses can evaluate stock age, movement patterns, and potential resale value before committing capital. Inventory aging calculation highlights products that lock up cash and storage space. This insight supports better pricing, faster liquidation, and improved inventory days calculation.{' '}
+                  <Link href="/buy" className="text-[#0a5c48] font-semibold hover:underline">
+                    Surplus inventory buyers
+                  </Link>{' '}
+                  seeking bulk stock often review aging data through platforms and assess resale viability and risk before closing deals.
+                </p>
+              </section>
+
+              <section className="space-y-3 pt-6 border-t border-gray-100">
+                <h2 className="!text-xl sm:!text-2xl font-extrabold !text-black text-black tracking-tight leading-snug">
+                  What Is an Inventory Aging Calculator?
+                </h2>
+                <p className="text-sm sm:text-base text-gray-600 leading-relaxed font-normal">
+                  Unlike basic inventory tools, an Inventory aging calculator focuses on time-based analysis of stocks. It organizes stock into age brackets, helping teams calculate the average age of inventory and track how long items remain unsold. This method strengthens inventory calculation methods used by finance and operations teams. Accurate inventory aging calculation also supports inventory cost calculation and valuation. This data-driven approach improves reporting clarity and helps businesses make informed inventory decisions when they choose to{' '}
+                  <Link href="/" className="text-[#0a5c48] font-semibold hover:underline">
+                    buy &amp; sell excess inventory &amp; overstock items
+                  </Link>
+                  .
+                </p>
+              </section>
+
+              <section className="space-y-3 pt-6 border-t border-gray-100">
+                <h2 className="!text-xl sm:!text-2xl font-extrabold !text-black text-black tracking-tight leading-snug">
+                  How to Calculate Inventory Aging
+                </h2>
+                <p className="text-sm sm:text-base text-gray-600 leading-relaxed font-normal">
+                  Inventory aging starts with purchase or production dates for each item. By comparing these dates with the current date, businesses calculate the inventory days for every product. Items are then grouped into defined age ranges for analysis. Applying inventory calculation formulas helps calculate average age of inventory and identify slow-moving stock. An Inventory aging calculator automates this workflow and reduces manual effort. Companies that sell or{' '}
+                  <Link href="/qatar" className="text-[#0a5c48] font-semibold hover:underline">
+                    buy excess inventory in Qatar
+                  </Link>
+                  &rsquo;s regional markets often rely on aging data to align pricing with demand.
+                </p>
+              </section>
+
+              <section className="space-y-3 pt-6 border-t border-gray-100">
+                <h2 className="!text-xl sm:!text-2xl font-extrabold !text-black text-black tracking-tight leading-snug">
+                  Why Inventory Aging Matters for Surplus Stock
+                </h2>
+                <p className="text-sm sm:text-base text-gray-600 leading-relaxed font-normal">
+                  Stock that remains unsold for long periods carries hidden costs. Inventory aging calculation exposes risks such as depreciation, storage expense, and reduced liquidity, while allowing businesses to act early by reselling, discounting, or liquidating aging items. This approach improves inventory turnover and supports accurate inventory calculation. Understanding inventory age helps businesses stay responsive to market shifts when they sell or{' '}
+                  <Link href="/saudi-arabia" className="text-[#0a5c48] font-semibold hover:underline">
+                    buy excess inventory in Saudi Arabia
+                  </Link>
+                  , the UAE, Qatar, and other competitive resale environments.
+                </p>
+              </section>
+
+              <section className="space-y-3 pt-6 border-t border-gray-100">
+                <h2 className="!text-xl sm:!text-2xl font-extrabold !text-black text-black tracking-tight leading-snug">
+                  Benefits of Using Surplus Market&rsquo;s Inventory Aging Calculator
+                </h2>
+                <p className="text-sm sm:text-base text-gray-600 leading-relaxed font-normal">
+                  Clear insights drive better outcomes for businesses when it comes to trading idle stock. Surplus Market&rsquo;s simple checklist helps to calculate inventory age efficiently while tracking aging trends in real time. Businesses can calculate average inventory, monitor inventory cost calculation, and spot slow-moving goods without complex spreadsheets. The tool supports stronger inventory calculation methods and faster decisions. Companies that operate in this market and want to{' '}
+                  <Link href="/uae" className="text-[#0a5c48] font-semibold hover:underline">
+                    buy and sell excess inventory in UAE
+                  </Link>{' '}
+                  use these insights to manage surplus stock more effectively.
+                </p>
+              </section>
+
+              <section className="space-y-3 pt-6 border-t border-gray-100">
+                <h2 className="!text-xl sm:!text-2xl font-extrabold !text-black text-black tracking-tight leading-snug">
+                  Who Should Use This Inventory Calculator?
+                </h2>
+                <p className="text-sm sm:text-base text-gray-600 leading-relaxed font-normal">
+                  Any organization handling bulk inventory can benefit from structured aging analysis. Manufacturers use it to track finished goods inventory, distributors apply it to monitor turnover, and wholesalers rely on it to identify slow-moving inventory. Finance teams use inventory calculation formulas for reporting, while procurement teams use aging data for sourcing decisions. An Inventory aging calculator supports accurate inventory aging calculation across the surplus supply chain.
+                </p>
+              </section>
+            </article>
+
+            {/* FAQs Section */}
+            <section className="bg-white rounded-3xl p-6 sm:p-8 md:p-10 border border-gray-200/90 shadow-xs space-y-6">
+              <div>
+                <h2 className="!text-xl sm:!text-2xl font-extrabold !text-black text-black tracking-tight">
+                  FAQs
+                </h2>
+              </div>
+              <Accordion
+                items={INVENTORY_AGING_ACCORDION_ITEMS}
+                defaultOpenIndex={0}
+              />
+            </section>
           </div>
 
           {/* Bottom CTA Banner */}
