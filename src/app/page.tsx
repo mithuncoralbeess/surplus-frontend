@@ -117,7 +117,7 @@ export default async function Home() {
   const { initialProducts, initialLots } = await getHomepageInitialData();
 
   return (
-    <main className="flex min-h-screen flex-col items-center w-full overflow-x-hidden">
+    <main className="flex min-h-screen flex-col items-center w-full overflow-x-clip">
       <HomeBanner />
       <CuratedProducts initialProducts={initialProducts} />
       <PromoBanner />

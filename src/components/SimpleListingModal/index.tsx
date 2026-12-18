@@ -661,9 +661,6 @@ export default function SimpleListingModal({ isOpen, onClose }: SimpleListingMod
       setIsSuccess(false);
       setSubmitError('');
 
-      const prevBodyOverflow = document.body.style.overflow;
-      const prevHtmlOverflow = document.documentElement.style.overflow;
-
       document.body.style.overflow = 'hidden';
       document.documentElement.style.overflow = 'hidden';
       document.body.classList.add('modal-open');
@@ -675,8 +672,8 @@ export default function SimpleListingModal({ isOpen, onClose }: SimpleListingMod
       }
 
       return () => {
-        document.body.style.overflow = prevBodyOverflow;
-        document.documentElement.style.overflow = prevHtmlOverflow;
+        document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
         document.body.classList.remove('modal-open');
         document.documentElement.classList.remove('modal-open');
         if (typeof window !== 'undefined' && (window as any).__lenis) {

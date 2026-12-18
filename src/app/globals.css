@@ -39,7 +39,7 @@ html {
 
 html.lenis,
 html.lenis body {
-  height: auto;
+  height: auto !important;
 }
 
 .lenis.lenis-smooth {

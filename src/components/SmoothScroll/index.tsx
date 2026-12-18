@@ -6,9 +6,56 @@ import { scrollToTop, scrollToHashOrTop } from "../../lib/scroll";
 import { isSlowNetwork } from "../../lib/network";
 
 /**
+ * Checks whether an element (or any ancestor up to body) is a genuinely scrollable
+ * nested container or explicitly opted out of Lenis.
+ */
+function shouldPreventLenis(node: unknown): boolean {
+  if (typeof document === "undefined") return false;
+
+  if (
+    document.body.classList.contains("modal-open") ||
+    document.documentElement.classList.contains("modal-open") ||
+    document.body.style.overflow === "hidden" ||
+    document.documentElement.style.overflow === "hidden"
+  ) {
+    return true;
+  }
+
+  if (!(node instanceof HTMLElement)) return false;
+
+  if (
+    node.hasAttribute("data-lenis-prevent") ||
+    node.closest("[data-lenis-prevent]") ||
+    node.closest('[role="listbox"]') ||
+    node.closest('[role="dialog"]') ||
+    node.closest('[class*="MenuList"]') ||
+    node.closest('[class*="menu-list"]') ||
+    node.closest(".iti__dropdown-content")
+  ) {
+    return true;
+  }
+
+  // Allow native scrolling inside genuinely scrollable nested containers (tables, drawers, dropdowns)
+  let current: HTMLElement | null = node;
+  while (current && current !== document.body && current !== document.documentElement) {
+    const style = window.getComputedStyle(current);
+    const overflowY = style.overflowY;
+    if (
+      (overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay") &&
+      current.scrollHeight > current.clientHeight + 2
+    ) {
+      return true;
+    }
+    current = current.parentElement;
+  }
+
+  return false;
+}
+
+/**
  * Route Scroll Watcher:
- * Listens to Next.js route transitions (both pathname and search params).
- * Whenever a route change occurs, immediately lands at the top of the page.
+ * Resets scroll position, clears any leaked modal scroll locks, and refreshes
+ * Lenis dimensions after every Next.js route transition.
  */
 function RouteScrollWatcher() {
   const pathname = usePathname();
@@ -17,24 +64,54 @@ function RouteScrollWatcher() {
   const isFirstRender = useRef(true);
 
   useEffect(() => {
-    // Skip on the very first mount if no hash, letting natural entry happen
+    const lenis = (window as any).__lenis;
+
     if (isFirstRender.current) {
       isFirstRender.current = false;
       if (window.location.hash) {
         scrollToHashOrTop({ immediate: true });
       }
+      if (lenis && typeof lenis.resize === "function") {
+        lenis.resize();
+      }
       return;
     }
 
-    // When changing route, always land at the top of the page
+    // Clear any leaked scroll lock if navigation happened while a modal/drawer was open
+    document.body.classList.remove("modal-open");
+    document.documentElement.classList.remove("modal-open");
+    if (document.body.style.overflow === "hidden") {
+      document.body.style.overflow = "";
+    }
+    if (document.documentElement.style.overflow === "hidden") {
+      document.documentElement.style.overflow = "";
+    }
+
+    if (lenis) {
+      try {
+        lenis.start?.();
+        lenis.resize?.();
+      } catch {
+        // Ignore
+      }
+    }
+
     scrollToHashOrTop({ immediate: true });
 
-    // Schedule RAF frame to ensure scroll position is locked after Next.js hydrates DOM
+    // Re-sync height after new route content mounts/hydrates
     const rafId = requestAnimationFrame(() => {
-      scrollToHashOrTop({ immediate: true });
+      const activeLenis = (window as any).__lenis;
+      activeLenis?.resize?.();
     });
+    const settleTimer = setTimeout(() => {
+      const activeLenis = (window as any).__lenis;
+      activeLenis?.resize?.();
+    }, 350);
 
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(settleTimer);
+    };
   }, [pathname, searchString]);
 
   return null;
@@ -42,52 +119,89 @@ function RouteScrollWatcher() {
 
 export default function LenisProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
-    // Set manual scroll restoration so browser history doesn't fight programmatic scroll
-    if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
-      window.history.scrollRestoration = 'manual';
+    if (typeof window === "undefined") return;
+
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
     }
 
-    // Global Form Submit Listener:
-    // Whenever any form in the application is submitted, scroll to the top of the page
     const handleGlobalFormSubmit = (e: Event) => {
       const target = e.target as HTMLElement | null;
 
-      // If the form is inside an overlay modal, footer, or explicitly opted out, skip
       if (
-        document.body.classList.contains('modal-open') ||
-        (target && (
-          target.closest('footer') ||
-          target.hasAttribute('data-lenis-prevent') ||
-          target.closest('[data-lenis-prevent]') ||
-          target.hasAttribute('data-no-scroll-top') ||
-          target.closest('[data-no-scroll-top]')
-        ))
+        document.body.classList.contains("modal-open") ||
+        (target &&
+          (target.closest("footer") ||
+            target.hasAttribute("data-lenis-prevent") ||
+            target.closest("[data-lenis-prevent]") ||
+            target.hasAttribute("data-no-scroll-top") ||
+            target.closest("[data-no-scroll-top]")))
       ) {
         return;
       }
 
-      // Smoothly scroll to the top of the page upon form submission
       requestAnimationFrame(() => {
-        scrollToTop({ immediate: false, behavior: 'smooth' });
+        scrollToTop({ immediate: false, behavior: "smooth" });
       });
     };
 
-    window.addEventListener('submit', handleGlobalFormSubmit, true);
+    window.addEventListener("submit", handleGlobalFormSubmit, true);
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || isSlowNetwork()) {
+    // Keep native scrolling for reduced-motion users, coarse touch-only devices, or slow networks
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isCoarseTouchOnly =
+      window.matchMedia("(pointer: coarse)").matches &&
+      !window.matchMedia("(any-pointer: fine)").matches;
+
+    if (prefersReducedMotion || isCoarseTouchOnly || isSlowNetwork()) {
       return () => {
-        window.removeEventListener('submit', handleGlobalFormSubmit, true);
+        window.removeEventListener("submit", handleGlobalFormSubmit, true);
       };
     }
 
     let lenisInstance: any = null;
     let rafId = 0;
+    let resizeRafId = 0;
+    let initRafId = 0;
+    let resizeObserver: ResizeObserver | null = null;
+    let lockObserver: MutationObserver | null = null;
     let isDisposed = false;
 
-    const initLenisOnFirstScroll = async () => {
-      window.removeEventListener('wheel', initLenisOnFirstScroll);
-      window.removeEventListener('touchstart', initLenisOnFirstScroll);
+    const syncLenisLockState = () => {
+      if (!lenisInstance) return;
+      const isLocked =
+        document.body.classList.contains("modal-open") ||
+        document.documentElement.classList.contains("modal-open") ||
+        document.body.style.overflow === "hidden" ||
+        document.documentElement.style.overflow === "hidden";
 
+      try {
+        if (isLocked) {
+          lenisInstance.stop();
+        } else {
+          lenisInstance.start();
+          lenisInstance.resize();
+        }
+      } catch {
+        // Ignore
+      }
+    };
+
+    const scheduleResize = () => {
+      if (isDisposed || !lenisInstance || resizeRafId) return;
+      resizeRafId = requestAnimationFrame(() => {
+        resizeRafId = 0;
+        if (!isDisposed && lenisInstance) {
+          try {
+            lenisInstance.resize();
+          } catch {
+            // Ignore
+          }
+        }
+      });
+    };
+
+    const initLenis = async () => {
       if (isDisposed) return;
 
       try {
@@ -95,63 +209,78 @@ export default function LenisProvider({ children }: { children: ReactNode }) {
         if (isDisposed) return;
 
         lenisInstance = new Lenis({
-          duration: 1.2,
-          easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-          orientation: 'vertical',
-          gestureOrientation: 'vertical',
+          lerp: 0.1,
+          orientation: "vertical",
+          gestureOrientation: "vertical",
           smoothWheel: true,
+          syncTouch: false,
           wheelMultiplier: 1.0,
-          touchMultiplier: 1.5,
-          prevent: (node: any) => {
-            if (typeof document !== 'undefined') {
-              if (
-                document.body.classList.contains('modal-open') ||
-                document.body.style.overflow === 'hidden'
-              ) {
-                return true;
-              }
-            }
-            if (node && node instanceof HTMLElement) {
-              if (
-                node.hasAttribute('data-lenis-prevent') ||
-                node.closest('[data-lenis-prevent]') ||
-                node.closest('[class*="-menu"]') ||
-                node.closest('[class*="MenuList"]') ||
-                node.closest('[class*="menu-list"]') ||
-                node.closest('[role="listbox"]')
-              ) {
-                return true;
-              }
-            }
-            return false;
-          }
+          autoResize: true,
+          prevent: shouldPreventLenis,
         });
 
         (window as any).__lenis = lenisInstance;
+        syncLenisLockState();
 
-        function raf(time: number) {
+        const raf = (time: number) => {
           if (isDisposed || !lenisInstance) return;
           lenisInstance.raf(time);
           rafId = requestAnimationFrame(raf);
+        };
+        rafId = requestAnimationFrame(raf);
+
+        // Keep Lenis scroll limits fresh as dynamic sections, accordions, or images change document height
+        if (typeof ResizeObserver !== "undefined" && document.body) {
+          resizeObserver = new ResizeObserver(scheduleResize);
+          resizeObserver.observe(document.body);
         }
 
-        rafId = requestAnimationFrame(raf);
+        // Automatically stop/start Lenis when any modal/drawer locks or unlocks body/html scroll
+        if (typeof MutationObserver !== "undefined") {
+          lockObserver = new MutationObserver(syncLenisLockState);
+          lockObserver.observe(document.body, {
+            attributes: true,
+            attributeFilter: ["style", "class"],
+          });
+          lockObserver.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ["style", "class"],
+          });
+        }
+
+        window.addEventListener("load", scheduleResize, { once: true });
       } catch {
-        // Fallback to native smooth scroll if dynamic import fails
+        // Fallback cleanly to native browser scrolling
       }
     };
 
-    window.addEventListener('wheel', initLenisOnFirstScroll, { passive: true, once: true });
-    window.addEventListener('touchstart', initLenisOnFirstScroll, { passive: true, once: true });
+    // Initialize immediately after first paint (never mid-wheel-gesture)
+    initRafId = requestAnimationFrame(() => {
+      void initLenis();
+    });
 
     return () => {
       isDisposed = true;
-      window.removeEventListener('wheel', initLenisOnFirstScroll);
-      window.removeEventListener('touchstart', initLenisOnFirstScroll);
+      if (initRafId) cancelAnimationFrame(initRafId);
       if (rafId) cancelAnimationFrame(rafId);
-      window.removeEventListener('submit', handleGlobalFormSubmit, true);
+      if (resizeRafId) cancelAnimationFrame(resizeRafId);
+      window.removeEventListener("submit", handleGlobalFormSubmit, true);
+      window.removeEventListener("load", scheduleResize);
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+        resizeObserver = null;
+      }
+      if (lockObserver) {
+        lockObserver.disconnect();
+        lockObserver = null;
+      }
       if (lenisInstance) {
-        lenisInstance.destroy();
+        try {
+          lenisInstance.destroy();
+        } catch {
+          // Ignore
+        }
+        lenisInstance = null;
       }
       (window as any).__lenis = null;
     };
@@ -169,5 +298,3 @@ export default function LenisProvider({ children }: { children: ReactNode }) {
 
 // Backwards compatibility export for SmoothScroll
 export { LenisProvider as SmoothScroll };
-
-
