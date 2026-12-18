@@ -301,7 +301,7 @@ export default function CategoryExplorer({ initialCategories = [] }: CategoryExp
                       {/* Top Row: Brand Category Icon + Subcategory Count Pill */}
                       <div className="flex items-center justify-between mb-4">
                         <Link href={categoryUrl} className="block cursor-pointer">
-                          <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-emerald-50/70 border border-emerald-200/70 group-hover:bg-[#0f7a61] group-hover:border-[#0f7a61] group-hover:scale-105 transition-all duration-300 shadow-2xs">
+                          <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-white border border-emerald-200/80 group-hover:bg-[#0a5c48] group-hover:border-[#0a5c48] group-hover:scale-105 transition-all duration-300 shadow-xs">
                             <Image
                               src={iconPath}
                               alt={cat.name}

@@ -182,6 +182,11 @@ const SORTED_CATEGORY_ICON_ENTRIES = Object.entries(CATEGORY_ICON_PATHS).sort(
   (a, b) => b[0].length - a[0].length
 );
 
+const ICON_CACHE_VERSION = 'v=3';
+
+const withIconVersion = (path: string): string =>
+  path.includes('?') ? path : `${path}?${ICON_CACHE_VERSION}`;
+
 /**
  * Resolves a category name or slug to its proper icon path in /All Icons New/.
  * Uses exact match -> normalized match -> longest specific substring match so
@@ -189,31 +194,31 @@ const SORTED_CATEGORY_ICON_ENTRIES = Object.entries(CATEGORY_ICON_PATHS).sort(
  * a shorter generic prefix first.
  */
 export const getCategoryIconPath = (nameOrSlug?: string): string => {
-  if (!nameOrSlug) return '/All Icons New/All Icons-11.png';
+  if (!nameOrSlug) return withIconVersion('/All Icons New/All Icons-11.png');
   const clean = nameOrSlug.toLowerCase().trim();
 
   // 1. Direct exact match
   if (CATEGORY_ICON_PATHS[clean]) {
-    return CATEGORY_ICON_PATHS[clean];
+    return withIconVersion(CATEGORY_ICON_PATHS[clean]);
   }
 
   // 2. Normalized alphanumeric exact match
   const normalizedKey = clean.replace(/[^a-z0-9]/g, '');
   for (const [key, iconPath] of SORTED_CATEGORY_ICON_ENTRIES) {
     if (key.replace(/[^a-z0-9]/g, '') === normalizedKey) {
-      return iconPath;
+      return withIconVersion(iconPath);
     }
   }
 
   // 3. Most-specific substring match (longest key first)
   for (const [key, iconPath] of SORTED_CATEGORY_ICON_ENTRIES) {
     if (clean.includes(key) || key.includes(clean)) {
-      return iconPath;
+      return withIconVersion(iconPath);
     }
   }
 
   // Fallback icon (General Mix Lots)
-  return '/All Icons New/All Icons-11.png';
+  return withIconVersion('/All Icons New/All Icons-11.png');
 };
 
 /**
