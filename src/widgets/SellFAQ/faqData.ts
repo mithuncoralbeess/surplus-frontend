@@ -6,38 +6,57 @@ export interface SellFaqItem {
 
 export const SELL_FAQS: SellFaqItem[] = [
   {
-    id: 'where-buyers',
-    question: "Where can I find verified buyers for my excess inventory?",
-    answer: "You can connect with pre-verified B2B buyers across UAE, Saudi Arabia, Qatar, India, and global markets directly through Surplus Market. We manage the buyer screening, negotiations, and payments for you.",
+    id: 'how-to-sell',
+    question: "How can I sell my excess or surplus inventory through Surplus Market?",
+    answer:
+      "Register as a seller, upload your inventory details, and submit your listing. Once our AI enrichment and compliance review are complete, your listing goes live.",
   },
   {
     id: 'what-types',
-    question: "What types of surplus inventory can I sell?",
-    answer: "We accept manufacturing overruns, cancelled purchase orders, discontinued product lines, surplus raw materials, spare parts, idle machinery, and retail overstock across electronics, apparel, construction, and FMCG.",
+    question: "What types of surplus inventory can I list on Surplus Market?",
+    answer:
+      "You can list overstock, production overruns, raw materials, spare parts, electronics, construction hardware, apparel, packaging, machinery, and other commercial or industrial goods, subject to verification.",
   },
   {
     id: 'upfront-fees',
-    question: "Are there any upfront fees to list surplus stock?",
-    answer: "No. Listing on Surplus Market is completely free with zero upfront fees. We operate strictly on a performance basis when your inventory is successfully liquidated and payment is secured.",
+    question: "Are there any upfront fees or charges for listing surplus stock?",
+    answer:
+      "No. Registration as a seller and listing excess inventory on Surplus Market is free. No upfront fee or listing charges involved.",
   },
   {
     id: 'brand-protection',
-    question: "Will my company identity or brand be disclosed to buyers?",
-    answer: "Never. Your company identity is strictly protected under non-disclosure terms. You never speak to or deal with buyers directly, protecting your existing distributor relationships and market price integrity.",
+    question: "Will my company name, brand or identity be disclosed to buyers?",
+    answer:
+      "No. Surplus Market is private by design. Your company name and brand identity are never disclosed on the marketplace. This allows you to liquidate excess inventory discreetly.",
   },
   {
     id: 'ai-verification',
-    question: "How does the AI listing and manifest verification work?",
-    answer: "Simply fill our brief listing form or upload your spreadsheet/manifest. Our proprietary AI categorizes items, standardizes specs, and drafts the listing. Our commercial team verifies every detail within 24 hours before it goes live.",
+    question: "How does the inventory listing and AI-powered verification process work?",
+    answer:
+      "Upload product details through photos, videos, spreadsheets, or ERP feeds. Our AI enrichment engine automatically generates standardized titles, categories, condition grades, and ESG estimates. Our compliance team then reviews the manifest and condition details and once approved, your listings go live in 24 hours.",
   },
   {
-    id: 'shipping-logistics',
-    question: "How is shipping, logistics, and cross-border delivery handled?",
-    answer: "You can choose to manage shipping independently or utilize Surplus Market's integrated logistics network for seamless door-to-door freight, customs clearance, and pallet dispatch.",
+    id: 'bulk-upload',
+    question: "Can I upload multiple products or bulk inventory using a spreadsheet?",
+    answer:
+      "Yes. Whether you are listing a single SKU or thousands of items across multiple pallets, you can upload your inventory in bulk using an excel or CSV manifest or connect directly via ERP feed.",
   },
   {
-    id: 'payment-terms',
-    question: "How and when do I receive payment?",
-    answer: "We secure full payment from the buyer into escrow prior to dispatch. Once delivery and verification are confirmed, funds are settled directly into your registered corporate bank account.",
+    id: 'negotiations-logistics',
+    question: "Who handles buyer negotiations, shipping and delivery of surplus inventory?",
+    answer:
+      "Our deal desk and operations team handle the heavy lifting, managing buyer screening, price negotiations, freight coordination, and delivery logistics, while you track progress through your seller dashboard.",
+  },
+  {
+    id: 'payment-timing',
+    question: "How and when will I receive payment after selling my inventory?",
+    answer:
+      "We secure payment from the buyer into escrow before your stock is dispatched. Once delivery and manifest verification are confirmed, the funds are released and settled directly into your registered corporate bank account.",
+  },
+  {
+    id: 'payment-methods-fees',
+    question: "What payment methods are available for sellers, and are there any payment processing fees?",
+    answer:
+      "Seller payouts are sent directly to your verified corporate bank account via local bank transfer or international wire (SWIFT), depending on your region. Listing your inventory is completely free and any other transaction charges are clearly outlined in your settlement terms before dispatch.",
   },
 ];

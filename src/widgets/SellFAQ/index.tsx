@@ -14,7 +14,7 @@ export default function SellFAQ() {
             Frequently Asked Questions
           </h2>
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-2xl">
-            Everything you need to know about selling surplus inventory, buyer verification, privacy, and payouts.
+            Have questions about Surplus Market? Find answers about listing surplus inventory, protecting business identity, managing logistics and more.
           </p>
         </div>
 

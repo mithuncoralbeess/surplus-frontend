@@ -56,7 +56,11 @@ export default function ManufacturerSurplus() {
             </h2>
 
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-6 sm:mb-7 max-w-2xl">
-              Factories end up with surplus for reasons that have nothing to do with quality: production overruns, cancelled or reduced purchase orders, specification changes, discontinued lines, excess raw materials and end-of-season output.
+              Turn production overruns into working capital without slowing operations. Surplus Market helps manufacturers sell surplus factory inventory to qualified B2B businesses ready to{' '}
+              <Link href="/buy" className="text-[#0f7a61] font-semibold hover:underline">
+                buy surplus inventory
+              </Link>
+              .
             </p>
 
             {/* Surplus Tags Pills Grid */}

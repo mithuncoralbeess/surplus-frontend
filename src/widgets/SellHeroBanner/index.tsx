@@ -36,7 +36,11 @@ export default function SellHeroBanner() {
 
             {/* Description Paragraph */}
             <p className="text-slate-600 text-sm sm:text-base md:text-[17px] leading-relaxed mb-6 sm:mb-8 max-w-xl">
-              Turn surplus stock into recovered value. You never deal with buyers: we verify, negotiate, collect payment and deliver from our global buyer network. No upfront fees.
+              Convert unsold inventory into immediate working capital.{' '}
+              <Link href="/" className="text-[#175c43] font-semibold hover:underline">
+                Surplus Market
+              </Link>{' '}
+              connects you directly with vetted B2B buyers so you can clear slow-moving stock and regain financial control.
             </p>
 
             {/* Action Buttons */}
