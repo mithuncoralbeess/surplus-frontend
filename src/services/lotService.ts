@@ -185,6 +185,22 @@ export function buildClientWarehouseExplorer(
   };
 }
 
+const EXPLORER_CACHE_TTL_MS = 120_000;
+const explorerCache = new Map<string, { data: WarehouseExplorerResponse; ts: number }>();
+
+/**
+ * Synchronously checks the in-memory explorer cache for 0ms repeat renders.
+ */
+export function getCachedWarehouseExplorerSync(lotId: string | number): WarehouseExplorerResponse | null {
+  const cleanId = String(lotId || '').trim();
+  if (!cleanId) return null;
+  const cached = explorerCache.get(cleanId);
+  if (cached && Date.now() - cached.ts < EXPLORER_CACHE_TTL_MS) {
+    return cached.data;
+  }
+  return null;
+}
+
 /**
  * Fetch the complete Virtual Warehouse Explorer payload for a wholesale lot.
  * GET /api/lots/:lotId/explorer/
@@ -196,10 +212,17 @@ export async function getLotWarehouseExplorer(
 ): Promise<WarehouseExplorerResponse> {
   const cleanId = String(lotId).trim();
 
+  const cached = getCachedWarehouseExplorerSync(cleanId);
+  if (cached) {
+    return cached;
+  }
+
   try {
     const res = await apiClient<WarehouseExplorerResponse>(`/api/lots/${cleanId}/explorer/`, {
       silent: true,
-      timeout: 8000,
+      timeout: 4000,
+      cacheTtl: EXPLORER_CACHE_TTL_MS,
+      staleWhileRevalidate: true,
     });
 
     if (res.success && res.data) {
@@ -207,7 +230,10 @@ export async function getLotWarehouseExplorer(
       const payload: WarehouseExplorerResponse = data.data || data;
 
       if (payload.summary && Array.isArray(payload.items)) {
-        return payload;
+        if (payload.items.length > 0) {
+          explorerCache.set(cleanId, { data: payload, ts: Date.now() });
+          return payload;
+        }
       }
     }
   } catch (err) {
@@ -216,7 +242,9 @@ export async function getLotWarehouseExplorer(
 
   // Fallback to client-side calculated explorer if endpoint isn't live or returns 404
   if (fallbackItems && fallbackItems.length > 0) {
-    return buildClientWarehouseExplorer(fallbackItems, lotMeta);
+    const localBuilt = buildClientWarehouseExplorer(fallbackItems, lotMeta);
+    explorerCache.set(cleanId, { data: localBuilt, ts: Date.now() });
+    return localBuilt;
   }
 
   // Empty default response
@@ -238,5 +266,6 @@ export async function getLotWarehouseExplorer(
 
 export const lotService = {
   getLotWarehouseExplorer,
+  getCachedWarehouseExplorerSync,
   buildClientWarehouseExplorer,
 };

@@ -221,7 +221,7 @@ const nextConfig: NextConfig = {
   },
   images: {
     unoptimized: false,
-    formats: ['image/avif', 'image/webp'],
+    formats: ['image/webp'],
     qualities: [25, 35, 45, 55, 65, 75, 85],
     deviceSizes: [320, 480, 640, 750, 828, 1080, 1200, 1600],
     imageSizes: [48, 64, 96, 128, 192, 256, 384],

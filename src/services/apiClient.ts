@@ -299,10 +299,17 @@ async function executeNetworkFetch<T = any>(
     const isRelativeEndpoint = !endpoint.startsWith('http://') && !endpoint.startsWith('https://');
     const targetForFailover = typeof window === 'undefined' && isRelativeEndpoint ? endpoint : url;
 
+    const isServer = typeof window === 'undefined';
+    const nextCacheConfig =
+      isServer && (config.method || 'GET').toUpperCase() === 'GET' && !(config as any).cache
+        ? ({ next: { revalidate: 120 } } as any)
+        : {};
+
     const { response, nodeUrl } = await fetchWithFailover(targetForFailover, {
+      ...nextCacheConfig,
       ...config,
       timeoutMs: timeout,
-      maxRetries: typeof window !== 'undefined' && isSlowNetwork() ? 1 : 2,
+      maxRetries: typeof window !== 'undefined' && isSlowNetwork() ? 1 : isServer ? 1 : 2,
     });
 
     const text = await response.text();

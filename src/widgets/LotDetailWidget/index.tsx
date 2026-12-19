@@ -59,35 +59,57 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
     if (!lotId) return;
     let isMounted = true;
 
-    // Check if initialLot satisfies this lotId
-    const hasValidInitial = lot && (
-      String(lot.id) === lotId ||
-      slugify(lot.title) === slugify(lotId) ||
-      String(lot.lot_number || '').toLowerCase() === lotId.toLowerCase()
+    // Trust SSR-supplied initialLot immediately — avoids client skeleton flash & redundant API roundtrips
+    if (initialLot) {
+      setLot(initialLot);
+      setSelectedImage(initialLot.image || (initialLot.warehouse_images && initialLot.warehouse_images[0]) || null);
+      setLoading(false);
+      catalogService.primeLot(initialLot, lotId);
+      return;
+    }
+
+    // Check if existing state or sync cache already satisfies this lotId
+    const cached = catalogService.getCachedLotSync(lotId);
+    const candidate = lot || cached;
+    const hasValidCandidate = Boolean(
+      candidate && (
+        String(candidate.id) === lotId ||
+        slugify(candidate.title) === slugify(lotId) ||
+        (candidate.listing_title && slugify(candidate.listing_title) === slugify(lotId)) ||
+        String(candidate.lot_number || '').toLowerCase() === lotId.toLowerCase()
+      )
     );
 
-    if (!hasValidInitial) {
-      setLoading(true);
-      catalogService.getLotById(lotId)
-        .then((data) => {
-          if (isMounted) {
-            setLot(data);
-            setLoading(false);
-          }
-        })
-        .catch((err) => {
-          console.warn('[LotDetailWidget] Error loading lot:', err);
-          if (isMounted) {
-            setLot(null);
-            setLoading(false);
-          }
-        });
+    if (hasValidCandidate && candidate) {
+      if (lot !== candidate) {
+        setLot(candidate);
+        setSelectedImage(candidate.image || (candidate.warehouse_images && candidate.warehouse_images[0]) || null);
+      }
+      setLoading(false);
+      return;
     }
+
+    setLoading(true);
+    catalogService.getLotById(lotId)
+      .then((data) => {
+        if (isMounted) {
+          setLot(data);
+          setSelectedImage(data?.image || (data?.warehouse_images && data.warehouse_images[0]) || null);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        console.warn('[LotDetailWidget] Error loading lot:', err);
+        if (isMounted) {
+          setLot(null);
+          setLoading(false);
+        }
+      });
 
     return () => {
       isMounted = false;
     };
-  }, [lotId]);
+  }, [lotId, initialLot]);
 
   const handleAddToCart = () => {
     if (!lot) return;

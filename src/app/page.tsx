@@ -3,6 +3,7 @@ import nextDynamic from "next/dynamic";
 import HomeBanner from "../widgets/HomeBanner";
 import CuratedProducts from "../widgets/CuratedProducts";
 import {
+  catalogService,
   mapApiProductToProductItem,
   mapApiLotToLotItem,
   ProductItem,
@@ -88,6 +89,7 @@ async function getHomepageInitialData(): Promise<{
           return (isNaN(tB) ? 0 : tB) - (isNaN(tA) ? 0 : tA);
         })
         .slice(0, 8);
+      catalogService.primeProductsBatch(initialProducts);
     }
 
     let initialLots: LotItem[] = [];
@@ -105,6 +107,7 @@ async function getHomepageInitialData(): Promise<{
           return Number(b.id || 0) - Number(a.id || 0);
         })
         .slice(0, 6);
+      catalogService.primeLotsBatch(initialLots);
     }
 
     return { initialProducts, initialLots };

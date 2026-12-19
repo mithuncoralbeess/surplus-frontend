@@ -18,7 +18,8 @@ interface PageProps {
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const { lot } = await props.params;
-  const decodedLot = decodeURIComponent(lot || '').replace(/-/g, ' ');
+  const lotIdentifier = decodeURIComponent(lot || '');
+  const decodedLot = lotIdentifier.replace(/-/g, ' ');
   const readableTitle = decodedLot.replace(/\b\w/g, (c) => c.toUpperCase());
 
   const fallbackMetadata: Metadata = {
@@ -42,7 +43,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   };
 
   try {
-    const fetchedLot = await getLotCached(lot);
+    const fetchedLot = await getLotCached(lotIdentifier);
     if (fetchedLot) {
       const lotTitle = fetchedLot.title || readableTitle;
       return {

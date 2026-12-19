@@ -235,7 +235,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
     : String(category || '');
 
   const cardTitle = (rest as any)?.seo?.h1 || (rest as any)?.seo?.product_title || title;
-  const productLink = (rest as any)?.seo?.url || (rest as any)?.url || createProductUrl(categoryText, cardTitle || sku || id, sku || id);
+  const rawSeoLink = (rest as any)?.seo?.url || (rest as any)?.url;
+  const productLink = rawSeoLink
+    ? (rawSeoLink.startsWith('/') ? rawSeoLink : `/${rawSeoLink}`).replace(/\/+$/, '')
+    : createProductUrl(categoryText, cardTitle || sku || id, sku || id);
 
   const primeProductData = useCallback(() => {
     if (!id && !sku && !title) return;

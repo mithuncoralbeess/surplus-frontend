@@ -110,11 +110,16 @@ export default async function ProductDetailPage(props: PageProps) {
   // Canonical URL Enforcement:
   // If the user or crawler visits an old slug (e.g. before model number/brand was appended),
   // permanently 308 redirect to the exact canonical URL to avoid duplicate indexing.
-  const canonicalUrl = initialProduct.seo?.url 
-    ? (initialProduct.seo.url.startsWith('/') ? initialProduct.seo.url : `/${initialProduct.seo.url}`)
-    : `/buy/product/${categoryIdentifier}/${productIdentifier}`;
+  const normalizePath = (p: string) => {
+    const withLeading = p.startsWith('/') ? p : `/${p}`;
+    return withLeading.length > 1 ? withLeading.replace(/\/+$/, '') : withLeading;
+  };
 
-  const currentPath = `/buy/product/${categoryIdentifier}/${productIdentifier}`;
+  const canonicalUrl = initialProduct.seo?.url 
+    ? normalizePath(initialProduct.seo.url)
+    : normalizePath(`/buy/product/${categoryIdentifier}/${productIdentifier}`);
+
+  const currentPath = normalizePath(`/buy/product/${categoryIdentifier}/${productIdentifier}`);
   if (canonicalUrl && currentPath !== canonicalUrl) {
     permanentRedirect(canonicalUrl);
   }

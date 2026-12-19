@@ -63,43 +63,65 @@ export default function ProductDetailWidget({ productId, category, initialProduc
     if (!productId) return;
     let isMounted = true;
 
-    // Check if initialProduct already satisfies this productId
-    const hasValidInitial = product && (
-      String(product.id) === productId ||
-      slugify(product.title) === slugify(productId) ||
-      String(product.product_id || '').toLowerCase() === productId.toLowerCase() ||
-      String(product.sku || '').toLowerCase() === productId.toLowerCase() ||
-      (Boolean(product.seo?.slug) && product.seo!.slug!.toLowerCase() === productId.toLowerCase()) ||
-      (Boolean(product.seo?.h1) && slugify(product.seo!.h1) === slugify(productId)) ||
-      (Boolean(product.seo?.product_title) && slugify(product.seo!.product_title) === slugify(productId))
-    );
+    // If the server already supplied initialProduct for this route, sync it immediately
+    // and never wipe the rendered UI with a skeleton or re-fetch from the client.
+    if (initialProduct) {
+      setProduct(initialProduct);
+      if (initialProduct.image) {
+        setActiveImage(initialProduct.image);
+      }
+      setQuantity(Math.max(1, Number(initialProduct.moq || 1)));
+      setLoading(false);
+      catalogService.primeProduct(initialProduct, productId);
+    } else {
+      const normalizedId = productId.toLowerCase();
+      const targetSlug = slugify(productId);
+      const hasValidLocal = product && (
+        String(product.id) === productId ||
+        slugify(product.title) === targetSlug ||
+        String(product.product_id || '').toLowerCase() === normalizedId ||
+        String(product.sku || '').toLowerCase() === normalizedId ||
+        (Boolean(product.seo?.slug) && product.seo!.slug!.toLowerCase() === normalizedId) ||
+        (Boolean(product.seo?.h1) && slugify(product.seo!.h1) === targetSlug) ||
+        (Boolean(product.seo?.product_title) && slugify(product.seo!.product_title) === targetSlug) ||
+        (Boolean(product.seo?.url) && (product.seo!.url!.toLowerCase().endsWith(`/${normalizedId}`) || product.seo!.url!.toLowerCase().endsWith(`/${targetSlug}`)))
+      );
 
-    if (!hasValidInitial) {
-      setLoading(true);
-      catalogService.getProductById(productId, category)
-        .then((data) => {
-          if (isMounted) {
-            setProduct(data);
-            if (data?.image) {
-              setActiveImage(data.image);
-            }
-            const minMoq = Math.max(1, Number(data?.moq || 1));
-            setQuantity(minMoq);
-            setLoading(false);
-          }
-        })
-        .catch((err) => {
-          console.warn('[ProductDetailWidget] Error loading product:', err);
-          if (isMounted) {
-            setProduct(null);
-            setLoading(false);
-          }
-        });
+      if (!hasValidLocal) {
+        const cached = catalogService.getCachedProductSync(productId);
+        if (cached) {
+          setProduct(cached);
+          if (cached.image) setActiveImage(cached.image);
+          setQuantity(Math.max(1, Number(cached.moq || 1)));
+          setLoading(false);
+        } else {
+          setLoading(true);
+          catalogService.getProductById(productId, category)
+            .then((data) => {
+              if (isMounted) {
+                setProduct(data);
+                if (data?.image) {
+                  setActiveImage(data.image);
+                }
+                const minMoq = Math.max(1, Number(data?.moq || 1));
+                setQuantity(minMoq);
+                setLoading(false);
+              }
+            })
+            .catch((err) => {
+              console.warn('[ProductDetailWidget] Error loading product:', err);
+              if (isMounted) {
+                setProduct(null);
+                setLoading(false);
+              }
+            });
+        }
+      }
     }
 
     // Defer related products fetch so it never competes with hero image / critical content on slow networks
-    const relCat = category || product?.category || '';
-    const relatedDelayMs = typeof window !== 'undefined' && isSlowNetwork() ? 1400 : 250;
+    const relCat = initialProduct?.category || product?.category || category || '';
+    const relatedDelayMs = typeof window !== 'undefined' && isSlowNetwork() ? 1400 : 300;
     const relatedTimer = setTimeout(() => {
       if (!isMounted) return;
       catalogService.getProducts(relCat ? { category: relCat, limit: 8 } : { limit: 8 })
@@ -121,7 +143,7 @@ export default function ProductDetailWidget({ productId, category, initialProduc
       isMounted = false;
       clearTimeout(relatedTimer);
     };
-  }, [productId, category]);
+  }, [productId, category, initialProduct]);
 
   const handleDecreaseQty = () => {
     const moq = Math.max(1, Number(product?.moq || 1));

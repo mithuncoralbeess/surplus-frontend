@@ -5,7 +5,7 @@ import BuyFeaturedLots from '../../../widgets/BuyFeaturedLots';
 import { BreadcrumbJsonLd } from '../../../components/StructuredData';
 import { fetchWithFailover } from '../../../lib/loadBalancer';
 import { fetchApiCategoriesServer } from '../../../lib/categoriesServer';
-import { mapApiLotToLotItem, LotItem } from '../../../services/catalogService';
+import { catalogService, mapApiLotToLotItem, LotItem } from '../../../services/catalogService';
 
 export const revalidate = 120;
 
@@ -35,7 +35,9 @@ async function getInitialLots(): Promise<LotItem[]> {
     if (!response.ok) return [];
     const json = await response.json();
     const raw = Array.isArray(json) ? json : json?.lots || json?.results || json?.data || [];
-    return raw.map(mapApiLotToLotItem);
+    const mapped = raw.map(mapApiLotToLotItem);
+    catalogService.primeLotsBatch(mapped);
+    return mapped;
   } catch {
     return [];
   }

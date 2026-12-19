@@ -21,6 +21,7 @@ import {
   SKUItem,
   BrandAllocation,
   getLotWarehouseExplorer,
+  getCachedWarehouseExplorerSync,
   buildClientWarehouseExplorer,
 } from '../../services/lotService';
 
@@ -50,8 +51,39 @@ export default function VirtualWarehouseExplorer({
   currency: propCurrency,
   className = '',
 }: VirtualWarehouseExplorerProps) {
-  const [loading, setLoading] = useState(true);
-  const [data, setData] = useState<WarehouseExplorerResponse | null>(null);
+  const rawFallback = useMemo(
+    () => initialLot?.products || initialLot?.manifest_data || initialLot?.manifest_items || [],
+    [initialLot]
+  );
+
+  const lotMeta = useMemo(
+    () => ({
+      title: initialLot?.title,
+      lot_number: initialLot?.lot_number,
+      currency: propCurrency || initialLot?.currency || 'USD',
+      price: Number(initialLot?.price || 0),
+      msrp: Number(initialLot?.msrp || 0),
+      file_url:
+        initialLot?.file_url ||
+        initialLot?.file ||
+        (initialLot as any)?.manifest_url ||
+        (initialLot as any)?.manifest_file,
+    }),
+    [initialLot, propCurrency]
+  );
+
+  // Instant 0ms initial data from cache or SSR initialLot manifest items (no 8s skeleton wait)
+  const initialExplorerData = useMemo(() => {
+    const cached = getCachedWarehouseExplorerSync(lotId);
+    if (cached && cached.items.length > 0) return cached;
+    if (rawFallback.length > 0) {
+      return buildClientWarehouseExplorer(rawFallback, lotMeta);
+    }
+    return null;
+  }, [lotId, rawFallback, lotMeta]);
+
+  const [loading, setLoading] = useState(!initialExplorerData);
+  const [data, setData] = useState<WarehouseExplorerResponse | null>(initialExplorerData);
   const [error, setError] = useState<string | null>(null);
 
   // Filters & Search State
@@ -63,35 +95,40 @@ export default function VirtualWarehouseExplorer({
   >('sheet_order');
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Load Virtual Warehouse Explorer data
+  // Sync instant initial data & silently enrich from /explorer/ in the background
   useEffect(() => {
     let isCancelled = false;
-    setLoading(true);
     setError(null);
 
-    const rawFallback = initialLot?.products || initialLot?.manifest_data || initialLot?.manifest_items || [];
-    const meta = {
-      title: initialLot?.title,
-      lot_number: initialLot?.lot_number,
-      currency: propCurrency || initialLot?.currency || 'USD',
-      price: Number(initialLot?.price || 0),
-      msrp: Number(initialLot?.msrp || 0),
-      file_url: initialLot?.file_url || initialLot?.file || (initialLot as any)?.manifest_url || (initialLot as any)?.manifest_file,
-    };
+    if (initialExplorerData) {
+      setData(initialExplorerData);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
 
-    getLotWarehouseExplorer(lotId, rawFallback, meta)
+    // If cache already has a fresh backend payload, skip redundant network call
+    if (getCachedWarehouseExplorerSync(lotId)) {
+      return;
+    }
+
+    getLotWarehouseExplorer(lotId, rawFallback, lotMeta)
       .then((res) => {
         if (!isCancelled) {
-          setData(res);
+          if (res && res.items && res.items.length > 0) {
+            setData(res);
+          } else if (!initialExplorerData) {
+            setData(res);
+          }
           setLoading(false);
         }
       })
       .catch((err) => {
         if (!isCancelled) {
-          console.warn('[VirtualWarehouseExplorer] Fetch error, building local explorer:', err);
-          if (rawFallback.length > 0) {
-            setData(buildClientWarehouseExplorer(rawFallback, meta));
-          } else {
+          console.warn('[VirtualWarehouseExplorer] Fetch error, keeping local explorer:', err);
+          if (!initialExplorerData && rawFallback.length > 0) {
+            setData(buildClientWarehouseExplorer(rawFallback, lotMeta));
+          } else if (!initialExplorerData) {
             setError('Could not load inventory explorer for this lot.');
           }
           setLoading(false);
@@ -101,7 +138,7 @@ export default function VirtualWarehouseExplorer({
     return () => {
       isCancelled = true;
     };
-  }, [lotId, initialLot, propCurrency]);
+  }, [lotId, initialExplorerData, rawFallback, lotMeta]);
 
   const allItems = useMemo(() => data?.items || [], [data]);
   const summary = data?.summary;
