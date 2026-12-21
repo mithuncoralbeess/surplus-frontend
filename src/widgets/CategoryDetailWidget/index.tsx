@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Search, SearchX, ArrowLeft, Filter, Sparkles } from 'lucide-react';
+import { Search, SearchX, ArrowLeft, Filter } from 'lucide-react';
 import ProductCard from '../../components/ProductCard';
 import CategoryAboutSection from '../CategoryAboutSection';
 import { useAppDispatch, useAppSelector } from '../../store';
@@ -159,9 +159,6 @@ export default function CategoryDetailWidget({
                 />
               </div>
               <div>
-                <span className="inline-flex items-center gap-1.5 bg-[#e6f7ef] text-[#0f7a61] text-xs font-bold px-3 py-1 rounded-full mb-1.5 border border-[#0f7a61]/20">
-                  <Sparkles className="w-3.5 h-3.5" /> Certified Inventory
-                </span>
                 <h2 className="text-3xl lg:text-4xl font-extrabold !text-black !text-black text-black tracking-tight capitalize">
                   {categoryTitle}
                 </h2>
