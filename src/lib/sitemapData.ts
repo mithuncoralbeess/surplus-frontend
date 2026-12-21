@@ -1,7 +1,121 @@
 import { getBlogs } from '../services/blogService';
 import { getBlogAuthors } from '../services/blogAuthorService';
-import { catalogService } from '../services/catalogService';
-import { createAuthorUrl, createLotUrl, createProductUrl } from './slugs';
+import { fetchApiCategoriesServer } from './categoriesServer';
+import { fetchWithFailover } from './loadBalancer';
+import { createAuthorUrl, createLotUrl, createProductUrl, slugify } from './slugs';
+
+const SITEMAP_CACHE_TTL_MS = 60_000;
+const SITEMAP_FETCH_TIMEOUT_MS = 20_000;
+const PRODUCTS_PAGE_LIMIT = 100;
+const LOTS_PAGE_LIMIT = 50;
+const MAX_PAGINATION_PAGES = 200;
+const PAGE_FETCH_CONCURRENCY = 4;
+
+interface TimedCache<T> {
+  data: T;
+  timestamp: number;
+}
+
+let cachedSitemapCategories: TimedCache<SitemapEntry[]> | null = null;
+let lastGoodSitemapCategories: SitemapEntry[] = [];
+let pendingSitemapCategories: Promise<SitemapEntry[]> | null = null;
+
+let cachedSitemapProducts: TimedCache<SitemapEntry[]> | null = null;
+let lastGoodSitemapProducts: SitemapEntry[] = [];
+let pendingSitemapProducts: Promise<SitemapEntry[]> | null = null;
+
+let cachedSitemapLots: TimedCache<SitemapEntry[]> | null = null;
+let lastGoodSitemapLots: SitemapEntry[] = [];
+let pendingSitemapLots: Promise<SitemapEntry[]> | null = null;
+
+function normalizeSitemapPath(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  let pathname = trimmed;
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      pathname = new URL(trimmed).pathname;
+    } catch {
+      return '';
+    }
+  }
+  const withLeading = pathname.startsWith('/') ? pathname : `/${pathname}`;
+  return withLeading.length > 1 ? withLeading.replace(/\/+$/, '') : withLeading;
+}
+
+function extractItemsArray(json: any, keys: string[]): any[] {
+  if (!json) return [];
+  if (Array.isArray(json)) return json;
+  for (const key of keys) {
+    if (Array.isArray(json[key])) return json[key];
+  }
+  if (json.data && typeof json.data === 'object') {
+    if (Array.isArray(json.data)) return json.data;
+    for (const key of keys) {
+      if (Array.isArray(json.data[key])) return json.data[key];
+    }
+  }
+  return [];
+}
+
+function extractTotalPages(json: any, pageSize: number, firstPageLen: number): number {
+  const rawTotalPages = Number(json?.total_pages ?? json?.data?.total_pages ?? 0);
+  if (rawTotalPages >= 1 && Number.isFinite(rawTotalPages)) {
+    return Math.min(rawTotalPages, MAX_PAGINATION_PAGES);
+  }
+  const rawCount = Number(json?.count ?? json?.total ?? json?.data?.count ?? 0);
+  if (rawCount > firstPageLen && pageSize > 0) {
+    return Math.min(Math.ceil(rawCount / pageSize), MAX_PAGINATION_PAGES);
+  }
+  return 1;
+}
+
+async function fetchPaginatedEndpoint(
+  basePath: string,
+  pageSize: number,
+  arrayKeys: string[]
+): Promise<any[]> {
+  const fetchPage = async (page: number): Promise<{ items: any[]; json: any }> => {
+    const separator = basePath.includes('?') ? '&' : '?';
+    const { response } = await fetchWithFailover(
+      `${basePath}${separator}page=${page}&limit=${pageSize}`,
+      {
+        cache: 'no-store',
+        timeoutMs: SITEMAP_FETCH_TIMEOUT_MS,
+        maxRetries: 2,
+      }
+    );
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} fetching ${basePath} page ${page}`);
+    }
+    const json = await response.json();
+    return {
+      items: extractItemsArray(json, arrayKeys),
+      json,
+    };
+  };
+
+  const first = await fetchPage(1);
+  const allItems: any[] = [...first.items];
+  const totalPages = extractTotalPages(first.json, pageSize, first.items.length);
+
+  if (totalPages > 1) {
+    for (let start = 2; start <= totalPages; start += PAGE_FETCH_CONCURRENCY) {
+      const batchPages: number[] = [];
+      for (let p = start; p < start + PAGE_FETCH_CONCURRENCY && p <= totalPages; p++) {
+        batchPages.push(p);
+      }
+      const settled = await Promise.allSettled(batchPages.map((p) => fetchPage(p)));
+      for (const result of settled) {
+        if (result.status === 'fulfilled' && result.value.items.length > 0) {
+          allItems.push(...result.value.items);
+        }
+      }
+    }
+  }
+
+  return allItems;
+}
 
 export interface SitemapEntry {
   url: string;
@@ -204,30 +318,82 @@ export async function getStaticRoutes(baseUrl: string = getBaseUrl()): Promise<S
     },
   ];
 
-  // Popular category pages
-  const commonCategories = [
-    'consumer-electronics',
-    'electricals',
-    'power-tools',
-    'hand-tools',
-    'ppe',
-    'building-materials',
-    'lifting-accessories',
-    'ict',
-    'industrial-machinery-pumps',
-    'automation-controls',
-  ];
-
-  for (const slug of commonCategories) {
-    routes.push({
-      url: `${baseUrl}/buy/${slug}`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    });
-  }
+  // Live API category pages (/buy/<category-slug>)
+  const categoryRoutes = await getCategoryRoutes(baseUrl);
+  routes.push(...categoryRoutes);
 
   return routes;
+}
+
+/**
+ * Returns live category sitemap entries (/buy/<slug>) fetched directly from the backend API.
+ * Uses a 60s in-memory cache + last-known-good fallback so category URLs are never dropped.
+ */
+export async function getCategoryRoutes(baseUrl: string = getBaseUrl()): Promise<SitemapEntry[]> {
+  if (
+    cachedSitemapCategories &&
+    Date.now() - cachedSitemapCategories.timestamp < SITEMAP_CACHE_TTL_MS &&
+    cachedSitemapCategories.data.length > 0
+  ) {
+    return cachedSitemapCategories.data.map((entry) => ({
+      ...entry,
+      url: entry.url.replace(/^https?:\/\/[^/]+/, baseUrl),
+    }));
+  }
+
+  if (pendingSitemapCategories) {
+    return pendingSitemapCategories;
+  }
+
+  const promise = (async (): Promise<SitemapEntry[]> => {
+    try {
+      const apiCategories = await fetchApiCategoriesServer(0, {
+        timeoutMs: 10_000,
+        maxRetries: 1,
+      });
+
+      const seenSlugs = new Set<string>();
+      const entries: SitemapEntry[] = [];
+
+      for (const cat of apiCategories) {
+        const rawSlug = typeof cat?.slug === 'string' && cat.slug.trim()
+          ? cat.slug.trim().replace(/^\/+|\/+$/g, '')
+          : slugify(cat?.name);
+        if (!rawSlug || rawSlug === 'product' || rawSlug === 'lot' || seenSlugs.has(rawSlug)) {
+          continue;
+        }
+        seenSlugs.add(rawSlug);
+        entries.push({
+          url: `${baseUrl}/buy/${rawSlug}`,
+          lastModified: new Date(),
+          changeFrequency: 'weekly',
+          priority: 0.8,
+        });
+      }
+
+      if (entries.length > 0) {
+        cachedSitemapCategories = { data: entries, timestamp: Date.now() };
+        lastGoodSitemapCategories = entries;
+        return entries;
+      }
+    } catch (error) {
+      console.warn('[sitemapData] Failed to fetch dynamic categories for sitemap:', error);
+    }
+
+    if (lastGoodSitemapCategories.length > 0) {
+      return lastGoodSitemapCategories.map((entry) => ({
+        ...entry,
+        url: entry.url.replace(/^https?:\/\/[^/]+/, baseUrl),
+      }));
+    }
+
+    return [];
+  })().finally(() => {
+    pendingSitemapCategories = null;
+  });
+
+  pendingSitemapCategories = promise;
+  return promise;
 }
 
 /**
@@ -283,6 +449,159 @@ export async function getBlogRoutes(baseUrl: string = getBaseUrl()): Promise<Sit
 }
 
 /**
+ * Fetches all paginated wholesale lot entries for sitemaps with 60s caching and last-known-good failover.
+ */
+async function getDynamicLotEntries(baseUrl: string): Promise<SitemapEntry[]> {
+  if (
+    cachedSitemapLots &&
+    Date.now() - cachedSitemapLots.timestamp < SITEMAP_CACHE_TTL_MS &&
+    cachedSitemapLots.data.length > 0
+  ) {
+    return cachedSitemapLots.data.map((entry) => ({
+      ...entry,
+      url: entry.url.replace(/^https?:\/\/[^/]+/, baseUrl),
+    }));
+  }
+
+  if (pendingSitemapLots) {
+    return pendingSitemapLots;
+  }
+
+  const promise = (async (): Promise<SitemapEntry[]> => {
+    try {
+      const rawLots = await fetchPaginatedEndpoint('/api/lots/', LOTS_PAGE_LIMIT, [
+        'lots',
+        'results',
+        'data',
+      ]);
+
+      const entries: SitemapEntry[] = [];
+      for (const l of rawLots) {
+        const lotId = l?.id ?? l?.lot_number ?? l?.lot_id;
+        const lotTitle = l?.title || l?.listing_title || l?.lot_title || l?.name;
+        if (!lotId && !lotTitle) continue;
+
+        const rawDate = l?.updated_at || l?.updatedAt || l?.created_at || l?.createdAt;
+        const lastMod = rawDate ? new Date(rawDate) : new Date();
+        const lotPath = normalizeSitemapPath(createLotUrl(lotTitle || String(lotId), String(lotId || '')));
+        if (!lotPath) continue;
+
+        entries.push({
+          url: `${baseUrl}${lotPath}`,
+          lastModified: isNaN(lastMod.getTime()) ? new Date() : lastMod,
+          changeFrequency: 'daily',
+          priority: 0.8,
+        });
+      }
+
+      if (entries.length > 0) {
+        cachedSitemapLots = { data: entries, timestamp: Date.now() };
+        lastGoodSitemapLots = entries;
+        return entries;
+      }
+    } catch (error) {
+      console.warn('[sitemapData] Failed to fetch dynamic lots for sitemap:', error);
+    }
+
+    if (lastGoodSitemapLots.length > 0) {
+      return lastGoodSitemapLots.map((entry) => ({
+        ...entry,
+        url: entry.url.replace(/^https?:\/\/[^/]+/, baseUrl),
+      }));
+    }
+
+    return [];
+  })().finally(() => {
+    pendingSitemapLots = null;
+  });
+
+  pendingSitemapLots = promise;
+  return promise;
+}
+
+/**
+ * Fetches all paginated product entries for sitemaps with 60s caching and last-known-good failover.
+ */
+async function getDynamicProductEntries(baseUrl: string): Promise<SitemapEntry[]> {
+  if (
+    cachedSitemapProducts &&
+    Date.now() - cachedSitemapProducts.timestamp < SITEMAP_CACHE_TTL_MS &&
+    cachedSitemapProducts.data.length > 0
+  ) {
+    return cachedSitemapProducts.data.map((entry) => ({
+      ...entry,
+      url: entry.url.replace(/^https?:\/\/[^/]+/, baseUrl),
+    }));
+  }
+
+  if (pendingSitemapProducts) {
+    return pendingSitemapProducts;
+  }
+
+  const promise = (async (): Promise<SitemapEntry[]> => {
+    try {
+      const rawProducts = await fetchPaginatedEndpoint('/api/products/', PRODUCTS_PAGE_LIMIT, [
+        'products',
+        'results',
+        'data',
+      ]);
+
+      const entries: SitemapEntry[] = [];
+      for (const p of rawProducts) {
+        if (!p || p.type === 'lot' || p.is_lot === true || p.isLot === true) continue;
+        const prodId = p.id ?? p.product_id ?? p.sku;
+        const prodTitle = p.title || p.product_name || p.name || p.seo?.product_title || p.seo?.h1;
+        if (!prodId && !prodTitle && !p.seo?.url) continue;
+
+        const rawDate = p.updated_at || p.updatedAt || p.created_at || p.createdAt || p.date_approved;
+        const lastMod = rawDate ? new Date(rawDate) : new Date();
+
+        const rawCategory =
+          typeof p.category === 'object' && p.category !== null
+            ? p.category.slug || p.category.name || p.category.title || ''
+            : String(p.category || p.category_name || '');
+
+        const rawProductUrl = p.seo?.url || p.url;
+        const productPath = rawProductUrl
+          ? normalizeSitemapPath(String(rawProductUrl))
+          : normalizeSitemapPath(createProductUrl(rawCategory, prodTitle || prodId, prodId));
+
+        if (!productPath) continue;
+
+        entries.push({
+          url: `${baseUrl}${productPath}`,
+          lastModified: isNaN(lastMod.getTime()) ? new Date() : lastMod,
+          changeFrequency: 'daily',
+          priority: 0.8,
+        });
+      }
+
+      if (entries.length > 0) {
+        cachedSitemapProducts = { data: entries, timestamp: Date.now() };
+        lastGoodSitemapProducts = entries;
+        return entries;
+      }
+    } catch (error) {
+      console.warn('[sitemapData] Failed to fetch dynamic products for sitemap:', error);
+    }
+
+    if (lastGoodSitemapProducts.length > 0) {
+      return lastGoodSitemapProducts.map((entry) => ({
+        ...entry,
+        url: entry.url.replace(/^https?:\/\/[^/]+/, baseUrl),
+      }));
+    }
+
+    return [];
+  })().finally(() => {
+    pendingSitemapProducts = null;
+  });
+
+  pendingSitemapProducts = promise;
+  return promise;
+}
+
+/**
  * Returns dynamic product and lot sitemap entries, always fresh from the backend API.
  */
 export async function getProductRoutes(baseUrl: string = getBaseUrl()): Promise<SitemapEntry[]> {
@@ -301,48 +620,12 @@ export async function getProductRoutes(baseUrl: string = getBaseUrl()): Promise<
     },
   ];
 
-  // Dynamic Wholesale Lots
-  try {
-    const lots = await catalogService.getLots({ limit: 1000 });
-    if (Array.isArray(lots) && lots.length > 0) {
-      for (const l of lots) {
-        if (!l?.id) continue;
-        const lastMod = l.created_at ? new Date(l.created_at) : new Date();
-        routes.push({
-          url: `${baseUrl}${createLotUrl(l.title, String(l.id))}`,
-          lastModified: isNaN(lastMod.getTime()) ? new Date() : lastMod,
-          changeFrequency: 'daily',
-          priority: 0.8,
-        });
-      }
-    }
-  } catch (error) {
-    console.warn('[sitemapData] Failed to fetch dynamic lots for sitemap:', error);
-  }
+  const [lotEntries, productEntries] = await Promise.all([
+    getDynamicLotEntries(baseUrl),
+    getDynamicProductEntries(baseUrl),
+  ]);
 
-  // Dynamic Products
-  try {
-    const products = await catalogService.getProducts({ limit: 2000 });
-    if (Array.isArray(products) && products.length > 0) {
-      for (const p of products) {
-        if (!p?.id) continue;
-        const lastMod = p.createdAt ? new Date(p.createdAt) : new Date();
-        const rawProductUrl = p.seo?.url || (p as any)?.url;
-        const productUrl = rawProductUrl
-          ? (rawProductUrl.startsWith('/') ? rawProductUrl : `/${rawProductUrl}`)
-          : createProductUrl(p.category, p.title || p.sku || p.id, p.id);
-        routes.push({
-          url: `${baseUrl}${productUrl}`,
-          lastModified: isNaN(lastMod.getTime()) ? new Date() : lastMod,
-          changeFrequency: 'daily',
-          priority: 0.8,
-        });
-      }
-    }
-  } catch (error) {
-    console.warn('[sitemapData] Failed to fetch dynamic products for sitemap:', error);
-  }
-
+  routes.push(...lotEntries, ...productEntries);
   return routes;
 }
 

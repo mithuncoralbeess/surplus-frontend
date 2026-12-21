@@ -63,12 +63,14 @@ class LoadBalancerEngine {
     // 2. Primary & Fallback individual env vars
     const candidates = [
       process.env.BACKEND_API_URL,
+      process.env.BACKEND_APT_URL,
       process.env.INTERNAL_BACKEND_URL,
       process.env.API_BASE_URL,
       process.env.FALLBACK_BACKEND_API_URL,
       process.env.SECONDARY_BACKEND_API_URL,
       process.env.NEXT_PUBLIC_API_URL,
       process.env.NEXT_PUBLIC_BACKEND_URL,
+      process.env.NEXT_PUBLIC_API_BASE_URL,
       process.env.NEXT_PUBLIC_FALLBACK_API_URL,
     ];
 

@@ -14,14 +14,26 @@ function extractCategoriesArray(rawData: any): Category[] {
  * Fetches live categories & subcategories strictly from the backend API.
  * Returns [] if the API is unreachable or returns no categories (never returns static/fallback items).
  */
-export async function fetchApiCategoriesServer(revalidateSeconds: number = 120): Promise<Category[]> {
+export async function fetchApiCategoriesServer(
+  revalidateSeconds: number = 120,
+  options?: { timeoutMs?: number; maxRetries?: number }
+): Promise<Category[]> {
+  const timeoutMs = options?.timeoutMs ?? 2500;
+  const maxRetries = options?.maxRetries ?? 0;
+
   for (const endpoint of ['/api/categories/', '/categories/']) {
     try {
-      const { response } = await fetchWithFailover(endpoint, {
-        next: { revalidate: revalidateSeconds },
-        timeoutMs: 2500,
-        maxRetries: 0,
-      });
+      const fetchInit: any = {
+        timeoutMs,
+        maxRetries,
+      };
+      if (revalidateSeconds > 0) {
+        fetchInit.next = { revalidate: revalidateSeconds };
+      } else {
+        fetchInit.cache = 'no-store';
+      }
+
+      const { response } = await fetchWithFailover(endpoint, fetchInit);
       if (!response.ok) continue;
       const json = await response.json();
       const payload = json?.data !== undefined ? json.data : json;

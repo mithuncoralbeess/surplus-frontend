@@ -19,7 +19,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getProductRoutes(baseUrl),
   ]);
 
-  const all = [...pages, ...blogs, ...products];
+  // Safety net: ensure every category slug present in product URLs also has a /buy/<category> entry
+  const derivedCategories = [];
+  const existingUrls = new Set(pages.map((p) => p.url));
+  for (const item of products) {
+    const match = item.url.match(/\/buy\/product\/([^/?#]+)\//);
+    const catSlug = match?.[1];
+    if (catSlug && catSlug !== 'product' && catSlug !== 'lot') {
+      const catUrl = `${baseUrl}/buy/${catSlug}`;
+      if (!existingUrls.has(catUrl)) {
+        existingUrls.add(catUrl);
+        derivedCategories.push({
+          url: catUrl,
+          lastModified: new Date(),
+          changeFrequency: 'weekly' as const,
+          priority: 0.8,
+        });
+      }
+    }
+  }
+
+  const all = [...pages, ...derivedCategories, ...blogs, ...products];
   const seen = new Set<string>();
   return all.filter((item) => {
     if (!item?.url || seen.has(item.url)) return false;
