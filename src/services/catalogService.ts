@@ -2,6 +2,13 @@ import { apiClient, ApiResponse } from './apiClient';
 import { slugify } from '../lib/slugs';
 import { convertToUsd, ensureLiveExchangeRates } from '../lib/currency';
 
+export interface ProductCategoryOption {
+  id?: number | string;
+  name: string;
+  slug: string;
+  count?: number;
+}
+
 export interface ProductSeo {
   meta_title?: string;
   meta_description?: string;
@@ -671,6 +678,7 @@ const CACHE_TTL_MS = 60_000; // 60s in-memory TTL prevents redundant backend rou
 const PRIMED_PRODUCT_STORAGE_PREFIX = 'surplus_primed_prod_v1:';
 const PRIMED_LOT_STORAGE_PREFIX = 'surplus_primed_lot_v1:';
 const queryProductsCache = new Map<string, { data: ProductItem[]; timestamp: number }>();
+const productCategoriesCache = new Map<string, { data: ProductCategoryOption[]; timestamp: number }>();
 const queryLotsCache = new Map<string, { data: LotItem[]; timestamp: number }>();
 const pendingProductFetches = new Map<string, Promise<ProductItem | null>>();
 const pendingLotFetches = new Map<string, Promise<LotItem | null>>();
@@ -858,6 +866,25 @@ export const catalogService = {
         rawList = data.products;
       } else if (Array.isArray(data.data)) {
         rawList = data.data;
+      }
+
+      if (data && Array.isArray(data.available_categories) && data.available_categories.length > 0) {
+        const colKey = (params?.collection || 'all').toLowerCase();
+        const normalizedCats: ProductCategoryOption[] = data.available_categories
+          .filter((c: any) => c && c.name)
+          .map((c: any) => ({
+            id: c.id,
+            name: String(c.name).trim(),
+            slug: String(c.slug || c.name).trim(),
+            count: typeof c.count === 'number' ? c.count : undefined,
+          }));
+        if (normalizedCats.length > 0) {
+          productCategoriesCache.set(colKey, { data: normalizedCats, timestamp: Date.now() });
+          if (!params?.collection || isNewArrivalsByApprovedDate) {
+            productCategoriesCache.set('all', { data: normalizedCats, timestamp: Date.now() });
+            productCategoriesCache.set('new_arrivals', { data: normalizedCats, timestamp: Date.now() });
+          }
+        }
       }
 
       // Filter to include products ONLY (exclude lots)
@@ -1639,10 +1666,73 @@ export const catalogService = {
     }
   },
 
+  /**
+   * Returns active product categories for a collection (from cached /api/products/ metadata
+   * or a lightweight /api/categories/ fallback).
+   */
+  async getProductCategories(collection?: string): Promise<ProductCategoryOption[]> {
+    const colKey = (collection || 'all').toLowerCase();
+    const cached = productCategoriesCache.get(colKey);
+    if (cached && cached.data.length > 0 && (Date.now() - cached.timestamp < CACHE_TTL_MS)) {
+      return cached.data;
+    }
+
+    try {
+      const isNewArrivals = ['new_arrivals', 'new-arrivals', 'new_arrival', 'new'].includes(colKey);
+      const q = !isNewArrivals && colKey !== 'all'
+        ? `?collection=${encodeURIComponent(colKey)}&limit=1`
+        : '?limit=1';
+      const prodRes = await apiClient(`/api/products/${q}`, {
+        silent: true,
+        cacheTtl: CACHE_TTL_MS,
+        staleWhileRevalidate: true,
+      });
+      if (prodRes.success && prodRes.data && Array.isArray(prodRes.data.available_categories) && prodRes.data.available_categories.length > 0) {
+        const list: ProductCategoryOption[] = prodRes.data.available_categories
+          .filter((c: any) => c && c.name)
+          .map((c: any) => ({
+            id: c.id,
+            name: String(c.name).trim(),
+            slug: String(c.slug || c.name).trim(),
+            count: typeof c.count === 'number' ? c.count : undefined,
+          }));
+        productCategoriesCache.set(colKey, { data: list, timestamp: Date.now() });
+        return list;
+      }
+
+      const catRes = await apiClient('/api/categories/', {
+        silent: true,
+        cacheTtl: CACHE_TTL_MS * 5,
+        staleWhileRevalidate: true,
+      });
+      if (catRes.success && catRes.data) {
+        const rawCats = Array.isArray(catRes.data)
+          ? catRes.data
+          : (catRes.data.categories || catRes.data.results || catRes.data.data || []);
+        const list: ProductCategoryOption[] = rawCats
+          .filter((c: any) => c && c.name)
+          .map((c: any) => ({
+            id: c.id,
+            name: String(c.name).trim(),
+            slug: String(c.slug || c.name).trim(),
+          }));
+        if (list.length > 0) {
+          productCategoriesCache.set(colKey, { data: list, timestamp: Date.now() });
+        }
+        return list;
+      }
+    } catch {
+      // Non-fatal fallback
+    }
+    return cached?.data || [];
+  },
+
   clearProductCache(): void {
     allProductsCache = null;
     lastProductsFetchTime = 0;
     productCache.clear();
+    queryProductsCache.clear();
+    productCategoriesCache.clear();
     apiClient.invalidate(/products/i);
   },
 

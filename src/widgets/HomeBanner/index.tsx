@@ -11,12 +11,9 @@ import {
   ArrowRight,
   BarChart2,
   Sparkles,
-  Zap,
-  TrendingUp,
   Mic,
   MicOff,
-  X,
-  Award
+  X
 } from 'lucide-react';
 import { useVoiceSearch } from '../../hooks/useVoiceSearch';
 import { useLanguage } from '../../context/LanguageContext';
@@ -236,26 +233,6 @@ const HomeBanner = () => {
               </Link>
             </div>
 
-            {/* Micro Trust & Assurance Strip */}
-            <div className="pt-3 border-t border-gray-200/80 w-full grid grid-cols-2 sm:grid-cols-4 gap-3 text-gray-600 text-xs">
-              <div className="flex items-center gap-1.5 font-medium">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Verified Buyer Protection</span>
-              </div>
-              <div className="flex items-center gap-1.5 font-medium">
-                <Zap className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>48-Hour Dispatch SLA</span>
-              </div>
-              <div className="flex items-center gap-1.5 font-medium">
-                <TrendingUp className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>40%–75% Off MSRP</span>
-              </div>
-              <div className="flex items-center gap-1.5 font-medium">
-                <Award className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Verified Inspection</span>
-              </div>
-            </div>
-
           </div>
 
           {/* ========================================================================= */}
@@ -368,6 +345,45 @@ const HomeBanner = () => {
 
           </div>
 
+        </div>
+
+        {/* Key Impact Metrics Strip */}
+        <div className="mt-8 sm:mt-10 pt-6 sm:pt-7 border-t border-gray-200/80 grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+          <div className="bg-white/80 border border-gray-200/80 rounded-2xl px-4 py-4 shadow-2xs">
+            <div className="text-xl sm:text-2xl font-extrabold text-[#0a5c48] tracking-tight leading-tight">
+              Up To 70%
+            </div>
+            <div className="text-xs sm:text-sm text-gray-600 font-medium mt-1">
+              Savings on buying inventory
+            </div>
+          </div>
+
+          <div className="bg-white/80 border border-gray-200/80 rounded-2xl px-4 py-4 shadow-2xs">
+            <div className="text-xl sm:text-2xl font-extrabold text-[#0a5c48] tracking-tight leading-tight">
+              2X Faster
+            </div>
+            <div className="text-xs sm:text-sm text-gray-600 font-medium mt-1">
+              Sell surplus, get cash quickly
+            </div>
+          </div>
+
+          <div className="bg-white/80 border border-gray-200/80 rounded-2xl px-4 py-4 shadow-2xs">
+            <div className="text-xl sm:text-2xl font-extrabold text-[#0a5c48] tracking-tight leading-tight">
+              50% Recovered
+            </div>
+            <div className="text-xs sm:text-sm text-gray-600 font-medium mt-1">
+              Revenue from idle stock
+            </div>
+          </div>
+
+          <div className="bg-white/80 border border-gray-200/80 rounded-2xl px-4 py-4 shadow-2xs">
+            <div className="text-xl sm:text-2xl font-extrabold text-[#0a5c48] tracking-tight leading-tight">
+              1,000+ Tons
+            </div>
+            <div className="text-xs sm:text-sm text-gray-600 font-medium mt-1">
+              Waste diverted from landfills
+            </div>
+          </div>
         </div>
       </div>
 

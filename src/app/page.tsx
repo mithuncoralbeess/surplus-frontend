@@ -7,6 +7,7 @@ import {
   mapApiProductToProductItem,
   mapApiLotToLotItem,
   ProductItem,
+  ProductCategoryOption,
   LotItem,
 } from "../services/catalogService";
 
@@ -55,6 +56,7 @@ import { ensureLiveExchangeRates } from "../lib/currency";
 
 async function getHomepageInitialData(): Promise<{
   initialProducts: ProductItem[];
+  initialCategories: ProductCategoryOption[];
   initialLots: LotItem[];
 }> {
   try {
@@ -75,11 +77,22 @@ async function getHomepageInitialData(): Promise<{
     ]);
 
     let initialProducts: ProductItem[] = [];
+    let initialCategories: ProductCategoryOption[] = [];
     if (prodRes.status === "fulfilled" && prodRes.value.response.ok) {
       const prodJson = await prodRes.value.response.json();
       const rawProducts = Array.isArray(prodJson)
         ? prodJson
         : prodJson?.products || prodJson?.results || prodJson?.data || [];
+      if (Array.isArray(prodJson?.available_categories)) {
+        initialCategories = prodJson.available_categories
+          .filter((c: any) => c && c.name)
+          .map((c: any) => ({
+            id: c.id,
+            name: String(c.name).trim(),
+            slug: String(c.slug || c.name).trim(),
+            count: typeof c.count === "number" ? c.count : undefined,
+          }));
+      }
       initialProducts = rawProducts
         .filter((item: any) => item.type !== "lot" && !item.is_lot)
         .map(mapApiProductToProductItem)
@@ -110,19 +123,19 @@ async function getHomepageInitialData(): Promise<{
       catalogService.primeLotsBatch(initialLots);
     }
 
-    return { initialProducts, initialLots };
+    return { initialProducts, initialCategories, initialLots };
   } catch {
-    return { initialProducts: [], initialLots: [] };
+    return { initialProducts: [], initialCategories: [], initialLots: [] };
   }
 }
 
 export default async function Home() {
-  const { initialProducts, initialLots } = await getHomepageInitialData();
+  const { initialProducts, initialCategories, initialLots } = await getHomepageInitialData();
 
   return (
     <main className="flex min-h-screen flex-col items-center w-full overflow-x-clip">
       <HomeBanner />
-      <CuratedProducts initialProducts={initialProducts} />
+      <CuratedProducts initialProducts={initialProducts} initialCategories={initialCategories} />
       <PromoBanner />
       <PalletDeals initialLots={initialLots} />
       <JourneySection />
