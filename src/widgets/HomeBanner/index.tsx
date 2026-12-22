@@ -9,7 +9,6 @@ import {
   ShieldCheck,
   Play,
   ArrowRight,
-  Sparkles,
   Mic,
   MicOff,
   X
@@ -63,16 +62,6 @@ const HomeBanner = () => {
 
   const handleSearchSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const query = searchQuery.trim();
-    if (query) {
-      router.push(`/browse?q=${encodeURIComponent(query)}`);
-    } else {
-      router.push('/browse');
-    }
-  };
-
-  const handleAiSmartSearch = (e: React.MouseEvent) => {
-    e.preventDefault();
     const query = searchQuery.trim();
     if (query) {
       router.push(`/browse?q=${encodeURIComponent(query)}`);
@@ -191,17 +180,6 @@ const HomeBanner = () => {
                     {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
                   </button>
                 )}
-
-                {/* AI Smart Search Action Pill */}
-                <button
-                  type="button"
-                  onClick={handleAiSmartSearch}
-                  className="hidden md:flex items-center gap-1.5 text-primary font-bold text-xs bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200/60 transition-colors px-3 py-2 rounded-full cursor-pointer shrink-0"
-                  title="Open Natural Language Smart Search"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-primary" />
-                  <span>AI SEARCH</span>
-                </button>
 
                 {/* Submit Search Button */}
                 <button
