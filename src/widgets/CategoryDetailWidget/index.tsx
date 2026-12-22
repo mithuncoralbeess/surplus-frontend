@@ -368,7 +368,7 @@ export default function CategoryDetailWidget({
         {/* Navigation Breadcrumb & Title */}
         <div className="mb-6">
           <Link
-            href="/buy"
+            href="/categories"
             className="inline-flex items-center text-xs font-bold text-[#0f7a61] hover:underline mb-4"
           >
             <ArrowLeft className="w-4 h-4 mr-1" /> Back to All Categories

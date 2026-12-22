@@ -309,7 +309,7 @@ const BuyMegamenu = () => {
               {/* Sticky Drawer Footer */}
               <div className="p-4 border-t border-gray-200/80 bg-gray-50/70 shrink-0">
                 <Link
-                  href="/buy"
+                  href="/categories"
                   onClick={() => setIsOpen(false)}
                   className="w-full py-2.5 px-4 rounded-full bg-[#0f6b47] hover:bg-[#0b5638] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors shadow-xs"
                 >

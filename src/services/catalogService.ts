@@ -1009,7 +1009,12 @@ export const catalogService = {
       }
 
       const [response] = await Promise.all([
-        apiClient(endpoint, { silent: true, cacheTtl: CACHE_TTL_MS, staleWhileRevalidate: true }),
+        apiClient(endpoint, {
+          silent: true,
+          timeout: 30000,
+          cacheTtl: CACHE_TTL_MS,
+          staleWhileRevalidate: true,
+        }),
         ensureLiveExchangeRates(),
       ]);
       if (!response.success || !response.data) {

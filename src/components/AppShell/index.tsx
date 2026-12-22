@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import { useSession } from 'next-auth/react';
 import Header from '../../widgets/Header';
 import Footer from '../Footer';
+import MobileBottomNav from '../MobileBottomNav';
 import NavigationProgress from '../NavigationProgress';
 import { apiClient } from '../../services/apiClient';
 import { useCart } from '../../context/CartContext';
@@ -221,7 +222,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <NavigationProgress />
       <Header />
       <div className="flex-1 w-full">{children}</div>
-      <Footer />
+      <div className="bg-[#071710] pb-[calc(62px+env(safe-area-inset-bottom))] md:pb-0">
+        <Footer />
+      </div>
+      <MobileBottomNav />
       {showDeferredOverlays && <WhatsAppFloatingButton />}
       {isCartDrawerOpen && <CartDrawer />}
       {showGoogleOnboardingModal && (

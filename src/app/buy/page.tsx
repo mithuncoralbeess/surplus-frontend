@@ -1,4 +1,4 @@
-import CategoryExplorer from "../../widgets/CategoryExplorer";
+import BuyCatalogWidget from "../../widgets/BuyCatalogWidget";
 import { Metadata } from 'next';
 import { getPageMetadata } from '../../services/pageSeoService';
 import { BreadcrumbJsonLd } from '../../components/StructuredData';
@@ -38,20 +38,22 @@ export async function generateMetadata(): Promise<Metadata> {
   return getPageMetadata('buy', fallbackMetadata);
 }
 
-async function getInitialFeaturedInventory(): Promise<{
+async function getInitialBuyCatalog(): Promise<{
   initialProducts: ProductItem[];
   initialLots: LotItem[];
 }> {
   try {
     const [prodRes, lotRes] = await Promise.allSettled([
-      fetchWithFailover('/api/products/?limit=8', {
+      fetchWithFailover('/api/products/?limit=48', {
         next: { revalidate: 120 },
-        timeoutMs: 1500,
+        timeoutMs: 3500,
         maxRetries: 0,
       }),
-      fetchWithFailover('/api/lots/?limit=4', {
+      // /api/lots/ takes ~11-14s for large limits on the backend; fetch a fast initial batch
+      // for instant SSR rendering and hydrate the full lot list on the client.
+      fetchWithFailover('/api/lots/?limit=5', {
         next: { revalidate: 120 },
-        timeoutMs: 1500,
+        timeoutMs: 6000,
         maxRetries: 0,
       }),
     ]);
@@ -62,8 +64,7 @@ async function getInitialFeaturedInventory(): Promise<{
       const raw = Array.isArray(json) ? json : json?.products || json?.results || json?.data || [];
       initialProducts = raw
         .filter((item: any) => item.type !== 'lot' && !item.is_lot)
-        .map(mapApiProductToProductItem)
-        .slice(0, 8);
+        .map(mapApiProductToProductItem);
       catalogService.primeProductsBatch(initialProducts);
     }
 
@@ -71,7 +72,7 @@ async function getInitialFeaturedInventory(): Promise<{
     if (lotRes.status === 'fulfilled' && lotRes.value.response.ok) {
       const json = await lotRes.value.response.json();
       const raw = Array.isArray(json) ? json : json?.lots || json?.results || json?.data || [];
-      initialLots = raw.map(mapApiLotToLotItem).slice(0, 4);
+      initialLots = raw.map(mapApiLotToLotItem);
       catalogService.primeLotsBatch(initialLots);
     }
 
@@ -84,7 +85,7 @@ async function getInitialFeaturedInventory(): Promise<{
 export default async function BuyPage() {
   const [initialCategories, { initialProducts, initialLots }] = await Promise.all([
     fetchApiCategoriesServer(120),
-    getInitialFeaturedInventory(),
+    getInitialBuyCatalog(),
   ]);
 
   return (
@@ -95,7 +96,7 @@ export default async function BuyPage() {
           { name: 'Buy', url: '/buy' },
         ]}
       />
-      <CategoryExplorer
+      <BuyCatalogWidget
         initialCategories={initialCategories}
         initialProducts={initialProducts}
         initialLots={initialLots}
