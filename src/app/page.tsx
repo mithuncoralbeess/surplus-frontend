@@ -14,6 +14,7 @@ import {
 const PromoBanner = nextDynamic(() => import("../widgets/PromoBanner"));
 const PalletDeals = nextDynamic(() => import("../widgets/PalletDeals"));
 const JourneySection = nextDynamic(() => import("../widgets/JourneySection"));
+const HowItWorksSection = nextDynamic(() => import("../widgets/HowItWorksSection"));
 const Testimonials = nextDynamic(() => import("../widgets/Testimonials"));
 const FAQ = nextDynamic(() => import("../widgets/FAQ"));
 const SellerPromoBanner = nextDynamic(() => import("../widgets/SellerPromoBanner"));
@@ -139,6 +140,7 @@ export default async function Home() {
       <PromoBanner />
       <PalletDeals initialLots={initialLots} />
       <JourneySection />
+      <HowItWorksSection />
       <Testimonials />
       <FAQ />
       <SellerPromoBanner />

@@ -1,196 +1,181 @@
 import React from 'react';
-import Link from 'next/link';
 import {
-  Search, ShieldCheck, ClipboardList, BarChart2, Users, Leaf,
-  Plus, Camera, Sparkles, Shield, Globe, DollarSign,
-  ArrowRight, Package
+  Box,
+  Ban,
+  ArrowRight,
+  ArrowDown,
+  Package,
+  HardHat,
+  ShoppingBag,
+  ArrowLeftRight,
+  Wrench,
+  Globe,
 } from 'lucide-react';
 
-const BUYER_STEPS = [
+const SUPPLY_SOURCES = [
   {
-    icon: <Search className="w-4 h-4 text-white" />,
-    title: "Search inventory",
-    desc: "AI-ranked results across global markets and currencies."
+    icon: Box,
+    title: 'Overstock',
+    desc: 'Ordered too much',
   },
   {
-    icon: <ShieldCheck className="w-4 h-4 text-white" />,
-    title: "Review verified listings",
-    desc: "Identity, compliance and condition validated before listing."
+    icon: Ban,
+    title: 'Cancelled orders',
+    desc: 'Buyer pulled out',
   },
   {
-    icon: <ClipboardList className="w-4 h-4 text-white" />,
-    title: "Add to RFQ",
-    desc: "Bundle multiple SKUs across sellers into one quote brief."
+    icon: ArrowRight,
+    title: 'End of line',
+    desc: 'New model launched',
   },
   {
-    icon: <BarChart2 className="w-4 h-4 text-white" />,
-    title: "Compare quotes",
-    desc: "Side-by-side pricing, lead times and logistics."
+    icon: Package,
+    title: 'Packaging change',
+    desc: 'Old labels, same product',
   },
   {
-    icon: <Users className="w-4 h-4 text-white" />,
-    title: "Negotiate",
-    desc: "Counter-offer, request samples, lock terms in-platform."
+    icon: HardHat,
+    title: 'Project leftovers',
+    desc: 'Unused site material',
   },
-  {
-    icon: <Leaf className="w-4 h-4 text-white" />,
-    title: "ESG impact summary",
-    desc: "Audit-grade CO2e, waste-diverted and circularity report."
-  }
 ];
 
-const SELLER_STEPS = [
+const BUYER_SEGMENTS = [
   {
-    icon: <Plus className="w-4 h-4 text-white" />,
-    title: "Upload inventory",
-    desc: "Single SKU or thousands - drag, drop, done."
+    icon: ShoppingBag,
+    title: 'Retailers',
+    desc: 'Stock shelves for less',
   },
   {
-    icon: <Camera className="w-4 h-4 text-white" />,
-    title: "Photo, video, Excel or ERP feed",
-    desc: "Capture any way that fits your operation."
+    icon: ArrowLeftRight,
+    title: 'Traders',
+    desc: 'Resell at a margin',
   },
   {
-    icon: <Sparkles className="w-4 h-4 text-white" />,
-    title: "AI enrichment",
-    desc: "Titles, categories, condition grading and ESG estimates."
+    icon: Wrench,
+    title: 'Contractors',
+    desc: 'Materials for projects',
   },
   {
-    icon: <Shield className="w-4 h-4 text-white" />,
-    title: "Verification queue",
-    desc: "Compliance and listing review before going live."
+    icon: Globe,
+    title: 'Exporters',
+    desc: 'Ship to new markets',
   },
-  {
-    icon: <Globe className="w-4 h-4 text-white" />,
-    title: "Listing goes live",
-    desc: "Distributed to verified buyers across global markets."
-  },
-  {
-    icon: <DollarSign className="w-4 h-4 text-white" />,
-    title: "Track recovered value",
-    desc: "Real-time enquiries, offers and settlement dashboard."
-  }
 ];
 
 const JourneySection = () => {
   return (
-    <section className="w-full bg-white py-20">
-      <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
-
-        {/* Header */}
-        <div className="max-w-3xl mb-12">
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>
-            <span className="text-[11px] font-bold text-primary tracking-widest uppercase">
-              Buyer & Seller
-            </span>
+    <section className="w-full bg-white py-16 md:py-24">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+        {/* Centered Section Header */}
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
+          <div className="text-[11px] sm:text-xs font-bold tracking-[0.14em] uppercase text-[#0f6b47] mb-3">
+            WHY SURPLUS MARKET
           </div>
-          <h2 className="text-4xl md:text-5xl font-extrabold !text-black text-black tracking-tight leading-[1.1] mb-6">
-            One platform. Two journeys.<br />
-            <span className="text-primary">Intelligence at every step.</span>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold !text-black text-black tracking-tight leading-[1.12]">
+            The on-ramp and off-ramp{' '}
+            <span className="text-[#0f6b47]">for surplus stock.</span>
           </h2>
-          <p className="text-gray-600 text-[17px] leading-relaxed">
-            Whether you're sourcing verified surplus or recovering value from excess stock - every step is guided and intelligent.
-          </p>
         </div>
 
-        {/* Two Columns */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-
-          {/* BUYER JOURNEY */}
-          <div
-            className="rounded-[2.5rem] p-5 md:p-6 flex flex-col relative overflow-hidden border border-[#9ecfb5]"
-            style={{ backgroundImage: 'linear-gradient(135deg, #ecfdf5 0%, #fff 55%, #d1fae5 100%)' }}
-          >
-            {/* Top Bar */}
-            <div className="flex justify-between items-start mb-4">
-              <div className="bg-white/80 backdrop-blur-sm border border-[#c4e8d6] px-3 py-1.5 rounded-full flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>
-                <span className="text-[10px] font-bold text-primary tracking-widest uppercase">Buyer Journey</span>
-              </div>
-              <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-sm border border-[#9ecfb5]">
-                <Search className="w-5 h-5 text-gray-600" />
-              </div>
-            </div>
-
-            {/* Title */}
-            <h3 className="text-xl font-bold !text-black text-black mb-0.5">Buyer Journey</h3>
-            <p className="text-[13px] text-gray-600 mb-4 font-medium">Search. RFQ. Compare. Close.</p>
-
-            {/* Steps */}
-            <div className="flex flex-col gap-1.5 flex-1 mb-5">
-              {BUYER_STEPS.map((step, idx) => (
-                <div key={idx} className="bg-white/90 backdrop-blur-sm border border-white rounded-2xl py-2 px-3 flex items-start gap-3 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] transition-transform hover:-translate-y-0.5">
-                  <div className="w-9 h-9 rounded-full bg-[#185545] flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
-                    {step.icon}
-                  </div>
-                  <div>
-                    <div className="text-[10px] font-bold text-primary tracking-wider uppercase mb-0.5">Step {idx + 1}</div>
-                    <div className="font-bold text-gray-900 text-[14px] leading-tight mb-1">{step.title}</div>
-                    <div className="text-[13px] text-gray-500 leading-snug">{step.desc}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Footer */}
-            <div className="flex justify-end mt-auto pt-4">
-              <Link 
-                href="/browse"
-                className="w-full sm:w-auto justify-center bg-[#185545] hover:bg-[#0f3b2f] text-white px-6 sm:px-7 py-3 rounded-full font-bold text-sm sm:text-[15px] transition-colors flex items-center gap-2 shadow-md cursor-pointer"
-              >
-                Start Buying <ArrowRight className="w-4.5 h-4.5" />
-              </Link>
-            </div>
+        {/* Soft Mint-Tinted Flow Container */}
+        <div className="bg-[#f4f8f5] rounded-[28px] p-5 sm:p-8 lg:p-10 border border-emerald-950/[0.04]">
+          {/* Desktop Column Labels */}
+          <div className="hidden lg:flex items-center justify-between mb-4 px-1">
+            <span className="text-[11px] font-bold tracking-[0.12em] uppercase text-slate-500">
+              WHERE IT COMES FROM
+            </span>
+            <span className="text-[11px] font-bold tracking-[0.12em] uppercase text-slate-500">
+              WHO BUYS IT
+            </span>
           </div>
 
-          {/* SELLER JOURNEY */}
-          <div
-            className="rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-6 flex flex-col relative overflow-hidden border border-[#d6efe3]"
-            style={{ backgroundImage: 'linear-gradient(135deg, #ecfdf5 0%, #fff 55%, #d1fae5 100%)' }}
-          >
-            {/* Top Bar */}
-            <div className="flex justify-between items-start mb-4">
-              <div className="bg-white/80 backdrop-blur-sm border border-[#c4e8d6] px-3 py-1.5 rounded-full flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>
-                <span className="text-[10px] font-bold text-primary tracking-widest uppercase">Seller Journey</span>
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-5 lg:gap-6">
+            {/* Left Column: WHERE IT COMES FROM */}
+            <div>
+              <div className="lg:hidden text-[11px] font-bold tracking-[0.12em] uppercase text-slate-500 mb-3 px-1">
+                WHERE IT COMES FROM
               </div>
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white flex items-center justify-center shadow-sm border border-[#d6efe3]">
-                <Package className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                {SUPPLY_SOURCES.map((item, idx) => {
+                  const Icon = item.icon;
+                  const isOddLast =
+                    SUPPLY_SOURCES.length % 2 === 1 && idx === SUPPLY_SOURCES.length - 1;
+                  return (
+                    <div
+                      key={item.title}
+                      className={`bg-white rounded-2xl border border-gray-200/75 px-4 py-3.5 flex items-center gap-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] ${
+                        isOddLast ? 'sm:col-span-2 lg:col-span-1' : ''
+                      }`}
+                    >
+                      <div className="w-10 h-10 rounded-xl bg-[#e6f5ee] text-[#0f6b47] flex items-center justify-center shrink-0">
+                        <Icon className="w-[18px] h-[18px]" strokeWidth={1.9} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-bold text-gray-900 text-sm sm:text-[15px] leading-snug">
+                          {item.title}
+                        </div>
+                        <div className="text-xs text-slate-500 leading-snug mt-0.5">
+                          {item.desc}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Title */}
-            <h3 className="text-xl font-bold !text-black text-black mb-0.5">Seller Journey</h3>
-            <p className="text-[13px] text-gray-600 mb-4 font-medium">Upload. Enrich. Verify. Recover.</p>
+            {/* Center Hub + Directional Arrows */}
+            <div className="flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-5 py-2 lg:py-0">
+              <ArrowDown className="w-5 h-5 text-[#0f6b47] lg:hidden shrink-0" />
+              <ArrowRight className="w-5 h-5 text-[#0f6b47] hidden lg:block shrink-0" />
 
-            {/* Steps */}
-            <div className="flex flex-col gap-1.5 flex-1 mb-5">
-              {SELLER_STEPS.map((step, idx) => (
-                <div key={idx} className="bg-white/90 backdrop-blur-sm border border-white rounded-2xl py-2 px-3 flex items-start gap-3 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] transition-transform hover:-translate-y-0.5">
-                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#185545] flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
-                    {step.icon}
-                  </div>
-                  <div>
-                    <div className="text-[10px] font-bold text-primary tracking-wider uppercase mb-0.5">Step {idx + 1}</div>
-                    <div className="font-bold text-gray-900 text-sm leading-tight mb-1">{step.title}</div>
-                    <div className="text-xs sm:text-[13px] text-gray-500 leading-snug">{step.desc}</div>
-                  </div>
+              <div className="bg-[#0e5f40] text-white rounded-2xl px-7 py-8 sm:px-8 sm:py-10 text-center w-full max-w-[240px] lg:w-[220px] shadow-md">
+                <div className="text-2xl sm:text-[26px] font-extrabold tracking-tight leading-[1.08]">
+                  <span className="block text-white">surplus</span>
+                  <span className="block text-[#86efac]">market</span>
                 </div>
-              ))}
+                <p className="text-xs text-emerald-50/85 leading-relaxed mt-3.5">
+                  Checked, valued and
+                  <br />
+                  matched by our deal desk
+                </p>
+              </div>
+
+              <ArrowDown className="w-5 h-5 text-[#0f6b47] lg:hidden shrink-0" />
+              <ArrowRight className="w-5 h-5 text-[#0f6b47] hidden lg:block shrink-0" />
             </div>
 
-            {/* Footer */}
-            <div className="flex justify-end mt-auto pt-4">
-              <Link 
-                href="/sell"
-                className="w-full sm:w-auto justify-center bg-[#185545] hover:bg-[#0f3b2f] text-white px-6 sm:px-7 py-3 rounded-full font-bold text-sm sm:text-[15px] transition-colors flex items-center gap-2 shadow-md cursor-pointer"
-              >
-                Start Selling <ArrowRight className="w-4.5 h-4.5" />
-              </Link>
+            {/* Right Column: WHO BUYS IT */}
+            <div>
+              <div className="lg:hidden text-[11px] font-bold tracking-[0.12em] uppercase text-slate-500 mb-3 px-1">
+                WHO BUYS IT
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                {BUYER_SEGMENTS.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div
+                      key={item.title}
+                      className="bg-white rounded-2xl border border-gray-200/75 px-4 py-3.5 flex items-center gap-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                    >
+                      <div className="w-10 h-10 rounded-xl bg-[#e6f5ee] text-[#0f6b47] flex items-center justify-center shrink-0">
+                        <Icon className="w-[18px] h-[18px]" strokeWidth={1.9} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-bold text-gray-900 text-sm sm:text-[15px] leading-snug">
+                          {item.title}
+                        </div>
+                        <div className="text-xs text-slate-500 leading-snug mt-0.5">
+                          {item.desc}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
-
         </div>
       </div>
     </section>
