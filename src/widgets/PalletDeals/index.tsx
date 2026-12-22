@@ -1,21 +1,25 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
-import { Package, SearchX, ArrowRight } from 'lucide-react';
-import { motion } from '../../lib/motion';
+import { SearchX, ArrowRight, SlidersHorizontal, X } from 'lucide-react';
 import LotCard from '../../components/LotCard';
 import { catalogService, LotItem } from '../../services/catalogService';
 import { useLanguage } from '../../context/LanguageContext';
+import { useAppSelector } from '../../store';
 
 const TABS = ['New Arrivals', 'Best Deals'] as const;
 
-const getCachedTabLots = (tab: string): LotItem[] => {
+const getCachedTabLots = (tab: string, category: string): LotItem[] => {
   if (typeof window !== 'undefined') {
     try {
       sessionStorage.removeItem('surplus_pallet_deals_lots');
       sessionStorage.removeItem('surplus_pallet_deals_v2_All');
-      const saved = sessionStorage.getItem(`surplus_pallet_deals_v3_${tab}`);
+      const key =
+        category === 'All'
+          ? `surplus_pallet_deals_v3_${tab}`
+          : `surplus_pallet_deals_v4_${tab}_${category}`;
+      const saved = sessionStorage.getItem(key);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -32,18 +36,44 @@ interface PalletDealsProps {
 
 const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional = false }) => {
   const { t } = useLanguage();
+  const { categories: reduxCategories } = useAppSelector((state) => state.categories);
   const [activeTab, setActiveTab] = useState<string>('New Arrivals');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [lots, setLots] = useState<LotItem[]>(initialLots);
   const [loading, setLoading] = useState<boolean>(initialLots.length === 0);
   const cacheRef = useRef<Record<string, LotItem[]>>(
-    initialLots.length > 0 ? { 'New Arrivals': initialLots } : {}
+    initialLots.length > 0 ? { 'New Arrivals::All': initialLots } : {}
   );
+
+  // Build dropdown category options from live API categories (with fallback to categories present on lots)
+  const categoryOptions = useMemo(() => {
+    if (reduxCategories && reduxCategories.length > 0) {
+      return reduxCategories
+        .map((c) => ({ name: c.name, value: c.name }))
+        .filter((c) => Boolean(c.name));
+    }
+    const seen = new Set<string>();
+    const derived: { name: string; value: string }[] = [];
+    for (const lot of initialLots) {
+      const cat = (lot.category || '').trim();
+      if (cat && !seen.has(cat.toLowerCase())) {
+        seen.add(cat.toLowerCase());
+        derived.push({ name: cat, value: cat });
+      }
+    }
+    return derived.sort((a, b) => a.name.localeCompare(b.name));
+  }, [reduxCategories, initialLots]);
+
+  const handleTabChange = (tab: string) => {
+    setActiveTab(tab);
+    setSelectedCategory('All');
+  };
 
   useEffect(() => {
     let isMounted = true;
-    const cacheKey = activeTab;
+    const cacheKey = `${activeTab}::${selectedCategory}`;
 
-    // 1. Check in-memory cache first for instant tab switching
+    // 1. Check in-memory cache first for instant tab/category switching
     if (cacheRef.current[cacheKey] && cacheRef.current[cacheKey].length > 0) {
       const cached = cacheRef.current[cacheKey];
       if (lots !== cached) {
@@ -58,7 +88,7 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
     }
 
     // 2. Check sessionStorage cache
-    const localCached = getCachedTabLots(activeTab);
+    const localCached = getCachedTabLots(activeTab, selectedCategory);
     if (localCached.length > 0) {
       cacheRef.current[cacheKey] = localCached;
       React.startTransition(() => {
@@ -76,12 +106,28 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
         : activeTab === 'Best Deals'
           ? 'featured'
           : 'all';
+    const categoryParam = selectedCategory !== 'All' ? selectedCategory : undefined;
 
     catalogService
-      .getLots({ collection: collectionParam, limit: 12 })
+      .getLots({ collection: collectionParam, category: categoryParam, limit: 18 })
       .then((data) => {
         if (!isMounted) return;
         let list = Array.isArray(data) ? [...data] : [];
+
+        // Client-side safety filter if backend returns broader category results
+        if (selectedCategory !== 'All') {
+          const targetLower = selectedCategory.toLowerCase().trim();
+          const matched = list.filter((item) => {
+            const catMatch = (item.category || '').toLowerCase().trim() === targetLower;
+            const allocMatch = Array.isArray(item.category_allocations)
+              ? item.category_allocations.some(
+                  (a) => (a.category_name || '').toLowerCase().trim() === targetLower
+                )
+              : false;
+            return catMatch || allocMatch;
+          });
+          list = matched;
+        }
 
         if (activeTab === 'New Arrivals') {
           const explicitNew = list.filter((item) => item.isNewArrival || item.is_new_arrival);
@@ -112,12 +158,16 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
         }
 
         const displayLots = list.slice(0, 6);
+        const storageKey =
+          selectedCategory === 'All'
+            ? `surplus_pallet_deals_v3_${activeTab}`
+            : `surplus_pallet_deals_v4_${activeTab}_${selectedCategory}`;
         if (displayLots.length > 0) {
           cacheRef.current[cacheKey] = displayLots;
           if (typeof window !== 'undefined') {
             setTimeout(() => {
               try {
-                sessionStorage.setItem(`surplus_pallet_deals_v3_${activeTab}`, JSON.stringify(displayLots));
+                sessionStorage.setItem(storageKey, JSON.stringify(displayLots));
               } catch { }
             }, 0);
           }
@@ -139,7 +189,12 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
     return () => {
       isMounted = false;
     };
-  }, [activeTab]);
+  }, [activeTab, selectedCategory]);
+
+  const viewAllHref =
+    selectedCategory !== 'All'
+      ? `/buy/lot?category=${encodeURIComponent(selectedCategory)}`
+      : '/buy/lot';
 
   const content = (
     <>
@@ -154,22 +209,57 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
           </p>
         </div>
 
-        {/* Tabs */}
-        <div className="flex items-center bg-[#f1f5f9] border border-slate-200/60 rounded-xl p-1 self-start lg:self-auto shrink-0 max-w-full overflow-x-auto no-scrollbar">
-          {TABS.map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`
-                px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0
-                ${activeTab === tab
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900 font-medium'}
-              `}
-            >
-              {tab === 'Best Deals' ? t('palletDeals.bestDeals', 'Best Deals') : tab === 'New Arrivals' ? t('palletDeals.newArrivals', 'New Arrivals') : tab}
-            </button>
-          ))}
+        {/* Category Dropdown + Tabs */}
+        <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto shrink-0 max-w-full">
+          {categoryOptions.length > 0 && (
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-3 py-1.5 shadow-2xs">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-[#0f7a61] shrink-0" />
+                <select
+                  aria-label="Filter wholesale lots by category"
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="bg-transparent text-slate-700 text-xs sm:text-sm font-semibold py-0.5 focus:outline-none cursor-pointer max-w-[200px]"
+                >
+                  <option value="All">{t('curated.allCategoriesDropdown', 'All Categories')}</option>
+                  {categoryOptions.map((cat) => (
+                    <option key={cat.value} value={cat.value}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {selectedCategory !== 'All' && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory('All')}
+                  className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+                  title="Reset category filter"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span className="hidden md:inline">Clear</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          <div className="flex items-center bg-[#f1f5f9] border border-slate-200/60 rounded-xl p-1 shrink-0 max-w-full overflow-x-auto no-scrollbar">
+            {TABS.map((tab) => (
+              <button
+                key={tab}
+                onClick={() => handleTabChange(tab)}
+                className={`
+                  px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0
+                  ${activeTab === tab
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-900 font-medium'}
+                `}
+              >
+                {tab === 'Best Deals' ? t('palletDeals.bestDeals', 'Best Deals') : tab === 'New Arrivals' ? t('palletDeals.newArrivals', 'New Arrivals') : tab}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -202,8 +292,21 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
         ) : (
           <div className="col-span-full py-20 flex flex-col items-center justify-center text-center bg-white rounded-2xl border border-gray-100 shadow-sm">
             <SearchX className="w-16 h-16 text-gray-300 mb-4" />
-            <h3 className="text-xl font-bold !text-black !text-black text-black mb-2">No lots available</h3>
-            <p className="text-gray-500 text-sm max-w-sm">No wholesale lots are currently available for this category. Please check back later or try another tab.</p>
+            <h3 className="text-xl font-bold !text-black !text-black text-black mb-2">
+              No lots available{selectedCategory !== 'All' ? ` in ${selectedCategory}` : ''}
+            </h3>
+            <p className="text-gray-500 text-sm max-w-sm mb-4">
+              No wholesale lots are currently available for this category. Please check back later or try another tab.
+            </p>
+            {selectedCategory !== 'All' && (
+              <button
+                type="button"
+                onClick={() => setSelectedCategory('All')}
+                className="px-5 py-2 rounded-xl bg-[#0f7a61] hover:bg-[#0c6651] text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                Show All Categories
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -211,10 +314,14 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
       {/* View All Action */}
       <div className="mt-10 sm:mt-12 flex justify-center">
         <Link
-          href="/buy/lot"
+          href={viewAllHref}
           className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-8 py-3.5 bg-[#0f7a61] hover:bg-[#0c6651] text-white rounded-xl font-bold text-sm transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 cursor-pointer group"
         >
-          <span>{t('palletDeals.viewAll', 'View All Wholesale Lots')}</span>
+          <span>
+            {selectedCategory !== 'All'
+              ? `View All ${selectedCategory} Lots`
+              : t('palletDeals.viewAll', 'View All Wholesale Lots')}
+          </span>
           <ArrowRight className="w-4 h-4 rtl:rotate-180 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
         </Link>
       </div>
