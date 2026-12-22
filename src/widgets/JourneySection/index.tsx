@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import {
   Box,
   Ban,
@@ -130,12 +131,17 @@ const JourneySection = () => {
               <ArrowDown className="w-5 h-5 text-[#0f6b47] lg:hidden shrink-0" />
               <ArrowRight className="w-5 h-5 text-[#0f6b47] hidden lg:block shrink-0" />
 
-              <div className="bg-[#0e5f40] text-white rounded-2xl px-7 py-8 sm:px-8 sm:py-10 text-center w-full max-w-[240px] lg:w-[220px] shadow-md">
-                <div className="text-2xl sm:text-[26px] font-extrabold tracking-tight leading-[1.08]">
-                  <span className="block text-white">surplus</span>
-                  <span className="block text-[#86efac]">market</span>
+              <div className="bg-[#0e5f40] text-white rounded-2xl px-7 py-8 sm:px-8 sm:py-9 text-center w-full max-w-[240px] lg:w-[220px] shadow-md flex flex-col items-center">
+                <div className="w-20 h-[70px] rounded-2xl bg-white p-2.5 shadow-sm flex items-center justify-center mb-4">
+                  <Image
+                    src="/sm-logo-icon.png"
+                    alt="Surplus Market logo"
+                    width={60}
+                    height={52}
+                    className="w-full h-full object-contain"
+                  />
                 </div>
-                <p className="text-xs text-emerald-50/85 leading-relaxed mt-3.5">
+                <p className="text-xs text-emerald-50/90 leading-relaxed">
                   Checked, valued and
                   <br />
                   matched by our deal desk
