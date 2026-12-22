@@ -37,12 +37,12 @@ const HeaderCartDropdown: React.FC<HeaderCartDropdownProps> = ({ variant = 'icon
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           className="flex items-center gap-1.5 text-gray-800 hover:text-[#0f6b47] transition-colors px-2 py-1.5 rounded-lg hover:bg-gray-50 focus:outline-none cursor-pointer whitespace-nowrap"
-          title={t('cartDropdown.rfqBasket', 'View Quote list')}
-          aria-label={`Quote list with ${totalCount} items`}
+          title={t('cartDropdown.rfqBasket', 'View RFQ')}
+          aria-label={`RFQ with ${totalCount} items`}
         >
           <ClipboardList className="w-4 h-4 text-gray-500 shrink-0" />
           <span className="text-[13.5px] xl:text-[14px] font-medium">
-            {t('cartDropdown.quoteList', 'Quote list')}
+            {t('cartDropdown.quoteList', 'RFQ')}
           </span>
           <span className="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full bg-[#e6f5ee] text-[#0f6b47] text-[11px] font-bold leading-none">
             {totalCount > 99 ? '99+' : totalCount}
@@ -53,8 +53,8 @@ const HeaderCartDropdown: React.FC<HeaderCartDropdownProps> = ({ variant = 'icon
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           className="relative text-gray-600 hover:text-gray-900 transition-colors p-1.5 focus:outline-none cursor-pointer flex items-center justify-center w-8 h-8 lg:w-9 lg:h-9 rounded-full hover:bg-gray-100"
-          title={t('cartDropdown.rfqBasket', 'View Quote list')}
-          aria-label={`Quote list with ${totalCount} items`}
+          title={t('cartDropdown.rfqBasket', 'View RFQ')}
+          aria-label={`RFQ with ${totalCount} items`}
         >
           <ClipboardList className="w-[18px] h-[18px] lg:w-5 lg:h-5" />
           {totalCount > 0 && (

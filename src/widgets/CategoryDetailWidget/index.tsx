@@ -1,15 +1,20 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { Search, SearchX, ArrowLeft, Filter } from 'lucide-react';
+import {
+  Search,
+  SearchX,
+  ArrowLeft,
+  SlidersHorizontal,
+  X,
+  Check,
+} from 'lucide-react';
 import ProductCard from '../../components/ProductCard';
 import CategoryAboutSection from '../CategoryAboutSection';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Category, fetchCategories, setCategories } from '../../store/slices/categorySlice';
 import { catalogService, ProductItem } from '../../services/catalogService';
-import { getCategoryIconPath } from '../../data/categoryIcons';
 
 interface CategoryDetailWidgetProps {
   categorySlug: string;
@@ -17,6 +22,63 @@ interface CategoryDetailWidgetProps {
   initialCategories?: Category[];
 }
 
+type SortOptionKey = 'newest' | 'discount' | 'price_asc' | 'price_desc' | 'qty_desc';
+
+const SORT_OPTIONS: { key: SortOptionKey; label: string }[] = [
+  { key: 'newest', label: 'New arrivals' },
+  { key: 'discount', label: 'Highest savings %' },
+  { key: 'price_asc', label: 'Price: Low to High' },
+  { key: 'price_desc', label: 'Price: High to Low' },
+  { key: 'qty_desc', label: 'Highest quantity' },
+];
+
+const REGION_DISPLAY_SHORT: Record<string, string> = {
+  'united arab emirates': 'UAE',
+  'saudi arabia': 'Saudi Arabia',
+  'united states': 'USA',
+  'united kingdom': 'UK',
+};
+
+function resolveProductRegion(product: ProductItem): string {
+  const raw = (product.inventory_country || product.country || product.location || product.inventory_location || '').trim();
+  if (!raw) return '';
+  const lower = raw.toLowerCase();
+  if (lower.includes('united arab emirates') || lower === 'uae' || lower.includes('dubai') || lower.includes('abu dhabi') || lower.includes('sharjah')) {
+    return 'United Arab Emirates';
+  }
+  if (lower.includes('saudi arabia') || lower === 'ksa' || lower.includes('riyadh') || lower.includes('jeddah') || lower.includes('dammam')) {
+    return 'Saudi Arabia';
+  }
+  if (lower.includes('qatar') || lower.includes('doha')) return 'Qatar';
+  if (lower.includes('india') || lower.includes('mumbai') || lower.includes('delhi') || lower.includes('maharashtra')) return 'India';
+  if (lower.includes('kuwait')) return 'Kuwait';
+  if (lower.includes('oman') || lower.includes('muscat')) return 'Oman';
+  if (lower.includes('bahrain')) return 'Bahrain';
+  if (lower.includes('united states') || lower === 'usa') return 'United States';
+  if (lower.includes('united kingdom') || lower === 'uk') return 'United Kingdom';
+  if (raw.includes(',')) {
+    const parts = raw.split(',').map((p) => p.trim()).filter(Boolean);
+    return parts[parts.length - 1] || raw;
+  }
+  return raw;
+}
+
+function getShortRegionLabel(region: string): string {
+  return REGION_DISPLAY_SHORT[region.toLowerCase()] || region;
+}
+
+function getProductDiscountPct(p: ProductItem): number {
+  const orig = Number(p.originalPrice || p.msrp || 0);
+  const price = Number(p.price || 0);
+  if (orig > price && price > 0) {
+    return Math.round(((orig - price) / orig) * 100);
+  }
+  if (p.offer) {
+    const match = String(p.offer).match(/(\d+(?:\.\d+)?)\s*%/);
+    if (match) return Math.round(parseFloat(match[1]));
+  }
+  return 0;
+}
 
 export default function CategoryDetailWidget({
   categorySlug,
@@ -28,6 +90,38 @@ export default function CategoryDetailWidget({
   const [searchQuery, setSearchQuery] = useState('');
   const [apiProducts, setApiProducts] = useState<ProductItem[]>(initialProducts);
   const [loadingProducts, setLoadingProducts] = useState<boolean>(initialProducts.length === 0);
+
+  // Filter & Sort State
+  const [selectedRegion, setSelectedRegion] = useState<string>('all');
+  const [selectedCondition, setSelectedCondition] = useState<string>('all');
+  const [selectedBrand, setSelectedBrand] = useState<string>('all');
+  const [minPrice, setMinPrice] = useState<string>('');
+  const [maxPrice, setMaxPrice] = useState<string>('');
+  const [minDiscount, setMinDiscount] = useState<number>(0);
+  const [certifiedOnly, setCertifiedOnly] = useState<boolean>(false);
+  const [sortBy, setSortBy] = useState<SortOptionKey>('newest');
+  const [isMoreFiltersOpen, setIsMoreFiltersOpen] = useState<boolean>(false);
+  const [openMenu, setOpenMenu] = useState<'region' | 'condition' | 'brand' | 'sort' | null>(null);
+
+  const filterBarRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdowns on outside click or Escape
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (filterBarRef.current && !filterBarRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenMenu(null);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   // Strictly use categories & subcategories from backend API
   const { categories: reduxCategories } = useAppSelector((state) => state.categories);
@@ -67,7 +161,7 @@ export default function CategoryDetailWidget({
       setLoadingProducts(true);
     }
 
-    catalogService.getProducts({ category: categoryTitle, search: searchQuery })
+    catalogService.getProducts({ category: categoryTitle, search: searchQuery, limit: 48 })
       .then((data) => {
         if (isMounted) {
           const productsOnly = data.filter((item) => {
@@ -117,9 +211,83 @@ export default function CategoryDetailWidget({
     }
   }, [subCategoriesList]);
 
-  // Filter products for this subcategory
+  // Derive Region, Condition, and Brand filter options dynamically from loaded category products
+  const regionOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const p of apiProducts) {
+      const reg = resolveProductRegion(p);
+      if (!reg) continue;
+      counts.set(reg, (counts.get(reg) || 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([name, count]) => ({
+        name,
+        shortLabel: getShortRegionLabel(name),
+        count,
+      }));
+  }, [apiProducts]);
+
+  const conditionOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const p of apiProducts) {
+      const cond = (p.condition || '').trim();
+      if (!cond) continue;
+      counts.set(cond, (counts.get(cond) || 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([name, count]) => ({ name, count }));
+  }, [apiProducts]);
+
+  const brandOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const p of apiProducts) {
+      const brand = (p.brand || '').trim();
+      if (!brand || brand === '-') continue;
+      counts.set(brand, (counts.get(brand) || 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([name, count]) => ({ name, count }));
+  }, [apiProducts]);
+
+  const activeAdvancedFilterCount = useMemo(() => {
+    let count = 0;
+    if (minPrice.trim() !== '') count += 1;
+    if (maxPrice.trim() !== '') count += 1;
+    if (minDiscount > 0) count += 1;
+    if (certifiedOnly) count += 1;
+    return count;
+  }, [minPrice, maxPrice, minDiscount, certifiedOnly]);
+
+  const hasAnyActiveFilter =
+    selectedSubCategory !== 'all' ||
+    selectedRegion !== 'all' ||
+    selectedCondition !== 'all' ||
+    selectedBrand !== 'all' ||
+    activeAdvancedFilterCount > 0 ||
+    searchQuery.trim() !== '';
+
+  const handleResetAllFilters = () => {
+    setSelectedSubCategory('all');
+    setSelectedRegion('all');
+    setSelectedCondition('all');
+    setSelectedBrand('all');
+    setMinPrice('');
+    setMaxPrice('');
+    setMinDiscount(0);
+    setCertifiedOnly(false);
+    setSearchQuery('');
+    setSortBy('newest');
+  };
+
+  // Apply all filters + sorting
   const filteredProducts = useMemo(() => {
-    return apiProducts.filter((prod) => {
+    const minP = minPrice.trim() !== '' ? parseFloat(minPrice) : null;
+    const maxP = maxPrice.trim() !== '' ? parseFloat(maxPrice) : null;
+
+    const list = apiProducts.filter((prod) => {
       if (selectedSubCategory !== 'all') {
         const subCat = (prod.subCategory || '').toLowerCase();
         const mainCat = (prod.category || '').toLowerCase();
@@ -128,9 +296,69 @@ export default function CategoryDetailWidget({
           return false;
         }
       }
+
+      if (selectedRegion !== 'all') {
+        if (resolveProductRegion(prod).toLowerCase() !== selectedRegion.toLowerCase()) {
+          return false;
+        }
+      }
+
+      if (selectedCondition !== 'all') {
+        if ((prod.condition || '').trim().toLowerCase() !== selectedCondition.toLowerCase()) {
+          return false;
+        }
+      }
+
+      if (selectedBrand !== 'all') {
+        if ((prod.brand || '').trim().toLowerCase() !== selectedBrand.toLowerCase()) {
+          return false;
+        }
+      }
+
+      const prodPrice = Number(prod.price || 0);
+      if (minP !== null && !isNaN(minP) && prodPrice < minP) return false;
+      if (maxP !== null && !isNaN(maxP) && prodPrice > maxP) return false;
+
+      if (minDiscount > 0 && getProductDiscountPct(prod) < minDiscount) return false;
+
+      if (certifiedOnly && !prod.isCertified) return false;
+
       return true;
     });
-  }, [apiProducts, selectedSubCategory]);
+
+    const sorted = [...list];
+    if (sortBy === 'newest') {
+      sorted.sort((a, b) => {
+        const tA = a.dateApproved ? new Date(a.dateApproved).getTime() : (a.createdAt ? new Date(a.createdAt).getTime() : 0);
+        const tB = b.dateApproved ? new Date(b.dateApproved).getTime() : (b.createdAt ? new Date(b.createdAt).getTime() : 0);
+        return (isNaN(tB) ? 0 : tB) - (isNaN(tA) ? 0 : tA);
+      });
+    } else if (sortBy === 'discount') {
+      sorted.sort((a, b) => getProductDiscountPct(b) - getProductDiscountPct(a));
+    } else if (sortBy === 'price_asc') {
+      sorted.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+    } else if (sortBy === 'price_desc') {
+      sorted.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+    } else if (sortBy === 'qty_desc') {
+      sorted.sort((a, b) => Number(b.quantity || b.estQty || 0) - Number(a.quantity || a.estQty || 0));
+    }
+
+    return sorted;
+  }, [
+    apiProducts,
+    selectedSubCategory,
+    selectedRegion,
+    selectedCondition,
+    selectedBrand,
+    minPrice,
+    maxPrice,
+    minDiscount,
+    certifiedOnly,
+    sortBy,
+  ]);
+
+  const activeRegionOption = regionOptions.find((r) => r.name === selectedRegion);
+  const activeSortOption = SORT_OPTIONS.find((s) => s.key === sortBy) || SORT_OPTIONS[0];
 
   return (
     <div className="w-full flex flex-col">
@@ -138,7 +366,7 @@ export default function CategoryDetailWidget({
         <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
         
         {/* Navigation Breadcrumb & Title */}
-        <div className="mb-8">
+        <div className="mb-6">
           <Link
             href="/buy"
             className="inline-flex items-center text-xs font-bold text-[#0f7a61] hover:underline mb-4"
@@ -147,23 +375,9 @@ export default function CategoryDetailWidget({
           </Link>
           
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white border border-emerald-200/80 shadow-xs flex items-center justify-center shrink-0">
-                <Image
-                  src={getCategoryIconPath(currentCategory?.slug || categoryTitle || normalizedSlug)}
-                  alt={categoryTitle}
-                  width={32}
-                  height={32}
-                  className="w-7 h-7 sm:w-8 sm:h-8 object-contain"
-                  unoptimized
-                />
-              </div>
-              <div>
-                <h2 className="text-3xl lg:text-4xl font-extrabold !text-black !text-black text-black tracking-tight capitalize">
-                  {categoryTitle}
-                </h2>
-              </div>
-            </div>
+            <h1 className="!text-3xl lg:!text-4xl font-extrabold !text-black text-black tracking-tight capitalize">
+              {categoryTitle}
+            </h1>
 
             {/* Search Bar Input */}
             <div className="relative w-full md:w-[360px]">
@@ -179,10 +393,12 @@ export default function CategoryDetailWidget({
               />
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs font-bold text-gray-400 hover:text-gray-600"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs font-bold text-gray-400 hover:text-gray-600 cursor-pointer"
+                  aria-label="Clear search"
                 >
-                  ✕
+                  <X className="w-4 h-4" />
                 </button>
               )}
             </div>
@@ -191,57 +407,404 @@ export default function CategoryDetailWidget({
 
         {/* Subcategories Pills Row */}
         {subCategoriesList.length > 0 && (
-          <div className="mb-10 bg-white p-4 rounded-3xl border border-gray-200/80 shadow-2xs">
-            <div className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-1.5 px-1">
-              <Filter className="w-3.5 h-3.5 text-[#0f7a61]" /> Filter by Subcategory:
-            </div>
-            
-            <div className="flex items-center gap-2.5 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-gray-200">
-              <button
-                onClick={() => setSelectedSubCategory('all')}
-                className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all border ${
-                  selectedSubCategory === 'all'
-                    ? 'bg-[#0f7a61] text-white border-[#0f7a61] shadow-sm'
-                    : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-[#0f7a61]/40 hover:bg-[#e6f7ef]/50 hover:text-[#0f7a61]'
-                }`}
-              >
-                All Subcategories ({subCategoriesList.length})
-              </button>
+          <div className="mb-5 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-gray-200">
+            <button
+              type="button"
+              onClick={() => setSelectedSubCategory('all')}
+              className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all border cursor-pointer shrink-0 ${
+                selectedSubCategory === 'all'
+                  ? 'bg-[#0f6b47] text-white border-[#0f6b47] shadow-2xs'
+                  : 'bg-white text-gray-700 border-gray-200 hover:border-[#0f6b47]/50 hover:text-[#0f6b47]'
+              }`}
+            >
+              All ({subCategoriesList.length})
+            </button>
 
-              {subCategoriesList.map((subName: string, idx: number) => {
-                const isActive = selectedSubCategory.toLowerCase() === subName.toLowerCase();
-                return (
-                  <button
-                    key={idx}
-                    onClick={() => setSelectedSubCategory(isActive ? 'all' : subName)}
-                    className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all border ${
-                      isActive
-                        ? 'bg-[#0f7a61] text-white border-[#0f7a61] shadow-sm'
-                        : 'bg-white text-gray-700 border-gray-200 hover:border-[#0f7a61]/40 hover:bg-[#e6f7ef]/50 hover:text-[#0f7a61]'
-                    }`}
-                  >
-                    {subName}
-                  </button>
-                );
-              })}
-            </div>
+            {subCategoriesList.map((subName: string, idx: number) => {
+              const isActive = selectedSubCategory.toLowerCase() === subName.toLowerCase();
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setSelectedSubCategory(isActive ? 'all' : subName)}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all border cursor-pointer shrink-0 ${
+                    isActive
+                      ? 'bg-[#0f6b47] text-white border-[#0f6b47] shadow-2xs'
+                      : 'bg-white text-gray-700 border-gray-200 hover:border-[#0f6b47]/50 hover:text-[#0f6b47]'
+                  }`}
+                >
+                  {subName}
+                </button>
+              );
+            })}
           </div>
         )}
 
-        {/* Products Grid Below Subcategories Pills Row */}
-        <div className="space-y-6">
-          <div className="flex justify-between items-center text-sm">
-            <span className="font-extrabold text-gray-900 text-lg">
-              {filteredProducts.length} <span className="text-gray-500 font-normal text-base">products found</span>
-            </span>
-            {selectedSubCategory !== 'all' && (
+        {/* Filter & Sort Toolbar */}
+        <div
+          ref={filterBarRef}
+          className="bg-white rounded-2xl border border-gray-200/90 p-3 sm:p-4 mb-6 shadow-2xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            {/* Left Filter Dropdowns */}
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Region Dropdown */}
+              {regionOptions.length > 0 && (
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setOpenMenu((prev) => (prev === 'region' ? null : 'region'))}
+                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border text-xs transition-colors cursor-pointer whitespace-nowrap ${
+                      openMenu === 'region' || selectedRegion !== 'all'
+                        ? 'border-[#0f6b47]/60 text-gray-900'
+                        : 'border-gray-200 hover:border-gray-300 text-gray-700'
+                    }`}
+                    aria-expanded={openMenu === 'region'}
+                  >
+                    <span className="text-gray-500">Region:</span>
+                    <span className="font-semibold text-gray-900">
+                      {selectedRegion === 'all'
+                        ? 'All'
+                        : `${activeRegionOption?.shortLabel || selectedRegion} (${activeRegionOption?.count ?? 0})`}
+                    </span>
+                    <span className={`text-[9px] text-gray-500 transition-transform ${openMenu === 'region' ? 'rotate-180' : ''}`}>▾</span>
+                  </button>
+
+                  {openMenu === 'region' && (
+                    <div className="absolute left-0 top-full mt-1.5 w-56 bg-white rounded-xl border border-gray-200/90 shadow-[0_12px_32px_rgba(0,0,0,0.12)] py-1.5 z-40 max-h-64 overflow-y-auto">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedRegion('all');
+                          setOpenMenu(null);
+                        }}
+                        className={`w-full flex items-center justify-between px-3.5 py-2 text-xs transition-colors cursor-pointer ${
+                          selectedRegion === 'all'
+                            ? 'bg-[#e6f5ee] text-[#0f6b47] font-bold'
+                            : 'text-gray-700 hover:bg-gray-50 font-medium'
+                        }`}
+                      >
+                        <span>All Regions ({apiProducts.length})</span>
+                        {selectedRegion === 'all' && <Check className="w-3.5 h-3.5 text-[#0f6b47]" />}
+                      </button>
+                      {regionOptions.map((reg) => {
+                        const isSelected = selectedRegion === reg.name;
+                        return (
+                          <button
+                            key={reg.name}
+                            type="button"
+                            onClick={() => {
+                              setSelectedRegion(reg.name);
+                              setOpenMenu(null);
+                            }}
+                            className={`w-full flex items-center justify-between px-3.5 py-2 text-xs transition-colors cursor-pointer ${
+                              isSelected
+                                ? 'bg-[#e6f5ee] text-[#0f6b47] font-bold'
+                                : 'text-gray-700 hover:bg-gray-50 font-medium'
+                            }`}
+                          >
+                            <span className="truncate">{reg.shortLabel} ({reg.count})</span>
+                            {isSelected && <Check className="w-3.5 h-3.5 text-[#0f6b47] shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Condition Dropdown */}
+              {conditionOptions.length > 0 && (
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setOpenMenu((prev) => (prev === 'condition' ? null : 'condition'))}
+                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border text-xs transition-colors cursor-pointer whitespace-nowrap ${
+                      openMenu === 'condition' || selectedCondition !== 'all'
+                        ? 'border-[#0f6b47]/60 text-gray-900'
+                        : 'border-gray-200 hover:border-gray-300 text-gray-700'
+                    }`}
+                    aria-expanded={openMenu === 'condition'}
+                  >
+                    <span className="text-gray-500">Condition:</span>
+                    <span className="font-semibold text-gray-900 max-w-[130px] truncate">
+                      {selectedCondition === 'all' ? 'All' : selectedCondition}
+                    </span>
+                    <span className={`text-[9px] text-gray-500 transition-transform ${openMenu === 'condition' ? 'rotate-180' : ''}`}>▾</span>
+                  </button>
+
+                  {openMenu === 'condition' && (
+                    <div className="absolute left-0 top-full mt-1.5 w-60 bg-white rounded-xl border border-gray-200/90 shadow-[0_12px_32px_rgba(0,0,0,0.12)] py-1.5 z-40 max-h-64 overflow-y-auto">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedCondition('all');
+                          setOpenMenu(null);
+                        }}
+                        className={`w-full flex items-center justify-between px-3.5 py-2 text-xs transition-colors cursor-pointer ${
+                          selectedCondition === 'all'
+                            ? 'bg-[#e6f5ee] text-[#0f6b47] font-bold'
+                            : 'text-gray-700 hover:bg-gray-50 font-medium'
+                        }`}
+                      >
+                        <span>All Conditions</span>
+                        {selectedCondition === 'all' && <Check className="w-3.5 h-3.5 text-[#0f6b47]" />}
+                      </button>
+                      {conditionOptions.map((cond) => {
+                        const isSelected = selectedCondition === cond.name;
+                        return (
+                          <button
+                            key={cond.name}
+                            type="button"
+                            onClick={() => {
+                              setSelectedCondition(cond.name);
+                              setOpenMenu(null);
+                            }}
+                            className={`w-full flex items-center justify-between gap-2 px-3.5 py-2 text-xs transition-colors cursor-pointer text-left ${
+                              isSelected
+                                ? 'bg-[#e6f5ee] text-[#0f6b47] font-bold'
+                                : 'text-gray-700 hover:bg-gray-50 font-medium'
+                            }`}
+                          >
+                            <span className="truncate">{cond.name} ({cond.count})</span>
+                            {isSelected && <Check className="w-3.5 h-3.5 text-[#0f6b47] shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Brand Dropdown */}
+              {brandOptions.length > 0 && (
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setOpenMenu((prev) => (prev === 'brand' ? null : 'brand'))}
+                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border text-xs transition-colors cursor-pointer whitespace-nowrap ${
+                      openMenu === 'brand' || selectedBrand !== 'all'
+                        ? 'border-[#0f6b47]/60 text-gray-900'
+                        : 'border-gray-200 hover:border-gray-300 text-gray-700'
+                    }`}
+                    aria-expanded={openMenu === 'brand'}
+                  >
+                    <span className="text-gray-500">Brand:</span>
+                    <span className="font-semibold text-gray-900 max-w-[130px] truncate">
+                      {selectedBrand === 'all' ? 'All' : selectedBrand}
+                    </span>
+                    <span className={`text-[9px] text-gray-500 transition-transform ${openMenu === 'brand' ? 'rotate-180' : ''}`}>▾</span>
+                  </button>
+
+                  {openMenu === 'brand' && (
+                    <div className="absolute left-0 top-full mt-1.5 w-60 bg-white rounded-xl border border-gray-200/90 shadow-[0_12px_32px_rgba(0,0,0,0.12)] py-1.5 z-40 max-h-64 overflow-y-auto">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedBrand('all');
+                          setOpenMenu(null);
+                        }}
+                        className={`w-full flex items-center justify-between px-3.5 py-2 text-xs transition-colors cursor-pointer ${
+                          selectedBrand === 'all'
+                            ? 'bg-[#e6f5ee] text-[#0f6b47] font-bold'
+                            : 'text-gray-700 hover:bg-gray-50 font-medium'
+                        }`}
+                      >
+                        <span>All Brands</span>
+                        {selectedBrand === 'all' && <Check className="w-3.5 h-3.5 text-[#0f6b47]" />}
+                      </button>
+                      {brandOptions.map((brand) => {
+                        const isSelected = selectedBrand === brand.name;
+                        return (
+                          <button
+                            key={brand.name}
+                            type="button"
+                            onClick={() => {
+                              setSelectedBrand(brand.name);
+                              setOpenMenu(null);
+                            }}
+                            className={`w-full flex items-center justify-between gap-2 px-3.5 py-2 text-xs transition-colors cursor-pointer text-left ${
+                              isSelected
+                                ? 'bg-[#e6f5ee] text-[#0f6b47] font-bold'
+                                : 'text-gray-700 hover:bg-gray-50 font-medium'
+                            }`}
+                          >
+                            <span className="truncate">{brand.name} ({brand.count})</span>
+                            {isSelected && <Check className="w-3.5 h-3.5 text-[#0f6b47] shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* More Filters Toggle (Price Range, Discount, Certified) */}
               <button
-                onClick={() => setSelectedSubCategory('all')}
-                className="text-xs font-bold text-[#0f7a61] hover:underline"
+                type="button"
+                onClick={() => setIsMoreFiltersOpen((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  isMoreFiltersOpen || activeAdvancedFilterCount > 0
+                    ? 'bg-[#0f6b47] text-white border-[#0f6b47]'
+                    : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'
+                }`}
               >
-                Clear Subcategory Filter
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>Filters</span>
+                {activeAdvancedFilterCount > 0 && (
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-white text-[#0f6b47] text-[10px] font-bold leading-none">
+                    {activeAdvancedFilterCount}
+                  </span>
+                )}
               </button>
-            )}
+
+              {hasAnyActiveFilter && (
+                <button
+                  type="button"
+                  onClick={handleResetAllFilters}
+                  className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Clear all</span>
+                </button>
+              )}
+            </div>
+
+            {/* Right: Count + Sort Dropdown */}
+            <div className="flex items-center gap-3 ml-auto">
+              <span className="text-xs text-gray-500 font-medium whitespace-nowrap hidden sm:inline">
+                <strong className="text-gray-900">{filteredProducts.length}</strong> products
+              </span>
+
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setOpenMenu((prev) => (prev === 'sort' ? null : 'sort'))}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border text-xs transition-colors cursor-pointer whitespace-nowrap ${
+                    openMenu === 'sort'
+                      ? 'border-[#0f6b47]/60 text-gray-900'
+                      : 'border-gray-200 hover:border-gray-300 text-gray-700'
+                  }`}
+                  aria-expanded={openMenu === 'sort'}
+                >
+                  <span className="text-gray-500">Sort:</span>
+                  <span className="font-semibold text-gray-900">{activeSortOption.label}</span>
+                  <span className={`text-[9px] text-gray-500 transition-transform ${openMenu === 'sort' ? 'rotate-180' : ''}`}>▾</span>
+                </button>
+
+                {openMenu === 'sort' && (
+                  <div className="absolute right-0 top-full mt-1.5 w-48 bg-white rounded-xl border border-gray-200/90 shadow-[0_12px_32px_rgba(0,0,0,0.12)] py-1.5 z-40">
+                    {SORT_OPTIONS.map((opt) => {
+                      const isSelected = sortBy === opt.key;
+                      return (
+                        <button
+                          key={opt.key}
+                          type="button"
+                          onClick={() => {
+                            setSortBy(opt.key);
+                            setOpenMenu(null);
+                          }}
+                          className={`w-full flex items-center justify-between px-3.5 py-2 text-xs transition-colors cursor-pointer ${
+                            isSelected
+                              ? 'bg-[#e6f5ee] text-[#0f6b47] font-bold'
+                              : 'text-gray-700 hover:bg-gray-50 font-medium'
+                          }`}
+                        >
+                          <span>{opt.label}</span>
+                          {isSelected && <Check className="w-3.5 h-3.5 text-[#0f6b47]" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Expandable Advanced Filters Row */}
+          {isMoreFiltersOpen && (
+            <div className="mt-3.5 pt-3.5 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+              {/* Price Range (USD) */}
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">
+                  Price Range (USD)
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="Min"
+                    value={minPrice}
+                    onChange={(e) => setMinPrice(e.target.value)}
+                    className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-900 focus:bg-white focus:outline-none focus:border-[#0f6b47]"
+                  />
+                  <span className="text-gray-400 text-xs">–</span>
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="Max"
+                    value={maxPrice}
+                    onChange={(e) => setMaxPrice(e.target.value)}
+                    className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-900 focus:bg-white focus:outline-none focus:border-[#0f6b47]"
+                  />
+                </div>
+              </div>
+
+              {/* Minimum Discount */}
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">
+                  Minimum Savings
+                </label>
+                <select
+                  value={minDiscount}
+                  onChange={(e) => setMinDiscount(Number(e.target.value))}
+                  className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-medium text-gray-800 focus:bg-white focus:outline-none focus:border-[#0f6b47] cursor-pointer"
+                >
+                  <option value={0}>Any savings</option>
+                  <option value={20}>20% off or more</option>
+                  <option value={40}>40% off or more</option>
+                  <option value={60}>60% off or more</option>
+                </select>
+              </div>
+
+              {/* Certified Toggle */}
+              <div className="flex items-center h-[34px]">
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={certifiedOnly}
+                    onChange={(e) => setCertifiedOnly(e.target.checked)}
+                    className="w-4 h-4 rounded border-gray-300 text-[#0f6b47] focus:ring-[#0f6b47] cursor-pointer"
+                  />
+                  <span>Third-party certified only</span>
+                </label>
+              </div>
+
+              {/* Quick Reset */}
+              <div className="flex sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMinPrice('');
+                    setMaxPrice('');
+                    setMinDiscount(0);
+                    setCertifiedOnly(false);
+                  }}
+                  className="px-3.5 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors cursor-pointer"
+                >
+                  Reset extra filters
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Products Grid */}
+        <div className="space-y-4">
+          <div className="flex justify-between items-center text-sm sm:hidden">
+            <span className="font-bold text-gray-900">
+              {filteredProducts.length} <span className="text-gray-500 font-normal">products found</span>
+            </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
@@ -270,18 +833,16 @@ export default function CategoryDetailWidget({
             ) : (
               <div className="col-span-full py-20 bg-white rounded-3xl border border-gray-200 text-center p-8 shadow-xs">
                 <SearchX className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                <h3 className="text-lg font-bold !text-black !text-black text-black mb-1">No products available</h3>
+                <h3 className="text-lg font-bold !text-black text-black mb-1">No products available</h3>
                 <p className="text-gray-500 text-sm mb-4">
                   No products are currently available matching your selected filters.
                 </p>
                 <button
-                  onClick={() => {
-                    setSelectedSubCategory('all');
-                    setSearchQuery('');
-                  }}
-                  className="bg-[#0f7a61] text-white font-bold text-xs px-5 py-2.5 rounded-full hover:bg-[#0c6651]"
+                  type="button"
+                  onClick={handleResetAllFilters}
+                  className="bg-[#0f6b47] text-white font-bold text-xs px-5 py-2.5 rounded-full hover:bg-[#0b5638] cursor-pointer"
                 >
-                  Clear Search Filters
+                  Clear All Filters
                 </button>
               </div>
             )}

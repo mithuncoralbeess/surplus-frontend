@@ -9,7 +9,6 @@ import {
   ShieldCheck,
   Play,
   ArrowRight,
-  BarChart2,
   Sparkles,
   Mic,
   MicOff,
@@ -126,16 +125,16 @@ const HomeBanner = () => {
 
             {/* Main Headline */}
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[2.9rem] xl:text-[3.4rem] font-extrabold !text-black text-black tracking-tight leading-[1.12]">
-              {t('hero.titlePrefix', 'Buy, Liquidate & Source')}{' '}
+              {t('hero.titlePrefix', 'Buy And Sell')}{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#0a5c48] via-[#0f7a61] to-[#14b875]">
-                {t('hero.titleHighlight', 'Surplus Inventory')}
+                {t('hero.titleHighlight', 'Everything Surplus')}
               </span>{' '}
-              {t('hero.titleSuffix', 'At Scale.')}
+              {t('hero.titleSuffix', 'Here.')}
             </h1>
 
             {/* High-conversion Subtitle */}
             <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl font-normal">
-              {t('hero.subtitle', 'Direct access to verified global overstock, factory excess, enterprise IT, and MRO equipment. Unlock up to 75% savings with certified lot inspection, guaranteed payment protection, and 48-hour dispatch.')}
+              {t('hero.subtitle', 'Connect with verified global buyers and sellers of surplus inventory to unlock savings, maximize revenue and reduce waste.')}
             </p>
 
             {/* ========================================================================= */}
@@ -253,43 +252,11 @@ const HomeBanner = () => {
                 }}
               />
 
-              <div className="relative z-10 flex flex-col h-full space-y-4">
-
-                {/* Header */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-full bg-dashboard-card flex items-center justify-center">
-                      <BarChart2 className="w-6 h-6 text-accent" />
-                    </div>
-                    <div>
-                      <div className="text-[16px] text-white font-medium leading-tight mb-1">
-                        Live Market Intelligence
-                      </div>
-                      <p className="text-dashboard-text text-[12px] xxl:text-xs font-bold tracking-wider uppercase">
-                        Operating Dashboard
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 bg-dashboard-card px-3 py-1.5 rounded-full border border-dashboard-border">
-                    <div className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-                    <span className="text-accent text-[10px] xxl:text-xs font-bold tracking-wider">
-                      LIVE
-                    </span>
-                  </div>
-                </div>
-
-                {/* Tour Button */}
-                <button
-                  type="button"
-                  onClick={() => setIsPlayingVideo(true)}
-                  className="w-full bg-accent/10 hover:bg-accent/20 border border-accent/30 text-accent py-3 rounded-full font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Play className="w-4 h-4 fill-current" /> PLATFORM TOUR
-                </button>
+              <div className="relative z-10 flex flex-col h-full">
 
                 {/* How it works section */}
-                <div className="flex-1 flex flex-col pt-1 min-h-0">
-                  <div className="flex items-center justify-between mb-3">
+                <div className="flex-1 flex flex-col min-h-0">
+                  <div className="flex items-center justify-between mb-3.5">
                     <div className="text-[14px] xxl:text-base text-white font-medium tracking-widest uppercase">
                       How Surplus Market Works
                     </div>
@@ -311,7 +278,7 @@ const HomeBanner = () => {
                           setIsPlayingVideo(true);
                         }
                       }}
-                      className="h-[235px] sm:h-[260px] rounded-3xl overflow-hidden relative group cursor-pointer bg-gray-900 border border-dashboard-border"
+                      className="h-[270px] sm:h-[310px] rounded-3xl overflow-hidden relative group cursor-pointer bg-gray-900 border border-dashboard-border"
                     >
                       <Image
                         src="/hero-warehouse.jpg"

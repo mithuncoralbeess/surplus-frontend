@@ -1,7 +1,6 @@
 import React from 'react';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import CommonBanner from "../../../widgets/CommonBanner";
 import CategoryDetailWidget from "../../../widgets/CategoryDetailWidget";
 import { BreadcrumbJsonLd } from '../../../components/StructuredData';
 import { fetchWithFailover } from '../../../lib/loadBalancer';
@@ -96,15 +95,6 @@ export default async function BuyCategoryPage(props: PageProps) {
           { name: 'Home', url: '/' },
           { name: 'Buy', url: '/buy' },
           { name: readableTitle, url: `/buy/${categorySlug}` },
-        ]}
-      />
-      <CommonBanner 
-        title={readableTitle}
-        subtitle={`Source verified surplus and liquidation inventory in ${readableTitle}.`}
-        breadcrumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'Buy', href: '/buy' },
-          { label: readableTitle }
         ]}
       />
       <CategoryDetailWidget

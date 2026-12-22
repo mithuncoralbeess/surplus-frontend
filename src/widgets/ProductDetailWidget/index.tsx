@@ -557,7 +557,7 @@ export default function ProductDetailWidget({ productId, category, initialProduc
               </div>
 
               {/* Dynamic Price Banner */}
-              <div className="bg-[#f8faf9] p-4 sm:p-5 rounded-xl sm:rounded-2xl border border-emerald-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="bg-[#f8faf9] p-4 sm:p-5 rounded-xl sm:rounded-2xl border border-emerald-100 flex flex-col gap-2.5">
                 <div>
                   <div className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Price</div>
                   <div className="flex items-baseline gap-2.5 sm:gap-3 flex-wrap">
@@ -578,6 +578,12 @@ export default function ProductDetailWidget({ productId, category, initialProduc
                     )}
                   </div>
                 </div>
+                <p className="flex items-start gap-1.5 text-[11px] sm:text-xs text-gray-500 leading-relaxed pt-2 border-t border-emerald-100/80">
+                  <Info className="w-3.5 h-3.5 text-[#0f7a61] shrink-0 mt-0.5" />
+                  <span>
+                    Note: Prices may vary slightly due to currency conversion rates, which are updated every 24 hours.
+                  </span>
+                </p>
               </div>
 
               {/* Quantity Stepper & Subtotal Calculation */}
