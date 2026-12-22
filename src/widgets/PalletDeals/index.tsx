@@ -218,7 +218,7 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
       list.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
     }
 
-    return list.slice(0, 6);
+    return list.slice(0, 8);
   }, [allLots, selectedRegion, selectedCategory, sortBy]);
 
   const activeRegionOption = regionOptions.find((r) => r.name === selectedRegion);
@@ -476,9 +476,9 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
       </div>
 
       {/* Lots Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
         {loading ? (
-          Array.from({ length: 6 }).map((_, idx) => (
+          Array.from({ length: 8 }).map((_, idx) => (
             <LotCard
               key={`skeleton-${idx}`}
               image=""
@@ -497,7 +497,7 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
             <LotCard
               key={lot.id}
               {...lot}
-              priority={idx < 3}
+              priority={idx < 4}
               isLoading={false}
             />
           ))

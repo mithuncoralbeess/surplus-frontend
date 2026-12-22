@@ -550,6 +550,13 @@ export default function LotDetailWidget({ lotId, initialLot }: LotDetailWidgetPr
                     )}
                   </>
                 )}
+
+                <p className="flex items-start gap-1.5 text-[11px] sm:text-xs text-gray-500 leading-relaxed pt-2 border-t border-emerald-100/80">
+                  <Info className="w-3.5 h-3.5 text-[#0f7a61] shrink-0 mt-0.5" />
+                  <span>
+                    Note: Prices may vary slightly due to currency conversion rates, which are updated every 24 hours.
+                  </span>
+                </p>
               </div>
 
               {/* Quantity Info Grid */}
