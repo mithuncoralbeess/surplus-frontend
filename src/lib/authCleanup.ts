@@ -2,6 +2,87 @@
 
 import { signOut } from 'next-auth/react';
 
+const AUTH_FLOW_ENDPOINT_RE =
+  /\/api\/auth\/(login|google|register\/send-otp|register\/verify-otp)/i;
+
+const ACCOUNT_PROFILE_ENDPOINT_RE =
+  /\/api\/auth\/register\/complete-profile|\/api\/(user|account|profile|vendor)\b/i;
+
+const EXPLICIT_ACCOUNT_DELETED_RE =
+  /(user|account|vendor)\s+(account\s+)?(has been\s+|is\s+)?(deleted|deactivated|disabled|suspended|no longer active|inactive)/i;
+
+const PROFILE_USER_MISSING_RE =
+  /(user|account|vendor)\s+(not found|does not exist|deleted|is inactive|deactivated)/i;
+
+/**
+ * Returns true ONLY when the backend explicitly confirms in JSON that the
+ * currently authenticated user's account was deleted or deactivated.
+ * Prevents false-positive logouts from login/register errors, HTML 404 proxy pages,
+ * or missing non-user resources (e.g. "Lot does not exist" / "Product does not exist").
+ */
+export function isConfirmedAccountDeletedResponse(
+  res: { status?: number; success?: boolean; message?: string; raw?: any; data?: any } | null | undefined,
+  endpoint?: string
+): boolean {
+  if (!res || res.success) return false;
+
+  // Never treat sign-in / sign-up / OTP / Google auth errors as a deleted active session
+  if (endpoint && AUTH_FLOW_ENDPOINT_RE.test(endpoint)) {
+    return false;
+  }
+
+  const msg = typeof res.message === 'string' ? res.message.trim() : '';
+
+  // Ignore HTML error pages (e.g. Next.js 404 when backend rewrite is unreachable/misconfigured)
+  if (!msg || /<!doctype|<html/i.test(msg)) {
+    // Still allow explicit structured JSON flags if present
+    const rawObj = res.raw && typeof res.raw === 'object' ? res.raw : res.data;
+    if (rawObj && typeof rawObj === 'object') {
+      if (rawObj.account_deleted === true || rawObj.is_deleted === true || rawObj.is_active === false) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Must be backed by a real structured JSON object from the API, not a raw text/HTML fallback
+  const rawObj = res.raw && typeof res.raw === 'object' ? res.raw : null;
+  const hasStructuredJson = Boolean(
+    rawObj &&
+      !rawObj._isHtmlFallback &&
+      (rawObj.detail !== undefined ||
+        rawObj.error !== undefined ||
+        rawObj.success === false ||
+        rawObj.account_deleted !== undefined ||
+        rawObj.is_active !== undefined ||
+        (typeof rawObj.message === 'string' && !/<!doctype|<html/i.test(rawObj.message)))
+  );
+
+  if (!hasStructuredJson) {
+    return false;
+  }
+
+  if (
+    rawObj.account_deleted === true ||
+    rawObj.is_deleted === true ||
+    rawObj.user_deleted === true ||
+    rawObj.is_active === false
+  ) {
+    return true;
+  }
+
+  if (EXPLICIT_ACCOUNT_DELETED_RE.test(msg)) {
+    return true;
+  }
+
+  // On profile/account verification endpoints, also accept explicit user-not-found JSON
+  if ((!endpoint || ACCOUNT_PROFILE_ENDPOINT_RE.test(endpoint)) && PROFILE_USER_MISSING_RE.test(msg)) {
+    return true;
+  }
+
+  return false;
+}
+
 /**
  * Clears all user session data from sessionStorage and localStorage.
  */

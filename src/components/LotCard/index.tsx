@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -92,6 +92,17 @@ const LotCard: React.FC<LotCardProps> = ({
   const [imageError, setImageError] = useState(false);
   const prefetchedRef = useRef(false);
   const inCart = id ? isInCart(id) : false;
+
+  const resolvedImage =
+    (typeof image === 'string' && image.trim()) ||
+    (Array.isArray(rest?.warehouse_images)
+      ? rest.warehouse_images.find((img: any) => typeof img === 'string' && img.trim())
+      : '') ||
+    '';
+
+  useEffect(() => {
+    setImageError(false);
+  }, [resolvedImage]);
 
   const isOpenForOffers = Boolean(
     open_for_offers === true ||
@@ -328,9 +339,9 @@ const LotCard: React.FC<LotCardProps> = ({
         onClick={primeLotData}
         className="relative aspect-[3/2] w-full bg-gray-50 overflow-hidden cursor-pointer block"
       >
-        {image && !imageError ? (
+        {resolvedImage && !imageError ? (
           <AdaptiveImage
-            src={image}
+            src={resolvedImage}
             alt={title}
             variant="card"
             fill

@@ -127,13 +127,28 @@ interface CurrencyContextType {
 const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
 
 export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currency] = useState<string>('USD');
+  const [currency, setCurrencyState] = useState<string>('USD');
   const [selectedRegion, setSelectedRegionState] = useState<string>('United States');
   const [detectedCountryCode, setDetectedCountryCode] = useState<string>('US');
   const [isAutoDetected, setIsAutoDetected] = useState<boolean>(true);
-  const [currencyOptions] = useState<CurrencyOption[]>([INITIAL_CURRENCY_OPTIONS[0]]);
+  const [currencyOptions] = useState<CurrencyOption[]>(INITIAL_CURRENCY_OPTIONS);
   const [exchangeRates, setExchangeRates] = useState<Record<string, number>>(DEFAULT_EXCHANGE_RATES);
   const [isLiveRates, setIsLiveRates] = useState<boolean>(false);
+
+  // Restore saved currency/region preference on client mount (avoids SSR hydration mismatch)
+  useEffect(() => {
+    try {
+      const savedCurrency = localStorage.getItem('surplus_currency');
+      if (savedCurrency && INITIAL_CURRENCY_OPTIONS.some((c) => c.code === savedCurrency)) {
+        setCurrencyState(savedCurrency);
+      }
+      const savedRegion = localStorage.getItem('surplus_region');
+      if (savedRegion) {
+        setSelectedRegionState(savedRegion);
+        setIsAutoDetected(false);
+      }
+    } catch {}
+  }, []);
 
   // Sync live forex rates on mount from localStorage and refresh via shared ensureLiveExchangeRates
   useEffect(() => {
@@ -160,10 +175,20 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
   }, []);
 
-  const setCurrency = useCallback((_code: string) => {
-    // Platform displays in USD only
+  const setCurrency = useCallback((code: string) => {
+    const normalized = String(code || 'USD').toUpperCase().trim();
+    const matched = INITIAL_CURRENCY_OPTIONS.find((c) => c.code === normalized);
+    const nextCode = matched ? matched.code : 'USD';
+    setCurrencyState(nextCode);
+    if (matched) {
+      setSelectedRegionState(matched.region);
+      setIsAutoDetected(false);
+    }
     if (typeof window !== 'undefined') {
-      localStorage.setItem('surplus_currency', 'USD');
+      try {
+        localStorage.setItem('surplus_currency', nextCode);
+        if (matched) localStorage.setItem('surplus_region', matched.region);
+      } catch {}
     }
   }, []);
 
@@ -171,42 +196,73 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setSelectedRegionState(region);
     setIsAutoDetected(false);
     if (typeof window !== 'undefined') {
-      localStorage.setItem('surplus_region', region);
-      localStorage.setItem('surplus_currency', 'USD');
+      try {
+        localStorage.setItem('surplus_region', region);
+      } catch {}
     }
   }, []);
 
-  const setRegionAndCurrency = useCallback((region: string, _code: string) => {
+  const setRegionAndCurrency = useCallback((region: string, code: string) => {
+    const normalized = String(code || 'USD').toUpperCase().trim();
+    const matched = INITIAL_CURRENCY_OPTIONS.find((c) => c.code === normalized);
+    const nextCode = matched ? matched.code : 'USD';
     setSelectedRegionState(region);
+    setCurrencyState(nextCode);
     setIsAutoDetected(false);
     if (typeof window !== 'undefined') {
-      localStorage.setItem('surplus_region', region);
-      localStorage.setItem('surplus_currency', 'USD');
+      try {
+        localStorage.setItem('surplus_region', region);
+        localStorage.setItem('surplus_currency', nextCode);
+      } catch {}
     }
   }, []);
 
-  const activeOption = INITIAL_CURRENCY_OPTIONS[0]; // Always USD ($)
+  const activeOption = useMemo(
+    () => INITIAL_CURRENCY_OPTIONS.find((c) => c.code === currency) || INITIAL_CURRENCY_OPTIONS[0],
+    [currency]
+  );
 
   const convertPriceToUsd = useCallback((amount: number | string | undefined | null, fromCurrency?: string, decimals: number = 3): number => {
     return convertToUsd(amount, fromCurrency, exchangeRates, decimals);
   }, [exchangeRates]);
 
   const formatPrice = useCallback((amount: number | string | undefined | null, fromCurrency?: string, decimals?: number): string => {
-    if (typeof decimals === 'number') {
-      const usdAmount = convertToUsd(amount, fromCurrency, exchangeRates, decimals);
-      return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD',
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals
-      }).format(usdAmount);
+    const usdAmount = convertToUsd(amount, fromCurrency, exchangeRates, 3);
+
+    if (currency === 'USD') {
+      if (typeof decimals === 'number') {
+        const rounded = convertToUsd(amount, fromCurrency, exchangeRates, decimals);
+        return new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: 'USD',
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
+        }).format(rounded);
+      }
+      return formatUsdPrice(amount, fromCurrency, exchangeRates);
     }
 
-    return formatUsdPrice(amount, fromCurrency, exchangeRates);
-  }, [exchangeRates]);
+    const targetRate = exchangeRates[currency] || activeOption.rate || 1.0;
+    const converted = usdAmount * targetRate;
+
+    if (typeof decimals === 'number') {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency,
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      }).format(converted);
+    }
+
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency,
+      maximumFractionDigits: converted >= 1000 ? 0 : 2,
+    }).format(converted);
+  }, [currency, exchangeRates, activeOption]);
 
   const contextValue = useMemo(() => ({
-    currency: 'USD',
+    currency,
     selectedRegion,
     detectedCountryCode,
     isAutoDetected,
@@ -218,7 +274,7 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     convertToUsd: convertPriceToUsd,
     formatPrice,
     activeOption
-  }), [selectedRegion, detectedCountryCode, isAutoDetected, currencyOptions, isLiveRates, setCurrency, setSelectedRegion, setRegionAndCurrency, convertPriceToUsd, formatPrice, activeOption]);
+  }), [currency, selectedRegion, detectedCountryCode, isAutoDetected, currencyOptions, isLiveRates, setCurrency, setSelectedRegion, setRegionAndCurrency, convertPriceToUsd, formatPrice, activeOption]);
 
   return (
     <CurrencyContext.Provider value={contextValue}>

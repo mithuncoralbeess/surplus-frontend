@@ -1,7 +1,8 @@
 import type { AiSearchResultItem } from './aiSearchEngine';
 
 export const RECENT_QUERIES_STORAGE_KEY = 'surplus_recent_searches';
-export const RECENT_CARDS_STORAGE_KEY = 'surplus_browse_search_history_v1';
+export const RECENT_CARDS_STORAGE_KEY = 'surplus_browse_recent_cards_v2';
+const LEGACY_CARDS_STORAGE_KEY = 'surplus_browse_search_history_v1';
 export const SEARCH_HISTORY_UPDATED_EVENT = 'surplus:search-history-updated';
 
 const MAX_RECENT_QUERIES = 10;
@@ -155,6 +156,7 @@ export function clearRecentSearchQueries(): void {
 export function getRecentHistoryCards(): RecentHistoryCardItem[] {
   if (typeof window === 'undefined') return [];
   try {
+    localStorage.removeItem(LEGACY_CARDS_STORAGE_KEY);
     const raw = localStorage.getItem(RECENT_CARDS_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);

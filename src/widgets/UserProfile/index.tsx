@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import { useSession } from 'next-auth/react';
-import { performLogout } from '../../lib/authCleanup';
+import { performLogout, isConfirmedAccountDeletedResponse } from '../../lib/authCleanup';
 import { useRouter } from 'next/navigation';
 import { authService } from '../../services/authService';
 import { inquiryService } from '../../services/inquiryService';
@@ -592,24 +592,14 @@ export default function UserProfileWidget() {
               setCategoriesInterested(catVal);
             }
           } else if (
-            res?.status === 404 ||
-            res?.status === 401 ||
-            res?.status === 403 ||
-            (res && !res.success && (
-              res.message?.toLowerCase().includes('not found') ||
-              res.message?.toLowerCase().includes('deleted') ||
-              res.message?.toLowerCase().includes('does not exist') ||
-              res.message?.toLowerCase().includes('inactive')
-            ))
+            (session?.user as any)?.is_new_user !== true &&
+            isConfirmedAccountDeletedResponse(res, '/api/auth/register/complete-profile/')
           ) {
-            console.warn('[UserProfile] User account was deleted or not found on backend. Logging out immediately...');
+            console.warn('[UserProfile] User account was deleted or deactivated on backend. Logging out immediately...');
             performLogout({ redirect: true, callbackUrl: '/?account_deleted=true', reason: 'account_deleted' });
           }
         }).catch((err) => {
           console.error("Failed to auto-fetch vendor profile:", err);
-          if (err?.status === 404 || err?.status === 401 || err?.status === 403) {
-            performLogout({ redirect: true, callbackUrl: '/?account_deleted=true', reason: 'account_deleted' });
-          }
         });
       }
     } else {

@@ -61,10 +61,10 @@ export default function MobileNavDrawer({
   }, []);
 
   useEffect(() => {
-    if (isBuyExpanded && categories.length === 0 && !loading && !fetched) {
+    if (isBuyExpanded && categories.length === 0 && !loading) {
       dispatch(fetchCategories());
     }
-  }, [isBuyExpanded, categories.length, loading, fetched, dispatch]);
+  }, [isBuyExpanded, categories.length, loading, dispatch]);
 
   // Close drawer strictly on genuine route navigation
   useEffect(() => {
@@ -96,9 +96,9 @@ export default function MobileNavDrawer({
 
   const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
 
-  // Strictly use categories from API (no static/fallback list)
+  // Strictly use all categories from API (no static/fallback list)
   const displayCategories = categories && categories.length > 0
-    ? categories.slice(0, 8).map((cat) => ({
+    ? categories.map((cat) => ({
       id: cat.id,
       name: cat.name,
       count: (cat.subcategories?.length || cat.sub_categories?.length)
@@ -114,7 +114,7 @@ export default function MobileNavDrawer({
   return createPortal(
     <div
       data-lenis-prevent
-      className="fixed inset-x-0 bottom-0 top-16 sm:top-18 bg-white flex flex-col z-[9999] lg:hidden overflow-hidden animate-in slide-in-from-top-4 fade-in duration-200 border-t border-gray-100 shadow-xl"
+      className="fixed inset-x-0 bottom-0 top-[96px] sm:top-[100px] bg-white flex flex-col z-[9999] lg:hidden overflow-hidden animate-in slide-in-from-top-4 fade-in duration-200 border-t border-gray-100 shadow-xl"
       aria-label="Mobile Navigation Menu"
     >
       {/* Full-Width Scrollable Content */}
@@ -184,9 +184,9 @@ export default function MobileNavDrawer({
                     onClose();
                     openAuth('register');
                   }}
-                  className="w-full py-2.5 px-3 rounded-xl bg-[#0f7a61] hover:bg-[#0c6651] text-xs font-bold text-white transition-colors shadow-xs text-center cursor-pointer"
+                  className="w-full py-2.5 px-3 rounded-xl bg-[#0f6b47] hover:bg-[#0b5638] text-xs font-bold text-white transition-colors shadow-xs text-center cursor-pointer"
                 >
-                  {t('nav.register', 'Register')}
+                  {t('nav.registerFree', 'Register free')}
                 </button>
               </div>
             </div>
@@ -200,7 +200,7 @@ export default function MobileNavDrawer({
                 type="button"
                 onClick={() => setIsBuyExpanded(!isBuyExpanded)}
                 className={`w-full flex items-center justify-between px-4 py-3.5 text-sm font-bold transition-colors cursor-pointer ${isActive('/buy') || isActive('/shop-by-category')
-                  ? 'text-[#0f7a61] bg-[#e6f7ef]/40'
+                  ? 'text-[#0f6b47]'
                   : 'text-gray-900 hover:bg-gray-100/70'
                   }`}
               >
@@ -259,7 +259,7 @@ export default function MobileNavDrawer({
                   </Link>
 
                   <div className="pt-2 border-t border-gray-100 grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {displayCategories.slice(0, 6).map((cat) => {
+                    {displayCategories.map((cat) => {
                       return (
                         <Link
                           key={cat.id}
@@ -293,14 +293,14 @@ export default function MobileNavDrawer({
               href="/sell"
               onClick={onClose}
               className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-sm font-bold transition-colors ${isActive('/sell')
-                ? 'bg-[#e6f7ef] text-[#0f7a61]'
+                ? 'text-[#0f6b47]'
                 : 'text-gray-800 hover:bg-gray-50'
                 }`}
             >
-              <div className="flex items-center gap-2.5">
-                <Tag className="w-4 h-4 text-[#0f7a61]" />
-                <span>{t('nav.sell', 'Sell Inventory')}</span>
-              </div>
+                <div className="flex items-center gap-2.5">
+                  <Tag className="w-4 h-4 text-[#0f6b47]" />
+                  <span>{t('nav.sellYourSurplus', 'Sell your surplus')}</span>
+                </div>
               <span className="text-[10px] font-extrabold uppercase bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
                 {t('mobile.sellerDesk', 'List Lots')}
               </span>
@@ -311,13 +311,13 @@ export default function MobileNavDrawer({
               href="/partnership"
               onClick={onClose}
               className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-sm font-bold transition-colors ${isActive('/partnership')
-                ? 'bg-[#e6f7ef] text-[#0f7a61]'
+                ? 'text-[#0f6b47]'
                 : 'text-gray-800 hover:bg-gray-50'
                 }`}
             >
               <div className="flex items-center gap-2.5">
-                <Handshake className="w-4 h-4 text-[#0f7a61]" />
-                <span>{t('nav.partner', 'Become a Partner')}</span>
+                <Handshake className="w-4 h-4 text-[#0f6b47]" />
+                <span>{t('nav.partnerWithUs', 'Partner with us')}</span>
               </div>
               <ArrowRight className="w-3.5 h-3.5 text-gray-400 rtl:rotate-180" />
             </Link>
@@ -327,13 +327,13 @@ export default function MobileNavDrawer({
               href="/sustainability"
               onClick={onClose}
               className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-sm font-bold transition-colors ${isActive('/sustainability')
-                ? 'bg-[#e6f7ef] text-[#0f7a61]'
+                ? 'text-[#0f6b47]'
                 : 'text-gray-800 hover:bg-gray-50'
                 }`}
             >
               <div className="flex items-center gap-2.5">
-                <Leaf className="w-4 h-4 text-[#0f7a61]" />
-                <span>{t('nav.sustainability', 'Sustainability')}</span>
+                <Leaf className="w-4 h-4 text-[#0f6b47]" />
+                <span>{t('nav.impact', 'Impact')}</span>
               </div>
               <ArrowRight className="w-3.5 h-3.5 text-gray-400 rtl:rotate-180" />
             </Link>

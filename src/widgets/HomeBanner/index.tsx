@@ -86,7 +86,7 @@ const HomeBanner = () => {
   };
 
   return (
-    <section className="w-full relative overflow-hidden py-12 lg:py-16 min-[1350px]:py-20 min-[1350px]:min-h-[calc(100vh-81px)] flex items-center bg-gradient-to-b from-emerald-50/40 via-white to-gray-50/50">
+    <section className="w-full relative overflow-hidden py-11 sm:py-14 lg:py-16 flex items-center bg-gradient-to-b from-emerald-50/40 via-white to-gray-50/50">
       {/* Ambient background glow elements (GPU-free radial gradients) */}
       <div
         className="absolute -top-40 -left-40 w-[500px] h-[500px] rounded-full pointer-events-none"
@@ -114,7 +114,7 @@ const HomeBanner = () => {
           {/* ========================================================================= */}
           {/* LEFT COLUMN: Hero Content & Intelligent Interactive Search                */}
           {/* ========================================================================= */}
-          <div className="w-full lg:w-[56%] flex flex-col items-start space-y-6">
+          <div className="w-full lg:w-[56%] flex flex-col items-start space-y-4 sm:space-y-5">
 
             {/* Elevated Pill Trust Badge */}
             <div className="inline-flex items-center gap-2.5 bg-white/90 border border-emerald-600/20 shadow-xs px-3.5 py-1.5 rounded-full backdrop-blur-md transition-all hover:border-emerald-600/40 hover:shadow-sm">
@@ -221,10 +221,10 @@ const HomeBanner = () => {
             {/* Action Buttons Row */}
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <Link
-                href="/browse"
+                href="/buy"
                 className="btn btn-primary"
               >
-                {t('hero.ctaBuy', 'Browse Inventory')}
+                {t('hero.ctaBuy', 'Buy Inventory')}
                 <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </Link>
 
@@ -261,10 +261,10 @@ const HomeBanner = () => {
           {/* ========================================================================= */}
           {/* RIGHT COLUMN: Dark Dashboard Card (Original Design Maintained)            */}
           {/* ========================================================================= */}
-          <div className="relative w-full lg:w-[41%] aspect-auto sm:aspect-square min-h-[380px] sm:min-h-[460px] max-w-[600px] min-[1350px]:max-w-[520px] min-[1600px]:max-w-[600px] mx-auto lg:ml-auto lg:mr-0">
+          <div className="relative w-full lg:w-[41%] max-w-[520px] lg:max-w-[460px] xl:max-w-[500px] mx-auto lg:ml-auto lg:mr-0">
 
             {/* Dark Card Container */}
-            <div className="sm:absolute inset-0 bg-dashboard-bg rounded-[2rem] shadow-2xl p-5 sm:p-6 md:p-8 min-[1350px]:p-5 min-[1600px]:p-8 flex flex-col justify-between overflow-hidden relative">
+            <div className="bg-dashboard-bg rounded-[2rem] shadow-2xl p-5 sm:p-6 flex flex-col justify-between overflow-hidden relative">
 
               {/* Background grid overlay pattern */}
               <div
@@ -276,7 +276,7 @@ const HomeBanner = () => {
                 }}
               />
 
-              <div className="relative z-10 flex flex-col h-full space-y-6 min-[1350px]:space-y-3 min-[1600px]:space-y-6">
+              <div className="relative z-10 flex flex-col h-full space-y-4">
 
                 {/* Header */}
                 <div className="flex items-center justify-between">
@@ -311,8 +311,8 @@ const HomeBanner = () => {
                 </button>
 
                 {/* How it works section */}
-                <div className="flex-1 flex flex-col pt-2 min-h-0">
-                  <div className="flex items-center justify-between mb-4">
+                <div className="flex-1 flex flex-col pt-1 min-h-0">
+                  <div className="flex items-center justify-between mb-3">
                     <div className="text-[14px] xxl:text-base text-white font-medium tracking-widest uppercase">
                       How Surplus Market Works
                     </div>
@@ -334,7 +334,7 @@ const HomeBanner = () => {
                           setIsPlayingVideo(true);
                         }
                       }}
-                      className="flex-1 min-h-[190px] rounded-3xl overflow-hidden relative group cursor-pointer bg-gray-900 border border-dashboard-border"
+                      className="h-[235px] sm:h-[260px] rounded-3xl overflow-hidden relative group cursor-pointer bg-gray-900 border border-dashboard-border"
                     >
                       <Image
                         src="/hero-warehouse.jpg"

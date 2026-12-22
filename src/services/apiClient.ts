@@ -318,7 +318,7 @@ async function executeNetworkFetch<T = any>(
     try {
       json = text ? JSON.parse(text) : {};
     } catch {
-      json = { message: text };
+      json = { message: text, _isHtmlFallback: true };
     }
 
     if (!response.ok) {
@@ -329,24 +329,25 @@ async function executeNetworkFetch<T = any>(
           ? JSON.stringify(json)
           : `Request failed with status ${response.status}`);
 
-      // Auto-logout when user account is deleted, unauthorized, or deactivated on the backend
-      if (
-        response.status === 401 ||
-        (response.status === 404 && endpoint.includes('/complete-profile/')) ||
-        (typeof errorMsg === 'string' &&
-          /user not found|account deleted|does not exist|invalid user|user is inactive/i.test(errorMsg))
-      ) {
-        if (typeof window !== 'undefined') {
-          import('../lib/authCleanup')
-            .then(({ performLogout }) => {
+      // Only auto-logout on explicit backend JSON confirming an active account was deleted/deactivated
+      // (never on login/register OTP errors, HTML 404s, or missing product/lot resources)
+      if (typeof window !== 'undefined' && !json._isHtmlFallback) {
+        import('../lib/authCleanup')
+          .then(({ isConfirmedAccountDeletedResponse, performLogout }) => {
+            if (
+              isConfirmedAccountDeletedResponse(
+                { status: response.status, success: false, message: errorMsg, raw: json },
+                endpoint
+              )
+            ) {
               performLogout({
                 redirect: true,
                 callbackUrl: '/?account_deleted=true',
                 reason: 'account_deleted',
               });
-            })
-            .catch(() => {});
-        }
+            }
+          })
+          .catch(() => {});
       }
 
       return {

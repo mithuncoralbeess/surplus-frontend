@@ -57,7 +57,11 @@ const AdaptiveImage: React.FC<AdaptiveImageProps> = ({
 
   const resolvedQuality = quality ?? getAdaptiveImageQuality(variant, tier);
   const resolvedSizes = getAdaptiveImageSizes(variant, tier, sizes);
-  const resolvedSrc = optimizeImageSrcForNetwork(src, variant, tier);
+  const rawOptimizedSrc = optimizeImageSrcForNetwork(src, variant, tier);
+  const resolvedSrc =
+    rawOptimizedSrc.includes(' ') && !rawOptimizedSrc.startsWith('data:') && !rawOptimizedSrc.startsWith('blob:')
+      ? encodeURI(rawOptimizedSrc)
+      : rawOptimizedSrc;
 
   // Data URLs & SVGs should skip Next.js image optimizer directly
   const isInlineOrSvg =

@@ -2,13 +2,17 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { ShoppingBag, X, Trash2, ArrowRight, Package } from 'lucide-react';
+import { ShoppingBag, ClipboardList, X, Trash2, ArrowRight, Package } from 'lucide-react';
 import Image from 'next/image';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../context/LanguageContext';
 
-const HeaderCartDropdown: React.FC = () => {
+interface HeaderCartDropdownProps {
+  variant?: 'icon' | 'quote-pill';
+}
+
+const HeaderCartDropdown: React.FC<HeaderCartDropdownProps> = ({ variant = 'icon' }) => {
   const [isOpen, setIsOpen] = useState(false);
   const { items, removeFromCart, totalPrice, totalCount, openCartDrawer } = useCart();
   const { formatPrice } = useCurrency();
@@ -27,20 +31,39 @@ const HeaderCartDropdown: React.FC = () => {
 
   return (
     <div className="relative" ref={dropdownRef}>
-      {/* Shopping Bag Button with Badge */}
-      <button 
-        onClick={() => setIsOpen(!isOpen)}
-        className="relative text-gray-600 hover:text-gray-900 transition-colors p-1.5 focus:outline-none cursor-pointer flex items-center justify-center w-8 h-8 lg:w-9 lg:h-9 rounded-full hover:bg-gray-100"
-        title={t('cartDropdown.rfqBasket', 'View RFQ Basket')}
-        aria-label={`RFQ Basket with ${totalCount} items`}
-      >
-        <ShoppingBag className="w-[18px] h-[18px] lg:w-5 lg:h-5" />
-        {totalCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 bg-[#0f7a61] text-white text-[9px] lg:text-[10px] font-bold min-w-[15px] lg:min-w-[17px] h-[15px] lg:h-[17px] px-0.5 rounded-full flex items-center justify-center animate-pulse shadow-xs">
+      {/* Trigger Button */}
+      {variant === 'quote-pill' ? (
+        <button
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          className="flex items-center gap-1.5 text-gray-800 hover:text-[#0f6b47] transition-colors px-2 py-1.5 rounded-lg hover:bg-gray-50 focus:outline-none cursor-pointer whitespace-nowrap"
+          title={t('cartDropdown.rfqBasket', 'View Quote list')}
+          aria-label={`Quote list with ${totalCount} items`}
+        >
+          <ClipboardList className="w-4 h-4 text-gray-500 shrink-0" />
+          <span className="text-[13.5px] xl:text-[14px] font-medium">
+            {t('cartDropdown.quoteList', 'Quote list')}
+          </span>
+          <span className="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full bg-[#e6f5ee] text-[#0f6b47] text-[11px] font-bold leading-none">
             {totalCount > 99 ? '99+' : totalCount}
           </span>
-        )}
-      </button>
+        </button>
+      ) : (
+        <button 
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          className="relative text-gray-600 hover:text-gray-900 transition-colors p-1.5 focus:outline-none cursor-pointer flex items-center justify-center w-8 h-8 lg:w-9 lg:h-9 rounded-full hover:bg-gray-100"
+          title={t('cartDropdown.rfqBasket', 'View Quote list')}
+          aria-label={`Quote list with ${totalCount} items`}
+        >
+          <ClipboardList className="w-[18px] h-[18px] lg:w-5 lg:h-5" />
+          {totalCount > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 bg-[#0f6b47] text-white text-[9px] lg:text-[10px] font-bold min-w-[15px] lg:min-w-[17px] h-[15px] lg:h-[17px] px-0.5 rounded-full flex items-center justify-center shadow-xs">
+              {totalCount > 99 ? '99+' : totalCount}
+            </span>
+          )}
+        </button>
+      )}
 
       {/* Dropdown Menu */}
       {isOpen && (
@@ -149,17 +172,17 @@ const HeaderCartDropdown: React.FC = () => {
                   <Link 
                     href="/cart"
                     onClick={() => setIsOpen(false)}
-                    className="btn btn-secondary !py-2.5 !text-xs text-center rounded-full"
+                    className="btn btn-secondary !py-2.5 !px-3 !text-xs text-center rounded-full whitespace-nowrap"
                   >
                     {t('cartDropdown.viewBasket', 'View Basket')}
                   </Link>
                   <Link 
                     href="/cart"
                     onClick={() => setIsOpen(false)}
-                    className="btn btn-primary !py-2.5 !text-xs text-center rounded-full flex items-center justify-center gap-1"
+                    className="btn btn-primary !py-2.5 !px-3 !text-xs text-center rounded-full flex items-center justify-center gap-1 whitespace-nowrap"
                   >
                     <span>{t('cartDropdown.proceedRFQ', 'Proceed to RFQ')}</span>
-                    <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0 rtl:rotate-180" />
                   </Link>
                 </div>
               </div>

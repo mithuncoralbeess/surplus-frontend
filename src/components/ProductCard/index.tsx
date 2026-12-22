@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ShieldCheck, CheckCircle2, Package } from 'lucide-react';
@@ -71,6 +71,15 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const [isRfqAdded, setIsRfqAdded] = useState(false);
   const [imageError, setImageError] = useState(false);
   const prefetchedRef = useRef(false);
+
+  const resolvedImage =
+    (typeof image === 'string' && image.trim()) ||
+    (Array.isArray(rest?.images) ? rest.images.find((img: any) => typeof img === 'string' && img.trim()) : '') ||
+    '';
+
+  useEffect(() => {
+    setImageError(false);
+  }, [resolvedImage]);
 
   const inCart = id ? isInCart(id) : false;
   const effectiveMoq = Math.max(1, Number(moq || 1));
@@ -298,9 +307,9 @@ const ProductCard: React.FC<ProductCardProps> = ({
         onClick={primeProductData}
         className="relative aspect-[3/2] w-full bg-gray-50 overflow-hidden cursor-pointer block"
       >
-        {image && !imageError ? (
+        {resolvedImage && !imageError ? (
           <AdaptiveImage
-            src={image}
+            src={resolvedImage}
             alt={cardTitle}
             variant="card"
             fill

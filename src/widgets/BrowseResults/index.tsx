@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { 
@@ -19,18 +20,30 @@ import {
   saveRecentSearchQuery,
   removeRecentSearchQuery,
   clearRecentSearchQueries,
-  recordSearchedResultCards,
   recordClickedSearchCard,
   removeRecentHistoryCard,
   clearRecentHistoryCards,
 } from '../../lib/browseHistory';
+import { catalogService, ProductItem, LotItem } from '../../services/catalogService';
 import { getCategoryIconPath } from '../../data/categoryIcons';
 import ProductCard from '../../components/ProductCard';
 import LotCard from '../../components/LotCard';
 import BrowseSourcingDesk from '../BrowseSourcingDesk';
 import { useAppSelector } from '../../store';
 
-const BrowseResults = () => {
+interface BrowseResultsProps {
+  initialNewArrivalProducts?: ProductItem[];
+  initialFeaturedProducts?: ProductItem[];
+  initialNewArrivalLots?: LotItem[];
+  initialFeaturedLots?: LotItem[];
+}
+
+const BrowseResults: React.FC<BrowseResultsProps> = ({
+  initialNewArrivalProducts = [],
+  initialFeaturedProducts = [],
+  initialNewArrivalLots = [],
+  initialFeaturedLots = [],
+}) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { categories: reduxCategories } = useAppSelector((state) => state.categories);
@@ -41,8 +54,18 @@ const BrowseResults = () => {
   const [sortBy, setSortBy] = useState<'relevance' | 'price_asc' | 'price_desc' | 'discount_desc'>('relevance');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [historyTab, setHistoryTab] = useState<'all' | 'product' | 'lot'>('all');
+  const [newArrivalsTab, setNewArrivalsTab] = useState<'products' | 'lots'>('products');
+  const [featuredTab, setFeaturedTab] = useState<'products' | 'lots'>('products');
   const [recentCards, setRecentCards] = useState<RecentHistoryCardItem[]>([]);
   const [recentQueries, setRecentQueries] = useState<string[]>([]);
+
+  const [newArrivalProducts, setNewArrivalProducts] = useState<ProductItem[]>(initialNewArrivalProducts);
+  const [featuredProducts, setFeaturedProducts] = useState<ProductItem[]>(initialFeaturedProducts);
+  const [newArrivalLots, setNewArrivalLots] = useState<LotItem[]>(initialNewArrivalLots);
+  const [featuredLots, setFeaturedLots] = useState<LotItem[]>(initialFeaturedLots);
+  const [loadingCurated, setLoadingCurated] = useState<boolean>(
+    initialNewArrivalProducts.length === 0 && initialFeaturedProducts.length === 0
+  );
 
   const [searchResult, setSearchResult] = useState<AiSearchResponse>({
     query: '',
@@ -72,6 +95,53 @@ const BrowseResults = () => {
     };
   }, [syncHistoryFromStorage]);
 
+  // Client fallback for New Arrivals & Featured Deals if SSR didn't hydrate them
+  useEffect(() => {
+    if (
+      initialNewArrivalProducts.length > 0 ||
+      initialFeaturedProducts.length > 0 ||
+      initialNewArrivalLots.length > 0 ||
+      initialFeaturedLots.length > 0
+    ) {
+      return;
+    }
+    let isCancelled = false;
+    setLoadingCurated(true);
+
+    Promise.allSettled([
+      catalogService.getProducts({ collection: 'new_arrivals', limit: 8 }),
+      catalogService.getProducts({ collection: 'featured', limit: 8 }),
+      catalogService.getLots({ collection: 'new_arrivals', limit: 4 }),
+      catalogService.getLots({ collection: 'featured', limit: 4 }),
+    ]).then(([naProd, featProd, naLot, featLot]) => {
+      if (isCancelled) return;
+      if (naProd.status === 'fulfilled' && naProd.value.length > 0) {
+        setNewArrivalProducts(naProd.value.slice(0, 8));
+      }
+      if (featProd.status === 'fulfilled' && featProd.value.length > 0) {
+        const explicitFeat = featProd.value.filter((p) => p.isFeatured);
+        setFeaturedProducts((explicitFeat.length > 0 ? explicitFeat : featProd.value).slice(0, 8));
+      }
+      if (naLot.status === 'fulfilled' && naLot.value.length > 0) {
+        setNewArrivalLots(naLot.value.slice(0, 4));
+      }
+      if (featLot.status === 'fulfilled' && featLot.value.length > 0) {
+        const explicitFeatLots = featLot.value.filter((l) => l.isFeatured || l.is_featured);
+        setFeaturedLots((explicitFeatLots.length > 0 ? explicitFeatLots : featLot.value).slice(0, 4));
+      }
+      setLoadingCurated(false);
+    });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [
+    initialNewArrivalProducts.length,
+    initialFeaturedProducts.length,
+    initialNewArrivalLots.length,
+    initialFeaturedLots.length,
+  ]);
+
   useEffect(() => {
     const trimmed = query.trim();
     if (!trimmed) {
@@ -98,9 +168,6 @@ const BrowseResults = () => {
         if (!isCancelled) {
           setSearchResult(res);
           setIsLoading(false);
-          if (res.results && res.results.length > 0) {
-            recordSearchedResultCards(trimmed, res.results, 4);
-          }
         }
       })
       .catch((err) => {
@@ -118,46 +185,29 @@ const BrowseResults = () => {
   const trimmedQuery = query.trim();
   const isSearching = isLoading || (Boolean(trimmedQuery) && searchResult.query !== trimmedQuery);
 
-  // Exclude items currently visible in active search results when rendering history below results
-  const visibleResultKeys = useMemo(() => {
-    const set = new Set<string>();
-    for (const item of searchResult.results) {
-      const isLot = Boolean(item.isLot || item.condition === 'Liquidation Lot' || item.subCategory === 'Wholesale Lots');
-      set.add(`${isLot ? 'lot' : 'product'}:${String(item.id).trim().toLowerCase()}`);
-    }
-    return set;
-  }, [searchResult.results]);
-
-  const historyCardsForContext = useMemo(() => {
-    if (!trimmedQuery) return recentCards;
-    return recentCards
-      .filter((item) => !visibleResultKeys.has(`${item.isLot ? 'lot' : 'product'}:${String(item.id).trim().toLowerCase()}`))
-      .slice(0, 8);
-  }, [recentCards, trimmedQuery, visibleResultKeys]);
-
   const recentProductCount = useMemo(
-    () => historyCardsForContext.filter((c) => !c.isLot).length,
-    [historyCardsForContext]
+    () => recentCards.filter((c) => !c.isLot).length,
+    [recentCards]
   );
   const recentLotCount = useMemo(
-    () => historyCardsForContext.filter((c) => c.isLot).length,
-    [historyCardsForContext]
+    () => recentCards.filter((c) => c.isLot).length,
+    [recentCards]
   );
 
   const filteredHistoryCards = useMemo(() => {
-    if (historyTab === 'lot') return historyCardsForContext.filter((c) => c.isLot);
-    if (historyTab === 'product') return historyCardsForContext.filter((c) => !c.isLot);
-    return historyCardsForContext;
-  }, [historyCardsForContext, historyTab]);
+    if (historyTab === 'lot') return recentCards.filter((c) => c.isLot);
+    if (historyTab === 'product') return recentCards.filter((c) => !c.isLot);
+    return recentCards;
+  }, [recentCards, historyTab]);
 
   // Reset tab if the selected tab becomes empty
   useEffect(() => {
-    if (historyTab === 'lot' && recentLotCount === 0 && historyCardsForContext.length > 0) {
+    if (historyTab === 'lot' && recentLotCount === 0 && recentCards.length > 0) {
       setHistoryTab('all');
-    } else if (historyTab === 'product' && recentProductCount === 0 && historyCardsForContext.length > 0) {
+    } else if (historyTab === 'product' && recentProductCount === 0 && recentCards.length > 0) {
       setHistoryTab('all');
     }
-  }, [historyTab, recentLotCount, recentProductCount, historyCardsForContext.length]);
+  }, [historyTab, recentLotCount, recentProductCount, recentCards.length]);
 
   const handleClearAllHistory = () => {
     clearRecentHistoryCards();
@@ -168,97 +218,85 @@ const BrowseResults = () => {
   const renderHistoryCard = (item: RecentHistoryCardItem) => {
     const cardKey = `${item.isLot ? 'lot' : 'product'}-${item.id}`;
     return (
-      <div key={cardKey} className="flex flex-col h-full">
-        {/* Compact search-origin bar above each card (keeps card badges unobstructed) */}
-        <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 mb-1.5 bg-white border border-gray-200/80 rounded-xl text-[11px] text-gray-500 shadow-2xs">
-          <button
-            type="button"
-            onClick={() => item.searchedQuery && router.push(`/browse?q=${encodeURIComponent(item.searchedQuery)}`)}
-            className="flex items-center gap-1.5 min-w-0 hover:text-[#0f7a61] transition-colors cursor-pointer text-left"
-            title={item.searchedQuery ? `Search "${item.searchedQuery}" again` : 'Recently searched'}
-          >
-            <Clock className="w-3 h-3 text-[#0f7a61] shrink-0" />
-            <span className="truncate font-medium">
-              {item.searchedQuery ? `Searched: "${item.searchedQuery}"` : 'Recently searched'}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => removeRecentHistoryCard(item.id, item.isLot)}
-            className="p-0.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer shrink-0"
-            title="Remove from search history"
-            aria-label={`Remove ${item.title} from search history`}
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
+      <div key={cardKey} className="relative group/recent h-full">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            removeRecentHistoryCard(item.id, item.isLot);
+          }}
+          className="absolute -top-2 -right-2 z-20 w-6 h-6 rounded-full bg-white border border-gray-200 text-gray-400 hover:text-rose-600 hover:border-rose-200 shadow-sm flex items-center justify-center opacity-0 group-hover/recent:opacity-100 transition-opacity cursor-pointer"
+          title="Remove from recent history"
+          aria-label={`Remove ${item.title} from recent history`}
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
 
-        <div className="flex-1 h-full">
-          {item.isLot ? (
-            <LotCard
-              id={item.id}
-              image={item.image}
-              title={item.title}
-              condition={item.condition}
-              units={item.totalUnits ?? item.estQty ?? 0}
-              pallets={Number(item.pallets ?? item.pallet_count ?? 0)}
-              price={item.price}
-              msrp={item.retailPrice}
-              originalPrice={item.retailPrice}
-              location={item.location}
-              inventory_location={item.inventory_location || item.location}
-              inventory_country={item.inventory_country || item.country}
-              country={item.country || item.inventory_country}
-              category={item.category}
-              offer={item.offer || ((item.discountPercent ?? 0) >= 10 ? `${item.discountPercent}% DROP` : undefined)}
-              currency="USD"
-              sourcePrice={item.sourcePrice}
-              sourceMsrp={item.sourceMsrp}
-              sourceCurrency={item.sourceCurrency}
-              isLoading={false}
-              open_for_offers={item.open_for_offers}
-              openForOffers={item.openForOffers}
-              sale_method={item.sale_method}
-              saleMethod={item.saleMethod}
-            />
-          ) : (
-            <ProductCard
-              id={item.id}
-              sku={item.sku}
-              image={item.image}
-              category={item.category}
-              title={item.title}
-              moq={item.moq ?? 0}
-              estQty={item.estQty ?? item.totalUnits ?? 0}
-              price={item.price}
-              originalPrice={item.retailPrice}
-              offer={item.offer || ((item.discountPercent ?? 0) >= 10 ? `${item.discountPercent}% DROP` : undefined)}
-              location={item.location}
-              country={item.country || item.inventory_country}
-              inventory_country={item.inventory_country || item.country}
-              inventory_location={item.inventory_location || item.location}
-              currency="USD"
-              sourcePrice={item.sourcePrice}
-              sourceOriginalPrice={item.sourceOriginalPrice}
-              sourceCurrency={item.sourceCurrency}
-              isCertified={item.isCertified}
-              isNew={Boolean(item.condition?.toLowerCase().includes('new'))}
-              seo={item.seo}
-              isLoading={false}
-            />
-          )}
-        </div>
+        {item.isLot ? (
+          <LotCard
+            id={item.id}
+            image={item.image}
+            title={item.title}
+            condition={item.condition}
+            units={item.totalUnits ?? item.estQty ?? 0}
+            pallets={Number(item.pallets ?? item.pallet_count ?? 0)}
+            price={item.price}
+            msrp={item.retailPrice}
+            originalPrice={item.retailPrice}
+            location={item.location}
+            inventory_location={item.inventory_location || item.location}
+            inventory_country={item.inventory_country || item.country}
+            country={item.country || item.inventory_country}
+            category={item.category}
+            offer={item.offer || ((item.discountPercent ?? 0) >= 10 ? `${item.discountPercent}% DROP` : undefined)}
+            currency="USD"
+            sourcePrice={item.sourcePrice}
+            sourceMsrp={item.sourceMsrp}
+            sourceCurrency={item.sourceCurrency}
+            isLoading={false}
+            open_for_offers={item.open_for_offers}
+            openForOffers={item.openForOffers}
+            sale_method={item.sale_method}
+            saleMethod={item.saleMethod}
+          />
+        ) : (
+          <ProductCard
+            id={item.id}
+            sku={item.sku}
+            image={item.image}
+            category={item.category}
+            title={item.title}
+            moq={item.moq ?? 0}
+            estQty={item.estQty ?? item.totalUnits ?? 0}
+            price={item.price}
+            originalPrice={item.retailPrice}
+            offer={item.offer || ((item.discountPercent ?? 0) >= 10 ? `${item.discountPercent}% DROP` : undefined)}
+            location={item.location}
+            country={item.country || item.inventory_country}
+            inventory_country={item.inventory_country || item.country}
+            inventory_location={item.inventory_location || item.location}
+            currency="USD"
+            sourcePrice={item.sourcePrice}
+            sourceOriginalPrice={item.sourceOriginalPrice}
+            sourceCurrency={item.sourceCurrency}
+            isCertified={item.isCertified}
+            isNew={Boolean(item.condition?.toLowerCase().includes('new'))}
+            seo={item.seo}
+            isLoading={false}
+          />
+        )}
       </div>
     );
   };
 
-  const renderRecentHistorySection = (compact: boolean = false) => {
-    const hasCards = historyCardsForContext.length > 0;
-    const hasQueries = !compact && recentQueries.length > 0;
+  const renderRecentHistorySection = () => {
+    const hasCards = recentCards.length > 0;
+    const hasQueries = recentQueries.length > 0;
     if (!hasCards && !hasQueries) return null;
 
     return (
-      <div className={compact ? 'mt-12 pt-8 border-t border-gray-200/80' : 'mb-10'}>
+      <div className="mb-10">
         {/* Header + Tabs + Clear Action */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
           <div>
@@ -269,12 +307,12 @@ const BrowseResults = () => {
               </span>
               {hasCards && (
                 <span className="text-xs font-semibold text-gray-500">
-                  {historyCardsForContext.length} {historyCardsForContext.length === 1 ? 'item' : 'items'}
+                  {recentCards.length} {recentCards.length === 1 ? 'item' : 'items'}
                 </span>
               )}
             </div>
             <h3 className="text-xl md:text-2xl font-extrabold !text-black text-black tracking-tight">
-              {compact ? 'Previously Searched Lots & Products' : 'Recently Searched Lots & Products'}
+              Recently Searched Lots &amp; Products
             </h3>
           </div>
 
@@ -290,7 +328,7 @@ const BrowseResults = () => {
                       : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
-                  All ({historyCardsForContext.length})
+                  All ({recentCards.length})
                 </button>
                 <button
                   type="button"
@@ -372,64 +410,206 @@ const BrowseResults = () => {
     );
   };
 
-  // IF NO SEARCH QUERY: SHOW RECENT SEARCH HISTORY (LOT & PRODUCT CARDS) + QUICK CATEGORIES
+  // IF NO SEARCH QUERY: SHOW RECENT SEARCH HISTORY + NEW ARRIVALS + FEATURED DEALS
   if (!trimmedQuery) {
     const hasAnyHistory = recentCards.length > 0 || recentQueries.length > 0;
+    const hasNewArrivals = loadingCurated || newArrivalProducts.length > 0 || newArrivalLots.length > 0;
+    const hasFeaturedDeals = loadingCurated || featuredProducts.length > 0 || featuredLots.length > 0;
 
     return (
-      <section className={`container ${hasAnyHistory ? 'max-w-7xl' : 'max-w-5xl'} mx-auto px-4 py-10 flex-1`}>
-        {hasAnyHistory ? (
-          <>
-            {renderRecentHistorySection(false)}
+      <section className="container max-w-7xl mx-auto px-4 py-10 flex-1 space-y-12">
+        {/* 1. Recent Search History (only when user has recent queries or clicked cards) */}
+        {hasAnyHistory && renderRecentHistorySection()}
 
-            {/* Compact Popular Categories Bar */}
-            {reduxCategories && reduxCategories.length > 0 && (
-              <div className="bg-white rounded-2xl border border-gray-200/80 p-5 md:p-6 shadow-xs">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-gray-500 mr-2">
-                    Explore Categories:
-                  </span>
-                  {reduxCategories.slice(0, 10).map((cat) => (
-                    <button
-                      key={cat.id || cat.name}
-                      type="button"
-                      onClick={() => router.push(`/browse?q=${encodeURIComponent(cat.name)}`)}
-                      className="inline-flex items-center gap-1.5 text-xs bg-gray-50 hover:bg-emerald-50 hover:text-[#0f7a61] hover:border-emerald-200 border border-gray-200/80 px-3 py-1.5 rounded-full font-medium transition-colors cursor-pointer text-gray-700"
-                    >
-                      <Image
-                        src={getCategoryIconPath(cat.slug || cat.name)}
-                        alt={cat.name}
-                        width={14}
-                        height={14}
-                        className="w-3.5 h-3.5 object-contain shrink-0"
-                        unoptimized
-                      />
-                      <span>{cat.name}</span>
-                    </button>
-                  ))}
+        {/* 2. New Arrivals Section */}
+        {hasNewArrivals && (
+          <div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <h2 className="text-4xl md:text-5xl font-bold !text-black text-black tracking-tight">
+                  New Arrivals
+                </h2>
+                <p className="text-xs sm:text-sm text-gray-500 mt-1">
+                  Freshly approved surplus stock and wholesale lots added to the catalog
+                </p>
+              </div>
+
+              <div className="flex items-center gap-3 flex-wrap">
+                <div className="inline-flex items-center p-1 bg-white rounded-xl border border-gray-200/80 shadow-2xs">
+                  <button
+                    type="button"
+                    onClick={() => setNewArrivalsTab('products')}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      newArrivalsTab === 'products'
+                        ? 'bg-[#0f6b47] text-white shadow-xs'
+                        : 'text-gray-600 hover:text-gray-900'
+                    }`}
+                  >
+                    Products
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNewArrivalsTab('lots')}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      newArrivalsTab === 'lots'
+                        ? 'bg-[#0f6b47] text-white shadow-xs'
+                        : 'text-gray-600 hover:text-gray-900'
+                    }`}
+                  >
+                    Wholesale Lots
+                  </button>
                 </div>
+
+                <Link
+                  href={newArrivalsTab === 'products' ? '/buy/product' : '/buy/lot'}
+                  className="text-xs font-semibold text-[#0f6b47] hover:underline"
+                >
+                  View all
+                </Link>
+              </div>
+            </div>
+
+            {loadingCurated ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {Array.from({ length: 4 }).map((_, idx) => (
+                  <ProductCard
+                    key={`na-skel-${idx}`}
+                    image=""
+                    category=""
+                    title=""
+                    moq={0}
+                    estQty={0}
+                    price={0}
+                    isLoading={true}
+                  />
+                ))}
+              </div>
+            ) : newArrivalsTab === 'products' ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {newArrivalProducts.map((product, idx) => (
+                  <ProductCard
+                    key={product.id}
+                    {...product}
+                    priority={idx < 4}
+                    isLoading={false}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {newArrivalLots.map((lot, idx) => (
+                  <LotCard
+                    key={lot.id}
+                    {...lot}
+                    priority={idx < 4}
+                    isLoading={false}
+                  />
+                ))}
               </div>
             )}
-          </>
-        ) : (
-          <div className="bg-white rounded-3xl border border-gray-200/80 p-8 md:p-14 text-center shadow-xs">
-            <div className="w-16 h-16 bg-emerald-50 text-[#0f7a61] rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <Search className="w-8 h-8" />
+          </div>
+        )}
+
+        {/* 3. Featured Deals Section */}
+        {hasFeaturedDeals && (
+          <div className="pt-8 border-t border-gray-200/80">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <h2 className="text-4xl md:text-5xl font-bold !text-black text-black tracking-tight">
+                  Featured Deals
+                </h2>
+                <p className="text-xs sm:text-sm text-gray-500 mt-1">
+                  Hand-picked high-value surplus products and liquidation lots
+                </p>
+              </div>
+
+              <div className="flex items-center gap-3 flex-wrap">
+                <div className="inline-flex items-center p-1 bg-white rounded-xl border border-gray-200/80 shadow-2xs">
+                  <button
+                    type="button"
+                    onClick={() => setFeaturedTab('products')}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      featuredTab === 'products'
+                        ? 'bg-[#0f6b47] text-white shadow-xs'
+                        : 'text-gray-600 hover:text-gray-900'
+                    }`}
+                  >
+                    Products
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFeaturedTab('lots')}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      featuredTab === 'lots'
+                        ? 'bg-[#0f6b47] text-white shadow-xs'
+                        : 'text-gray-600 hover:text-gray-900'
+                    }`}
+                  >
+                    Wholesale Lots
+                  </button>
+                </div>
+
+                <Link
+                  href={featuredTab === 'products' ? '/buy/product' : '/buy/lot'}
+                  className="text-xs font-semibold text-[#0f6b47] hover:underline"
+                >
+                  View all
+                </Link>
+              </div>
             </div>
-            <h3 className="text-xl md:text-2xl font-extrabold !text-black !text-black text-black mb-2">
-              Search Surplus Inventory &amp; Wholesale Lots
-            </h3>
-            <p className="text-gray-500 text-sm max-w-lg mx-auto mb-6">
-              Enter a keyword, product name, brand, SKU, or wholesale lot description in the search bar above to view matching inventory. Your recently searched products and lots will appear here.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-2 max-w-xl mx-auto">
-              <span className="text-xs font-semibold text-gray-400 mr-1">Popular categories:</span>
-              {(reduxCategories && reduxCategories.length > 0 ? reduxCategories.slice(0, 8) : []).map((cat) => (
+
+            {loadingCurated ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {Array.from({ length: 4 }).map((_, idx) => (
+                  <ProductCard
+                    key={`feat-skel-${idx}`}
+                    image=""
+                    category=""
+                    title=""
+                    moq={0}
+                    estQty={0}
+                    price={0}
+                    isLoading={true}
+                  />
+                ))}
+              </div>
+            ) : featuredTab === 'products' ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {featuredProducts.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    {...product}
+                    isLoading={false}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {featuredLots.map((lot) => (
+                  <LotCard
+                    key={lot.id}
+                    {...lot}
+                    isLoading={false}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 4. Explore Categories Strip */}
+        {reduxCategories && reduxCategories.length > 0 && (
+          <div className="bg-white rounded-2xl border border-gray-200/80 p-5 md:p-6 shadow-2xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-gray-500 mr-2">
+                Explore Categories:
+              </span>
+              {reduxCategories.slice(0, 10).map((cat) => (
                 <button
                   key={cat.id || cat.name}
                   type="button"
                   onClick={() => router.push(`/browse?q=${encodeURIComponent(cat.name)}`)}
-                  className="inline-flex items-center gap-1.5 text-xs bg-gray-100 hover:bg-emerald-50 hover:text-[#0f7a61] hover:border-emerald-200 border border-gray-200/80 px-3 py-1.5 rounded-full font-medium transition-colors cursor-pointer text-gray-700"
+                  className="inline-flex items-center gap-1.5 text-xs bg-gray-50 hover:bg-emerald-50 hover:text-[#0f7a61] hover:border-emerald-200 border border-gray-200/80 px-3 py-1.5 rounded-full font-medium transition-colors cursor-pointer text-gray-700"
                 >
                   <Image
                     src={getCategoryIconPath(cat.slug || cat.name)}
@@ -645,9 +825,6 @@ const BrowseResults = () => {
           </div>
         )}
       </div>
-
-      {/* Recent Search History shelf below search results */}
-      {!isSearching && renderRecentHistorySection(true)}
     </section>
   );
 };

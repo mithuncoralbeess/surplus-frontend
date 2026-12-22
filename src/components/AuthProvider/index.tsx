@@ -3,7 +3,7 @@
 import { SessionProvider, useSession } from "next-auth/react";
 import React, { useEffect, useRef } from "react";
 import { authService } from "../../services/authService";
-import { performLogout, clearUserSessionData } from "../../lib/authCleanup";
+import { performLogout, clearUserSessionData, isConfirmedAccountDeletedResponse } from "../../lib/authCleanup";
 
 function SessionWatcher() {
   const { data: session, status, update } = useSession();
@@ -35,7 +35,12 @@ function SessionWatcher() {
   }, []);
 
   useEffect(() => {
-    if (status !== 'authenticated' || !session?.user?.email || process.env.NEXT_PUBLIC_IS_MAINTENANCE === 'true') {
+    if (
+      status !== 'authenticated' ||
+      !session?.user?.email ||
+      (session?.user as any)?.is_new_user === true ||
+      process.env.NEXT_PUBLIC_IS_MAINTENANCE === 'true'
+    ) {
       return;
     }
 
@@ -48,18 +53,8 @@ function SessionWatcher() {
 
       try {
         const res = await authService.getProfile(email);
-        if (
-          res.status === 404 ||
-          res.status === 401 ||
-          res.status === 403 ||
-          (res && !res.success && (
-            res.message?.toLowerCase().includes('not found') ||
-            res.message?.toLowerCase().includes('deleted') ||
-            res.message?.toLowerCase().includes('does not exist') ||
-            res.message?.toLowerCase().includes('inactive')
-          ))
-        ) {
-          console.warn('[SessionWatcher] Account deleted from backend. Logging out immediately...');
+        if (isConfirmedAccountDeletedResponse(res, '/api/auth/register/complete-profile/')) {
+          console.warn('[SessionWatcher] Account deleted or deactivated on backend. Logging out immediately...');
           await performLogout({
             redirect: true,
             callbackUrl: '/?account_deleted=true',
@@ -91,14 +86,7 @@ function SessionWatcher() {
           }
         }
       } catch (err: any) {
-        if (err?.status === 404 || err?.status === 401 || err?.status === 403) {
-          console.warn('[SessionWatcher] Account deleted from backend (catch). Logging out immediately...');
-          await performLogout({
-            redirect: true,
-            callbackUrl: '/?account_deleted=true',
-            reason: 'account_deleted',
-          });
-        }
+        console.warn('[SessionWatcher] Transient error verifying account status:', err?.message || err);
       } finally {
         checkingRef.current = false;
       }
