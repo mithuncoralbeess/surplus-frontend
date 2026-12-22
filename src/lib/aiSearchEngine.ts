@@ -35,6 +35,7 @@ export interface AiSearchResultItem extends Omit<SurplusItem, 'condition'> {
   openForOffers?: boolean;
   sale_method?: string;
   saleMethod?: string;
+  seo?: { url?: string; slug?: string };
 }
 
 export interface AiSearchResponse {
@@ -568,6 +569,7 @@ export function mapBackendProductToAiItem(p: any): AiSearchResultItem {
     },
     tags: [brandName, catName, subCatName].filter(Boolean),
     warranty: p.warranty || '',
+    seo: p.seo || undefined,
     aiMatchScore: Math.round(p.similarity_score || 0),
     matchReasons: Array.isArray(p.match_reasons) ? p.match_reasons : []
   };

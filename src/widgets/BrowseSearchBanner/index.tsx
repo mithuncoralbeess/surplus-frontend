@@ -12,8 +12,17 @@ import {
   parseNaturalLanguageQuery,
   getInstantSuggestions,
   fetchInstantSuggestions,
-  ParsedAiIntent
+  ParsedAiIntent,
+  AiSearchResultItem
 } from '../../lib/aiSearchEngine';
+import {
+  SEARCH_HISTORY_UPDATED_EVENT,
+  getRecentSearchQueries,
+  saveRecentSearchQuery,
+  removeRecentSearchQuery,
+  clearRecentSearchQueries,
+  recordClickedSearchCard,
+} from '../../lib/browseHistory';
 import { useVoiceSearch } from '../../hooks/useVoiceSearch';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useAppDispatch, useAppSelector } from '../../store';
@@ -134,52 +143,31 @@ const BrowseSearchBanner = () => {
     }).slice(0, 4);
   }, [reduxCategories, searchQuery]);
 
-  // Load recent searches from localStorage if available
+  // Load & subscribe to recent searches from shared localStorage utility
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem('surplus_recent_searches');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setRecentSearches(parsed);
-        }
-      }
-    } catch (e) {
-      // ignore
-    }
+    const syncRecent = () => setRecentSearches(getRecentSearchQueries());
+    syncRecent();
+    window.addEventListener(SEARCH_HISTORY_UPDATED_EVENT, syncRecent);
+    window.addEventListener('storage', syncRecent);
+    return () => {
+      window.removeEventListener(SEARCH_HISTORY_UPDATED_EVENT, syncRecent);
+      window.removeEventListener('storage', syncRecent);
+    };
   }, []);
 
   const saveRecentSearch = (term: string) => {
-    const trimmed = term.trim();
-    if (!trimmed) return;
-    const updated = [trimmed, ...recentSearches.filter(t => t.toLowerCase() !== trimmed.toLowerCase())].slice(0, 8);
-    setRecentSearches(updated);
-    try {
-      localStorage.setItem('surplus_recent_searches', JSON.stringify(updated));
-    } catch (e) {
-      // ignore
-    }
+    setRecentSearches(saveRecentSearchQuery(term));
   };
 
   const removeRecentSearch = (termToRemove: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    const updated = recentSearches.filter(t => t !== termToRemove);
-    setRecentSearches(updated);
-    try {
-      localStorage.setItem('surplus_recent_searches', JSON.stringify(updated));
-    } catch (e) {
-      // ignore
-    }
+    setRecentSearches(removeRecentSearchQuery(termToRemove));
   };
 
   const clearAllRecent = (e: React.MouseEvent) => {
     e.stopPropagation();
+    clearRecentSearchQueries();
     setRecentSearches([]);
-    try {
-      localStorage.removeItem('surplus_recent_searches');
-    } catch (e) {
-      // ignore
-    }
   };
 
   // Sync with URL params
@@ -315,13 +303,14 @@ const BrowseSearchBanner = () => {
     });
   };
 
-  const handleProductQuickSelect = (productId: string, productTitle: string) => {
-    saveRecentSearch(productTitle);
-    setSearchQuery(productTitle);
+  const handleProductQuickSelect = (item: AiSearchResultItem) => {
+    saveRecentSearch(item.title);
+    recordClickedSearchCard(item, searchQuery.trim() || item.title);
+    setSearchQuery(item.title);
     setIsDropdownOpen(false);
     setSelectedIndex(-1);
     startTransition(() => {
-      router.push(`/browse?q=${encodeURIComponent(productTitle)}&highlight=${productId}`);
+      router.push(`/browse?q=${encodeURIComponent(item.title)}&highlight=${item.id}`);
     });
   };
 
@@ -349,7 +338,7 @@ const BrowseSearchBanner = () => {
         if (selectedIndex >= 0 && selectedIndex < items.length) {
           e.preventDefault();
           const sel = items[selectedIndex];
-          handleProductQuickSelect(sel.id, sel.title);
+          handleProductQuickSelect(sel);
         }
       }
     }
@@ -605,7 +594,7 @@ const BrowseSearchBanner = () => {
                         return (
                           <div
                             key={item.id}
-                            onClick={() => handleProductQuickSelect(item.id, item.title)}
+                            onClick={() => handleProductQuickSelect(item)}
                             onMouseEnter={() => setSelectedIndex(idx)}
                             className={`flex items-center justify-between p-2.5 rounded-2xl transition-all cursor-pointer group border ${
                               isSelected
