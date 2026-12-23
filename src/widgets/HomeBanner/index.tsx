@@ -99,18 +99,7 @@ const HomeBanner = () => {
           {/* ========================================================================= */}
           {/* LEFT COLUMN: Hero Content & Intelligent Interactive Search                */}
           {/* ========================================================================= */}
-          <div className="w-full lg:w-[56%] flex flex-col items-start space-y-4 sm:space-y-5">
-
-            {/* Elevated Pill Trust Badge */}
-            <div className="inline-flex items-center gap-2.5 bg-white/90 border border-emerald-600/20 shadow-xs px-3.5 py-1.5 rounded-full backdrop-blur-md transition-all hover:border-emerald-600/40 hover:shadow-sm">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
-              </span>
-              <span className="text-xs font-semibold text-gray-800 tracking-wide uppercase">
-                {t('hero.badge', 'B2B Liquidation Marketplace')}
-              </span>
-            </div>
+          <div className="w-full lg:w-[53%] flex flex-col items-start space-y-4 sm:space-y-5">
 
             {/* Main Headline */}
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[2.9rem] xl:text-[3.4rem] font-extrabold !text-black text-black tracking-tight leading-[1.12]">
@@ -210,12 +199,42 @@ const HomeBanner = () => {
               </Link>
             </div>
 
+            {/* Key Impact Metrics Strip */}
+            <div className="pt-2 flex flex-wrap items-start gap-x-6 sm:gap-x-8 gap-y-3">
+              <div>
+                <div className="text-base sm:text-lg font-extrabold text-[#0a5c48] tracking-tight leading-tight">
+                  Up To 70%
+                </div>
+                <div className="text-xs text-gray-600 font-medium mt-0.5">
+                  Savings on buying inventory
+                </div>
+              </div>
+
+              <div>
+                <div className="text-base sm:text-lg font-extrabold text-[#0a5c48] tracking-tight leading-tight">
+                  2X Faster
+                </div>
+                <div className="text-xs text-gray-600 font-medium mt-0.5">
+                  Sell surplus, get cash quickly
+                </div>
+              </div>
+
+              <div>
+                <div className="text-base sm:text-lg font-extrabold text-[#0a5c48] tracking-tight leading-tight">
+                  50% Recovered
+                </div>
+                <div className="text-xs text-gray-600 font-medium mt-0.5">
+                  Revenue from idle stock
+                </div>
+              </div>
+            </div>
+
           </div>
 
           {/* ========================================================================= */}
           {/* RIGHT COLUMN: Dark Dashboard Card (Original Design Maintained)            */}
           {/* ========================================================================= */}
-          <div className="relative w-full lg:w-[41%] max-w-[520px] lg:max-w-[460px] xl:max-w-[500px] mx-auto lg:ml-auto lg:mr-0">
+          <div className="relative w-full lg:w-[45%] max-w-[600px] lg:max-w-[540px] xl:max-w-[600px] mx-auto lg:ml-auto lg:mr-0">
 
             {/* Dark Card Container */}
             <div className="bg-dashboard-bg rounded-[2rem] shadow-2xl p-5 sm:p-6 flex flex-col justify-between overflow-hidden relative">
@@ -256,13 +275,13 @@ const HomeBanner = () => {
                           setIsPlayingVideo(true);
                         }
                       }}
-                      className="h-[270px] sm:h-[310px] rounded-3xl overflow-hidden relative group cursor-pointer bg-gray-900 border border-dashboard-border"
+                      className="h-[330px] sm:h-[390px] xl:h-[420px] rounded-3xl overflow-hidden relative group cursor-pointer bg-gray-900"
                     >
                       <Image
                         src="/hero-warehouse.jpg"
                         alt="Warehouse Surplus Tour"
                         fill
-                        sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 480px"
+                        sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 600px"
                         quality={75}
                         fetchPriority="high"
                         className="object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500"
@@ -290,45 +309,6 @@ const HomeBanner = () => {
 
           </div>
 
-        </div>
-
-        {/* Key Impact Metrics Strip */}
-        <div className="mt-5 sm:mt-6 pt-4 border-t border-gray-200/80 grid grid-cols-2 sm:flex sm:flex-wrap sm:items-start gap-x-6 sm:gap-x-10 gap-y-3">
-          <div>
-            <div className="text-base sm:text-lg font-extrabold text-[#0a5c48] tracking-tight leading-tight">
-              Up To 70%
-            </div>
-            <div className="text-xs text-gray-600 font-medium mt-0.5">
-              Savings on buying inventory
-            </div>
-          </div>
-
-          <div>
-            <div className="text-base sm:text-lg font-extrabold text-[#0a5c48] tracking-tight leading-tight">
-              2X Faster
-            </div>
-            <div className="text-xs text-gray-600 font-medium mt-0.5">
-              Sell surplus, get cash quickly
-            </div>
-          </div>
-
-          <div>
-            <div className="text-base sm:text-lg font-extrabold text-[#0a5c48] tracking-tight leading-tight">
-              50% Recovered
-            </div>
-            <div className="text-xs text-gray-600 font-medium mt-0.5">
-              Revenue from idle stock
-            </div>
-          </div>
-
-          <div>
-            <div className="text-base sm:text-lg font-extrabold text-[#0a5c48] tracking-tight leading-tight">
-              1,000+ Tons
-            </div>
-            <div className="text-xs text-gray-600 font-medium mt-0.5">
-              Waste diverted from landfills
-            </div>
-          </div>
         </div>
       </div>
 

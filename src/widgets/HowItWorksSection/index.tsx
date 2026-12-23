@@ -113,46 +113,33 @@ const HowItWorksSection: React.FC = () => {
           </div>
         </div>
 
-        {/* 3-Step Cards Grid with Subtle Dashed Connector Line on Desktop */}
-        <div className="relative">
-          {/* Connecting dashed line across step numbers (md+ screens) */}
-          <div
-            aria-hidden="true"
-            className="hidden md:block absolute top-[38px] left-[64px] right-[64px] border-t border-dashed border-[#86efac]/30 pointer-events-none z-0"
-          />
+        {/* 3-Step Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          {steps.map((step) => (
+            <div
+              key={`${mode}-${step.num}`}
+              className="bg-[#153124] border border-white/10 rounded-2xl p-5 flex flex-col justify-between transition-colors hover:border-[#86efac]/30"
+            >
+              <div>
+                {/* Step Title */}
+                <h3 className="!text-base sm:!text-[17px] font-bold !text-white leading-snug mb-1.5">
+                  {step.title}
+                </h3>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 relative z-10">
-            {steps.map((step) => (
-              <div
-                key={`${mode}-${step.num}`}
-                className="bg-[#153124] border border-white/10 rounded-2xl p-5 flex flex-col justify-between transition-colors hover:border-[#86efac]/30"
-              >
-                <div>
-                  {/* Number Circle */}
-                  <div className="w-9 h-9 rounded-full bg-[#86efac] text-[#0e261b] font-extrabold text-xs flex items-center justify-center ring-4 ring-[#86efac]/15 mb-3.5">
-                    {step.num}
-                  </div>
-
-                  {/* Step Title */}
-                  <h3 className="!text-base sm:!text-[17px] font-bold !text-white leading-snug mb-1.5">
-                    {step.title}
-                  </h3>
-
-                  {/* Step Description */}
-                  <p className="text-xs sm:text-[13px] text-emerald-50/75 leading-relaxed mb-4">
-                    {step.desc}
-                  </p>
-                </div>
-
-                {/* Bottom Pill Badge */}
-                <div>
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#1e4231] border border-emerald-400/20 text-[#86efac] text-[10.5px] font-semibold">
-                    {step.pill}
-                  </span>
-                </div>
+                {/* Step Description */}
+                <p className="text-xs sm:text-[13px] text-emerald-50/75 leading-relaxed mb-4">
+                  {step.desc}
+                </p>
               </div>
-            ))}
-          </div>
+
+              {/* Bottom Pill Badge */}
+              <div>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#1e4231] border border-emerald-400/20 text-[#86efac] text-[10.5px] font-semibold">
+                  {step.pill}
+                </span>
+              </div>
+            </div>
+          ))}
         </div>
 
         {/* Bottom Trust Strip + CTA Button */}
