@@ -166,7 +166,7 @@ export default function BlogDetail({ post, relatedPosts = [] }: BlogDetailProps)
                   </div>
                 )}
                 <div>
-                  <span className="block text-sm font-bold !text-black text-black group-hover:!text-[#0a5c48] transition-colors" itemProp="name">{post.author.name}</span>
+                  <span className="block text-sm font-bold !text-black text-black group-hover:!text-[#0a5c48] group-hover:underline transition-colors" itemProp="name">{post.author.name}</span>
                   <span className="block text-xs text-gray-500 font-medium" itemProp="jobTitle">{post.author.role}</span>
                 </div>
               </Link>

@@ -11,11 +11,13 @@ export interface ApiBlogPost {
   author_name?: string;
   author_role?: string;
   author_avatar?: string;
-  author?: {
-    name?: string;
-    role?: string;
-    avatar?: string;
-  };
+  author?:
+    | string
+    | {
+        name?: string;
+        role?: string;
+        avatar?: string;
+      };
   created_at?: string;
   published_at?: string;
   publishedAt?: string;
@@ -196,9 +198,24 @@ export function fixContentImageUrls(content: string): string {
 }
 
 export function mapApiBlogToBlogPost(apiPost: ApiBlogPost): BlogPost {
-  const authorName = apiPost.author?.name || apiPost.author_name || 'Surplus Market Team';
-  const authorRole = apiPost.author?.role || apiPost.author_role || 'Supply Chain Specialist';
-  const authorAvatar = resolveMediaUrl(apiPost.author?.avatar || apiPost.author_avatar || '');
+  const authorObj =
+    apiPost.author && typeof apiPost.author === 'object' ? apiPost.author : undefined;
+  const rawAuthorString =
+    typeof apiPost.author === 'string'
+      ? apiPost.author.trim()
+      : (apiPost.author_name || '').trim();
+  const isInternalAuthorId =
+    !rawAuthorString ||
+    /^guest_/i.test(rawAuthorString) ||
+    rawAuthorString.toLowerCase() === 'admin';
+  const authorName =
+    authorObj?.name?.trim() ||
+    (!isInternalAuthorId ? rawAuthorString : 'Surplus Market Team');
+  const authorRole =
+    authorObj?.role || apiPost.author_role || 'Supply Chain Specialist';
+  const authorAvatar = resolveMediaUrl(
+    authorObj?.avatar || apiPost.author_avatar || ''
+  );
 
   const rawCoverImage =
     (apiPost as any).absolute_image_url ||
