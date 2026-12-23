@@ -71,21 +71,21 @@ const HomeBanner = () => {
   };
 
   return (
-    <section className="w-full relative overflow-hidden py-11 sm:py-14 lg:py-16 flex items-center bg-gradient-to-b from-emerald-50/40 via-white to-gray-50/50">
+    <section className="w-full relative overflow-hidden py-11 sm:py-14 lg:py-16 flex items-center bg-gradient-to-br from-emerald-100/80 via-emerald-50/55 to-teal-50/70">
       {/* Ambient background glow elements (GPU-free radial gradients) */}
       <div
-        className="absolute -top-40 -left-40 w-[500px] h-[500px] rounded-full pointer-events-none"
-        style={{ background: 'radial-gradient(circle, rgba(10, 92, 72, 0.12) 0%, transparent 70%)' }}
+        className="absolute -top-40 -left-40 w-[560px] h-[560px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(10, 92, 72, 0.22) 0%, transparent 70%)' }}
         aria-hidden="true"
       />
       <div
-        className="absolute top-1/2 -right-40 w-[600px] h-[600px] rounded-full pointer-events-none"
-        style={{ background: 'radial-gradient(circle, rgba(52, 211, 153, 0.12) 0%, transparent 70%)' }}
+        className="absolute top-1/2 -right-40 w-[640px] h-[640px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(52, 211, 153, 0.24) 0%, transparent 70%)' }}
         aria-hidden="true"
       />
       {/* Subtle modern dot-grid background overlay */}
       <div
-        className="absolute inset-0 opacity-[0.03] pointer-events-none"
+        className="absolute inset-0 opacity-[0.04] pointer-events-none"
         style={{
           backgroundImage: 'radial-gradient(#0a5c48 1.2px, transparent 1.2px)',
           backgroundSize: '28px 28px'
