@@ -45,25 +45,37 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   }
 
   const readableTitle = categorySlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  const normalizedSlug = categorySlug.toLowerCase().trim();
   const canonicalUrl = `https://www.surplusmarket.com/buy/${categorySlug}`;
-  
+
+  const isApparel = normalizedSlug === 'apparel-footwear-accessories';
+  const pageTitle = isApparel
+    ? 'Apparel, Footwear & Accessories Wholesale | Surplus Market'
+    : `${readableTitle} Surplus Inventory & Overstock | Surplus Market`;
+  const ogTitle = isApparel
+    ? 'Apparel, Footwear & Accessories Wholesale | Surplus Market'
+    : `${readableTitle} Surplus Inventory & Overstock`;
+  const pageDescription = isApparel
+    ? 'Buy apparel, footwear and accessories wholesale through Surplus Market. Explore surplus clothing, footwear, bags and fashion accessories in bulk.'
+    : `Browse certified surplus, overstock liquidation, and wholesale inventory in ${readableTitle}.`;
+
   return {
-    title: `${readableTitle} Surplus Inventory & Overstock | Surplus Market`,
-    description: `Browse certified surplus, overstock liquidation, and wholesale inventory in ${readableTitle}.`,
+    title: pageTitle,
+    description: pageDescription,
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: `${readableTitle} Surplus Inventory & Overstock`,
-      description: `Browse certified surplus, overstock liquidation, and wholesale inventory in ${readableTitle}.`,
+      title: ogTitle,
+      description: pageDescription,
       url: canonicalUrl,
       siteName: 'Surplus Market',
       type: 'website',
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${readableTitle} Surplus Inventory & Overstock`,
-      description: `Browse certified surplus, overstock liquidation, and wholesale inventory in ${readableTitle}.`,
+      title: ogTitle,
+      description: pageDescription,
     },
   };
 }

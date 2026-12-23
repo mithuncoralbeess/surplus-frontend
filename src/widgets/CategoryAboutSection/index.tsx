@@ -11,15 +11,28 @@ export interface CategoryAboutSectionProps {
   subCategories?: string[];
 }
 
+interface CategoryStepItem {
+  step: string;
+  title: string;
+  description: string;
+}
+
 interface CategoryEditorialContent {
   headline: string;
   leadParagraph: string;
-  secondaryParagraph: string;
+  secondaryParagraph?: string;
   howItWorksHeadline: string;
+  steps?: CategoryStepItem[];
+  rfqEyebrow?: string;
   rfqHeadline: string;
+  rfqDescription?: React.ReactNode;
+  rfqPrimaryCta?: { label: string; href: string };
+  faqHeadline?: string;
+  faqSubtitle?: string;
   faqTopicLabel: string;
   faqCoverageQuestion: string;
   faqCoverageAnswer: string;
+  customFaqItems?: AccordionItemData[];
 }
 
 const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
@@ -37,17 +50,136 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
       'The category covers auto parts, tyres and batteries, lubricants, oils, greases and fluids, vehicle accessories, workshop equipment and mixed lots. Stock is listed as single items or as wholesale lots and pallets.',
   },
   'apparel-footwear-accessories': {
-    headline: 'Buy surplus apparel, footwear & accessories at wholesale prices',
+    headline: 'Buy or Sell Surplus Apparel, Footwear & Accessories with Surplus Market',
     leadParagraph:
-      'Surplus Market connects buyers with certified overstock, excess and liquidation stock in apparel, footwear and accessories. Browse single items or full wholesale lots and pallets, with clear listing details so you can buy with confidence.',
+      'Surplus Market connects B2B buyers and sellers of surplus clothing, footwear wholesale and surplus fashion accessories lots across regional markets.',
     secondaryParagraph:
-      'Whether you resell through retail stores and online channels, supply uniforms and workwear, or source for export, our marketplace helps you reach brand-quality inventory well below standard wholesale cost, across the GCC and India.',
-    howItWorksHeadline: 'How to buy surplus apparel and footwear in four steps',
-    rfqHeadline: 'Looking for specific apparel or footwear stock?',
+      'Browse single items or full wholesale lots and pallets with clear listing details, manifest counts and confidential B2B trading across the GCC and India.',
+    howItWorksHeadline: 'How To Buy Surplus Apparel, Footwear & Accessories in Four Steps',
+    steps: [
+      {
+        step: 'STEP 1',
+        title: 'Browse Inventory',
+        description:
+          'Filter single items or wholesale lots and pallets by product type, quantity and location.',
+      },
+      {
+        step: 'STEP 2',
+        title: 'Review the details',
+        description:
+          'Open listings to inspect the manifest, condition, and bulk pricing before you commit.',
+      },
+      {
+        step: 'STEP 3',
+        title: 'Add to RFQ',
+        description:
+          'Add the items or lots you want to your request for quotation (RFQ) and submit it. Your identity remains confidential throughout.',
+      },
+      {
+        step: 'STEP 4',
+        title: 'Receive Your Quote & Complete the Purchase',
+        description:
+          'Review the quote, confirm the order and arrange delivery with support from the Surplus Market team.',
+      },
+    ],
+    rfqEyebrow: 'SELL WITH US',
+    rfqHeadline: 'Find the Right Buyers for Your Surplus Apparel, Footwear & Accessories',
+    rfqDescription: (
+      <>
+        Have surplus apparel, footwear, wholesale bags and luggage or textile wholesale lots?{' '}
+        <Link href="/partnership" className="text-[#34d399] font-semibold underline underline-offset-2 hover:text-emerald-200">
+          Become a partner
+        </Link>{' '}
+        and find vetted buyers seeking to{' '}
+        <Link href="/buy" className="text-[#34d399] font-semibold underline underline-offset-2 hover:text-emerald-200">
+          buy surplus inventory
+        </Link>
+        .
+      </>
+    ),
+    rfqPrimaryCta: { label: 'Sell surplus stock', href: '/sell' },
+    faqHeadline: 'FAQs – Apparel, Footwear & Accessories Wholesale',
+    faqSubtitle:
+      'Looking for quick answers about liquidation apparel or clothing wholesale lots? Here are answers to some of the most commonly asked ones.',
     faqTopicLabel: 'apparel, footwear and accessories',
-    faqCoverageQuestion: 'What kinds of apparel, footwear and accessories can I buy?',
+    faqCoverageQuestion: 'What types of apparel, footwear and accessories are available for wholesale?',
     faqCoverageAnswer:
-      'The category covers clothing for men, women and kids, footwear, bags, belts, caps and other accessories, plus uniforms, workwear and sportswear. Stock is listed as single items or as wholesale lots and pallets.',
+      "Surplus Market features a wide range of B2B inventory, including men's, women's, and children's clothing wholesale, athletic and casual footwear wholesale, fashion accessories wholesale, wholesale bags and luggage, and raw textile wholesale.",
+    customFaqItems: [
+      {
+        id: 'apparel-types',
+        question: 'What types of apparel, footwear and accessories are available for wholesale?',
+        answer:
+          "Surplus Market features a wide range of B2B inventory, including men's, women's, and children's clothing wholesale, athletic and casual footwear wholesale, fashion accessories wholesale, wholesale bags and luggage, and raw textile wholesale.",
+      },
+      {
+        id: 'apparel-difference',
+        question: 'What is surplus apparel, and how does it differ from regular wholesale clothing?',
+        answer:
+          'Surplus apparel, also known as liquidation apparel or overstock, consists of brand-new, unsold inventory resulting from cancelled orders, seasonal transitions, or overproduction. Unlike regular clothing wholesale, surplus clothing is sold as one-time, ready-to-ship lots at significantly steeper discounts.',
+      },
+      {
+        id: 'apparel-bulk',
+        question: 'Can I buy surplus clothing and footwear in bulk?',
+        answer: (
+          <p>
+            Yes. Buyers can purchase full pallets, container loads, or curated wholesale clothing lots, and surplus footwear bundles tailored to their retail or distribution at Surplus Market. Businesses can buy and sell excess inventory in{' '}
+            <Link href="/uae" className="text-[#0f7a61] font-semibold hover:underline">
+              UAE
+            </Link>
+            ,{' '}
+            <Link href="/qatar" className="text-[#0f7a61] font-semibold hover:underline">
+              Qatar
+            </Link>{' '}
+            or{' '}
+            <Link href="/saudi-arabia" className="text-[#0f7a61] font-semibold hover:underline">
+              Saudi Arabia
+            </Link>
+            , while supporting{' '}
+            <Link href="/sustainability" className="text-[#0f7a61] font-semibold hover:underline">
+              sustainability at Surplus Market
+            </Link>
+            .
+          </p>
+        ),
+      },
+      {
+        id: 'apparel-who',
+        question: 'Who can buy surplus apparel and fashion accessories on Surplus Market?',
+        answer: (
+          <p>
+            Our platform is open to registered retailers, independent boutiques, eCommerce resellers, wholesalers, and international importers looking for surplus fashion accessories and liquidation apparel deals, including buyers sourcing{' '}
+            <Link href="/india" className="text-[#0f7a61] font-semibold hover:underline">
+              surplus inventory in India
+            </Link>{' '}
+            and across the GCC.
+          </p>
+        ),
+      },
+      {
+        id: 'apparel-sell',
+        question: 'How can I sell excess apparel, footwear and accessories inventory?',
+        answer: (
+          <p>
+            Simply{' '}
+            <Link href="/sell" className="text-[#0f7a61] font-semibold hover:underline">
+              register as a seller for free
+            </Link>
+            , upload your manifest or product details for your surplus apparel, surplus footwear, or wholesale bags and luggage, set your pricing using our{' '}
+            <Link href="/inventory-calculator" className="text-[#0f7a61] font-semibold hover:underline">
+              inventory ageing calculator
+            </Link>
+            , and start receiving inquiries from verified bulk buyers.
+          </p>
+        ),
+      },
+      {
+        id: 'apparel-connect',
+        question: 'How does Surplus Market connect B2B buyers and sellers of surplus fashion inventory?',
+        answer:
+          'Surplus Market connects suppliers with verified buyers through a centralised B2B marketplace, simplifying inventory discovery, enquiries and negotiations for apparel, footwear & accessories wholesale.',
+      },
+    ],
   },
   'industrial-machinery-equipment': {
     headline: 'Buy surplus industrial machinery & equipment at wholesale prices',
@@ -296,7 +428,12 @@ export default function CategoryAboutSection({
 }: CategoryAboutSectionProps) {
   const editorial = getCategoryEditorial(categorySlug, categoryTitle, subCategories);
   const categoryQuery = encodeURIComponent(categoryTitle);
-  const faqItems = buildCategoryFaqItems(editorial);
+  const faqItems = editorial.customFaqItems || buildCategoryFaqItems(editorial);
+  const steps = editorial.steps || HOW_IT_WORKS_STEPS;
+  const primaryCta = editorial.rfqPrimaryCta || {
+    label: 'Browse inventory',
+    href: `/browse?q=${categoryQuery}`,
+  };
 
   return (
     <>
@@ -321,7 +458,7 @@ export default function CategoryAboutSection({
 
             <div className="space-y-4 text-sm sm:text-[15px] text-slate-600 leading-relaxed mb-7 max-w-2xl">
               <p>{editorial.leadParagraph}</p>
-              <p>{editorial.secondaryParagraph}</p>
+              {editorial.secondaryParagraph && <p>{editorial.secondaryParagraph}</p>}
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -392,7 +529,7 @@ export default function CategoryAboutSection({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {HOW_IT_WORKS_STEPS.map((item) => (
+          {steps.map((item) => (
             <div key={item.step} className="border-t-2 border-[#0f7a61]/70 pt-5">
               <span className="block text-[11px] font-extrabold tracking-widest uppercase text-[#0f7a61] mb-2">
                 {item.step}
@@ -419,7 +556,7 @@ export default function CategoryAboutSection({
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 lg:gap-10">
             <div className="max-w-xl">
               <span className="block text-[11px] sm:text-xs font-extrabold tracking-widest uppercase text-[#34d399] mb-2.5">
-                REQUEST FOR QUOTATION
+                {editorial.rfqEyebrow || 'REQUEST FOR QUOTATION'}
               </span>
               <h2
                 id="rfq-category-cta-heading"
@@ -428,16 +565,17 @@ export default function CategoryAboutSection({
                 {editorial.rfqHeadline}
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Add the lots you need to an RFQ and our team will come back with a quote. Your identity stays confidential throughout.
+                {editorial.rfqDescription ||
+                  'Add the lots you need to an RFQ and our team will come back with a quote. Your identity stays confidential throughout.'}
               </p>
             </div>
 
             <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
               <Link
-                href={`/browse?q=${categoryQuery}`}
+                href={primaryCta.href}
                 className="inline-flex items-center justify-center bg-white hover:bg-gray-100 text-[#0a2239] font-bold text-xs sm:text-sm px-6 py-3 rounded-lg shadow-xs transition-all whitespace-nowrap"
               >
-                Browse inventory
+                {primaryCta.label}
               </Link>
               <Link
                 href="/contact"
@@ -467,10 +605,11 @@ export default function CategoryAboutSection({
               id="faq-category-heading"
               className="!text-2xl sm:!text-3xl lg:!text-[34px] font-extrabold !text-[#0f172a] text-slate-900 tracking-tight leading-[1.15] mb-3"
             >
-              Frequently asked questions
+              {editorial.faqHeadline || 'Frequently asked questions'}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">
-              Answers to common questions about buying surplus {editorial.faqTopicLabel}.
+              {editorial.faqSubtitle ||
+                `Answers to common questions about buying surplus ${editorial.faqTopicLabel}.`}
             </p>
 
             <div className="bg-white border border-gray-200/90 rounded-2xl p-5 sm:p-6 shadow-2xs">

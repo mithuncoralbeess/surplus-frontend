@@ -387,9 +387,22 @@ export default function CategoryDetailWidget({
           </Link>
           
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <h1 className="!text-3xl lg:!text-4xl font-extrabold !text-black text-black tracking-tight capitalize">
-              {categoryTitle}
-            </h1>
+            <div className="min-w-0">
+              <h1 className="!text-3xl lg:!text-4xl font-extrabold !text-black text-black tracking-tight capitalize">
+                {normalizedSlug === 'apparel-footwear-accessories'
+                  ? 'Apparel, Footwear & Accessories Wholesale'
+                  : categoryTitle}
+              </h1>
+              {normalizedSlug === 'apparel-footwear-accessories' && (
+                <p className="text-sm sm:text-[15px] text-gray-600 mt-1.5 leading-relaxed">
+                  Apparel, footwear &amp; accessories wholesale overstock?{' '}
+                  <Link href="/" className="text-[#0f7a61] font-semibold hover:underline">
+                    Buy &amp; sell excess inventory &amp; overstock items
+                  </Link>{' '}
+                  with Surplus Market.
+                </p>
+              )}
+            </div>
 
             {/* Search Bar Input */}
             <div className="relative w-full md:w-[360px]">
