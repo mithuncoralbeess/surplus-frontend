@@ -1,4 +1,3 @@
-import React from 'react';
 import AboutHero from '../../widgets/AboutHero';
 import AboutHowWeOperate from '../../widgets/AboutHowWeOperate';
 import AboutOurStory from '../../widgets/AboutOurStory';

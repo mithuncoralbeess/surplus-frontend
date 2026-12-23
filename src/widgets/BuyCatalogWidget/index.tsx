@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import ProductCard from '../../components/ProductCard';
 import LotCard from '../../components/LotCard';
+import PriceRangeSlider from '../../components/PriceRangeSlider';
 import { catalogService, ProductItem, LotItem } from '../../services/catalogService';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Category, fetchCategories, setCategories } from '../../store/slices/categorySlice';
@@ -186,23 +187,25 @@ export default function BuyCatalogWidget({
     };
   }, [initialLots.length]);
 
-  // Close dropdown menus on outside click or Escape
+  // Close dropdown menus on outside click/tap or Escape
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (filterBarRef.current && !filterBarRef.current.contains(e.target as Node)) {
+    if (!openMenu) return;
+    const handleClickOutside = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      if (!target || !target.closest('[data-filter-dropdown]')) {
         setOpenMenu(null);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpenMenu(null);
     };
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('pointerdown', handleClickOutside, true);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('pointerdown', handleClickOutside, true);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [openMenu]);
 
   // Reset pagination slice when filters change
   useEffect(() => {
@@ -254,6 +257,19 @@ export default function BuyCatalogWidget({
     return Array.from(counts.entries())
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .map(([name, count]) => ({ name, count }));
+  }, [products, lots]);
+
+  const maxCatalogPrice = useMemo(() => {
+    let maxVal = 0;
+    for (const p of products) {
+      const price = Number(p.price || 0);
+      if (Number.isFinite(price) && price > maxVal) maxVal = price;
+    }
+    for (const l of lots) {
+      const price = Number(l.price || 0);
+      if (Number.isFinite(price) && price > maxVal) maxVal = price;
+    }
+    return maxVal > 0 ? maxVal : 10000;
   }, [products, lots]);
 
   const filteredLots = useMemo(() => {
@@ -442,13 +458,6 @@ export default function BuyCatalogWidget({
                   </>
                 )}
               </div>
-
-              <Link
-                href="/categories"
-                className="text-xs sm:text-sm font-semibold text-[#0f6b47] hover:text-[#0a4d33] underline underline-offset-4 transition-colors whitespace-nowrap"
-              >
-                All categories
-              </Link>
             </div>
           </div>
         </div>
@@ -527,7 +536,7 @@ export default function BuyCatalogWidget({
               <div className="flex flex-wrap items-center gap-2">
                 {/* Category Dropdown */}
                 {categoryOptions.length > 0 && (
-                  <div className="relative">
+                  <div className="relative" data-filter-dropdown>
                     <button
                       type="button"
                       onClick={() => setOpenMenu((prev) => (prev === 'category' ? null : 'category'))}
@@ -598,7 +607,7 @@ export default function BuyCatalogWidget({
 
                 {/* Region Dropdown */}
                 {regionOptions.length > 0 && (
-                  <div className="relative">
+                  <div className="relative" data-filter-dropdown>
                     <button
                       type="button"
                       onClick={() => setOpenMenu((prev) => (prev === 'region' ? null : 'region'))}
@@ -662,7 +671,7 @@ export default function BuyCatalogWidget({
 
                 {/* Condition Dropdown */}
                 {conditionOptions.length > 0 && (
-                  <div className="relative">
+                  <div className="relative" data-filter-dropdown>
                     <button
                       type="button"
                       onClick={() => setOpenMenu((prev) => (prev === 'condition' ? null : 'condition'))}
@@ -754,7 +763,7 @@ export default function BuyCatalogWidget({
                   <strong className="text-gray-900">{totalMatches}</strong> listings
                 </span>
 
-                <div className="relative">
+                <div className="relative" data-filter-dropdown>
                   <button
                     type="button"
                     onClick={() => setOpenMenu((prev) => (prev === 'sort' ? null : 'sort'))}
@@ -799,39 +808,20 @@ export default function BuyCatalogWidget({
             </div>
 
             {isExtraFiltersOpen && (
-              <div className="pt-3 border-t border-gray-100 flex flex-wrap items-center gap-3">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                  Price Range (USD):
-                </span>
-                <input
-                  type="number"
-                  min="0"
-                  placeholder="Min"
-                  value={minPrice}
-                  onChange={(e) => setMinPrice(e.target.value)}
-                  className="w-28 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-900 focus:bg-white focus:outline-none focus:border-[#0f6b47]"
+              <div className="pt-3.5 border-t border-gray-100">
+                <PriceRangeSlider
+                  maxBound={maxCatalogPrice}
+                  minValue={minPrice}
+                  maxValue={maxPrice}
+                  onChange={(nextMin, nextMax) => {
+                    setMinPrice(nextMin);
+                    setMaxPrice(nextMax);
+                  }}
+                  onReset={() => {
+                    setMinPrice('');
+                    setMaxPrice('');
+                  }}
                 />
-                <span className="text-gray-400 text-xs">–</span>
-                <input
-                  type="number"
-                  min="0"
-                  placeholder="Max"
-                  value={maxPrice}
-                  onChange={(e) => setMaxPrice(e.target.value)}
-                  className="w-28 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-900 focus:bg-white focus:outline-none focus:border-[#0f6b47]"
-                />
-                {hasPriceFilter && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMinPrice('');
-                      setMaxPrice('');
-                    }}
-                    className="text-xs font-semibold text-[#0f6b47] hover:underline cursor-pointer"
-                  >
-                    Reset price
-                  </button>
-                )}
               </div>
             )}
           </div>
@@ -868,8 +858,8 @@ export default function BuyCatalogWidget({
               </div>
 
               {loadingLots && lots.length === 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {Array.from({ length: 6 }).map((_, idx) => (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  {Array.from({ length: 8 }).map((_, idx) => (
                     <LotCard
                       key={`lot-skel-${idx}`}
                       image=""
@@ -886,12 +876,12 @@ export default function BuyCatalogWidget({
                 </div>
               ) : filteredLots.length > 0 ? (
                 <>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                     {filteredLots.slice(0, visibleLotsCount).map((lot, idx) => (
                       <LotCard
                         key={lot.id}
                         {...lot}
-                        priority={idx < 3}
+                        priority={idx < 4}
                         isLoading={false}
                       />
                     ))}

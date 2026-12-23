@@ -293,39 +293,39 @@ const HomeBanner = () => {
         </div>
 
         {/* Key Impact Metrics Strip */}
-        <div className="mt-8 sm:mt-10 pt-6 sm:pt-7 border-t border-gray-200/80 grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-          <div className="bg-white/80 border border-gray-200/80 rounded-2xl px-4 py-4 shadow-2xs">
-            <div className="text-xl sm:text-2xl font-extrabold text-[#0a5c48] tracking-tight leading-tight">
+        <div className="mt-5 sm:mt-6 pt-4 border-t border-gray-200/80 grid grid-cols-2 sm:flex sm:flex-wrap sm:items-start gap-x-6 sm:gap-x-10 gap-y-3">
+          <div>
+            <div className="text-base sm:text-lg font-extrabold text-[#0a5c48] tracking-tight leading-tight">
               Up To 70%
             </div>
-            <div className="text-xs sm:text-sm text-gray-600 font-medium mt-1">
+            <div className="text-xs text-gray-600 font-medium mt-0.5">
               Savings on buying inventory
             </div>
           </div>
 
-          <div className="bg-white/80 border border-gray-200/80 rounded-2xl px-4 py-4 shadow-2xs">
-            <div className="text-xl sm:text-2xl font-extrabold text-[#0a5c48] tracking-tight leading-tight">
+          <div>
+            <div className="text-base sm:text-lg font-extrabold text-[#0a5c48] tracking-tight leading-tight">
               2X Faster
             </div>
-            <div className="text-xs sm:text-sm text-gray-600 font-medium mt-1">
+            <div className="text-xs text-gray-600 font-medium mt-0.5">
               Sell surplus, get cash quickly
             </div>
           </div>
 
-          <div className="bg-white/80 border border-gray-200/80 rounded-2xl px-4 py-4 shadow-2xs">
-            <div className="text-xl sm:text-2xl font-extrabold text-[#0a5c48] tracking-tight leading-tight">
+          <div>
+            <div className="text-base sm:text-lg font-extrabold text-[#0a5c48] tracking-tight leading-tight">
               50% Recovered
             </div>
-            <div className="text-xs sm:text-sm text-gray-600 font-medium mt-1">
+            <div className="text-xs text-gray-600 font-medium mt-0.5">
               Revenue from idle stock
             </div>
           </div>
 
-          <div className="bg-white/80 border border-gray-200/80 rounded-2xl px-4 py-4 shadow-2xs">
-            <div className="text-xl sm:text-2xl font-extrabold text-[#0a5c48] tracking-tight leading-tight">
+          <div>
+            <div className="text-base sm:text-lg font-extrabold text-[#0a5c48] tracking-tight leading-tight">
               1,000+ Tons
             </div>
-            <div className="text-xs sm:text-sm text-gray-600 font-medium mt-1">
+            <div className="text-xs text-gray-600 font-medium mt-0.5">
               Waste diverted from landfills
             </div>
           </div>

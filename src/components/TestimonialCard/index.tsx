@@ -7,7 +7,7 @@ export interface TestimonialCardProps {
   name: string;
   role: string;
   company: string;
-  image: string;
+  image?: string;
 }
 
 const TestimonialCard: React.FC<TestimonialCardProps> = ({
@@ -17,6 +17,12 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
   company,
   image,
 }) => {
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('');
   return (
     <div className="bg-white rounded-3xl p-8 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-gray-100 flex flex-col h-full transition-transform hover:-translate-y-1">
       {/* Stars & Quote Icon */}
@@ -36,15 +42,24 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
 
       {/* Author Profile */}
       <div className="flex items-center gap-4 pt-6 border-t border-gray-50">
-        <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-white shadow-sm flex-shrink-0">
-          <Image
-            src={image}
-            alt={name}
-            fill
-            sizes="48px"
-            className="object-cover"
-          />
-        </div>
+        {image ? (
+          <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-white shadow-sm flex-shrink-0">
+            <Image
+              src={image}
+              alt={name}
+              fill
+              sizes="48px"
+              className="object-cover"
+            />
+          </div>
+        ) : (
+          <div
+            aria-hidden="true"
+            className="w-12 h-12 rounded-full bg-[#e6f5ee] text-[#0f6b47] border border-emerald-200/70 font-bold text-sm flex items-center justify-center flex-shrink-0 shadow-2xs"
+          >
+            {initials}
+          </div>
+        )}
         <div>
           <div className="font-bold !text-black text-black text-[14px] leading-tight">
             {name}

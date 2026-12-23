@@ -70,23 +70,25 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
 
   const filterBarRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown menus on outside click or Escape
+  // Close dropdown menus on outside click/tap or Escape
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (filterBarRef.current && !filterBarRef.current.contains(e.target as Node)) {
+    if (!openMenu) return;
+    const handleClickOutside = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      if (!target || !target.closest('[data-filter-dropdown]')) {
         setOpenMenu(null);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpenMenu(null);
     };
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('pointerdown', handleClickOutside, true);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('pointerdown', handleClickOutside, true);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [openMenu]);
 
   // Load full lot pool once in background for instant 0ms region/category/sort filtering
   useEffect(() => {
@@ -246,14 +248,6 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
             {t('palletDeals.subtitle', 'Every lot checked by our deal desk. New stock added weekly.')}
           </p>
         </div>
-
-        <Link
-          href={viewAllHref}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0f6b47] hover:text-[#0a5c48] transition-colors shrink-0 whitespace-nowrap self-start sm:self-end"
-        >
-          <span>View all lots</span>
-          <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-        </Link>
       </div>
 
       {/* Filter & Sort Bar (Region, Category on Left — Sort on Right) */}
@@ -264,7 +258,7 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
         {/* Left Controls: Region + Category Dropdowns */}
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Region Dropdown */}
-          <div className="relative">
+          <div className="relative" data-filter-dropdown>
             <button
               type="button"
               onClick={() => setOpenMenu((prev) => (prev === 'region' ? null : 'region'))}
@@ -336,7 +330,7 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
           </div>
 
           {/* Category Dropdown */}
-          <div className="relative">
+          <div className="relative" data-filter-dropdown>
             <button
               type="button"
               onClick={() => setOpenMenu((prev) => (prev === 'category' ? null : 'category'))}
@@ -424,7 +418,7 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
         </div>
 
         {/* Right Control: Sort Dropdown */}
-        <div className="relative">
+        <div className="relative" data-filter-dropdown>
           <button
             type="button"
             onClick={() => setOpenMenu((prev) => (prev === 'sort' ? null : 'sort'))}
@@ -525,6 +519,19 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
           </div>
         )}
       </div>
+
+      {/* Bottom View All Lots Button */}
+      {!loading && displayedLots.length > 0 && (
+        <div className="mt-8 sm:mt-10 flex justify-center">
+          <Link
+            href={viewAllHref}
+            className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#0f6b47] hover:bg-[#0a5c48] text-white text-sm font-semibold transition-colors shadow-xs cursor-pointer whitespace-nowrap"
+          >
+            <span>View all lots</span>
+            <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+          </Link>
+        </div>
+      )}
     </>
   );
 

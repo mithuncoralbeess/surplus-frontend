@@ -196,9 +196,9 @@ const Header = () => {
                 <Image
                   src="/surplus_main_logo.png"
                   alt="Surplus Market Logo"
-                  width={150}
-                  height={36}
-                  className="object-contain w-[112px] sm:w-[126px] lg:w-[126px] xl:w-[138px]"
+                  width={180}
+                  height={43}
+                  className="object-contain w-[128px] sm:w-[144px] lg:w-[146px] xl:w-[162px]"
                   style={{ height: 'auto' }}
                   priority
                 />

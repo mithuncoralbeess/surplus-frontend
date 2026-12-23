@@ -11,7 +11,6 @@ import {
   LotItem,
 } from "../services/catalogService";
 
-const PromoBanner = nextDynamic(() => import("../widgets/PromoBanner"));
 const PalletDeals = nextDynamic(() => import("../widgets/PalletDeals"));
 const JourneySection = nextDynamic(() => import("../widgets/JourneySection"));
 const HowItWorksSection = nextDynamic(() => import("../widgets/HowItWorksSection"));
@@ -134,10 +133,9 @@ export default async function Home() {
   const { initialProducts, initialCategories, initialLots } = await getHomepageInitialData();
 
   return (
-    <main className="flex min-h-screen flex-col items-center w-full overflow-x-clip">
+    <main className="home-page flex min-h-screen flex-col items-center w-full overflow-x-clip">
       <HomeBanner />
       <CuratedProducts initialProducts={initialProducts} initialCategories={initialCategories} />
-      <PromoBanner />
       <PalletDeals initialLots={initialLots} />
       <JourneySection />
       <HowItWorksSection />
