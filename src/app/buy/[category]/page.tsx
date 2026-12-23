@@ -49,14 +49,36 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const canonicalUrl = `https://www.surplusmarket.com/buy/${categorySlug}`;
 
   const isApparel = normalizedSlug === 'apparel-footwear-accessories';
+  const isAutomotive =
+    normalizedSlug === 'automotive' || normalizedSlug === 'automotive-surplus';
+  const isBooks = normalizedSlug === 'books-stationery-office-supplies';
+  const isConstruction = normalizedSlug === 'construction-hardware-mro';
   const pageTitle = isApparel
     ? 'Apparel, Footwear & Accessories Wholesale | Surplus Market'
+    : isAutomotive
+    ? 'Buy Automotive Surplus Products & Parts | Surplus Market'
+    : isBooks
+    ? 'Buy and Sell Books and Stationery Surplus | Surplus Market'
+    : isConstruction
+    ? 'Construction Surplus Stock | Buy & Sell Excess Inventory'
     : `${readableTitle} Surplus Inventory & Overstock | Surplus Market`;
   const ogTitle = isApparel
     ? 'Apparel, Footwear & Accessories Wholesale | Surplus Market'
+    : isAutomotive
+    ? 'Buy Automotive Surplus Products & Parts | Surplus Market'
+    : isBooks
+    ? 'Buy and Sell Books and Stationery Surplus | Surplus Market'
+    : isConstruction
+    ? 'Construction Surplus Stock | Buy & Sell Excess Inventory'
     : `${readableTitle} Surplus Inventory & Overstock`;
   const pageDescription = isApparel
     ? 'Buy apparel, footwear and accessories wholesale through Surplus Market. Explore surplus clothing, footwear, bags and fashion accessories in bulk.'
+    : isAutomotive
+    ? 'Explore automotive surplus products and accessories on Surplus Market. Find quality surplus inventory at competitive prices from trusted sellers.'
+    : isBooks
+    ? 'Buy and sell books and stationery surplus products on Surplus Market. Connect with buyers and sellers to trade excess inventory and recover value.'
+    : isConstruction
+    ? 'Buy or sell construction surplus stock at competitive prices. Explore excess construction materials and equipment on Surplus Market.'
     : `Browse certified surplus, overstock liquidation, and wholesale inventory in ${readableTitle}.`;
 
   return {

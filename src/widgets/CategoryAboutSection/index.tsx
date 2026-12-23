@@ -19,8 +19,8 @@ interface CategoryStepItem {
 
 interface CategoryEditorialContent {
   headline: string;
-  leadParagraph: string;
-  secondaryParagraph?: string;
+  leadParagraph: React.ReactNode;
+  secondaryParagraph?: React.ReactNode;
   howItWorksHeadline: string;
   steps?: CategoryStepItem[];
   rfqEyebrow?: string;
@@ -28,27 +28,147 @@ interface CategoryEditorialContent {
   rfqDescription?: React.ReactNode;
   rfqPrimaryCta?: { label: string; href: string };
   faqHeadline?: string;
-  faqSubtitle?: string;
+  faqSubtitle?: React.ReactNode;
   faqTopicLabel: string;
   faqCoverageQuestion: string;
   faqCoverageAnswer: string;
   customFaqItems?: AccordionItemData[];
 }
 
+const AUTOMOTIVE_EDITORIAL: CategoryEditorialContent = {
+  headline: 'Buy or Sell Automotive Surplus Products & Accessories with Surplus Market',
+  leadParagraph: (
+    <>
+      Connect directly with verified surplus auto parts suppliers looking to{' '}
+      <Link href="/sell" className="text-[#0f7a61] font-semibold hover:underline">
+        sell surplus stock
+      </Link>{' '}
+      or commercial buyers looking to{' '}
+      <Link href="/buy" className="text-[#0f7a61] font-semibold hover:underline">
+        buy surplus inventory
+      </Link>
+      . Source discounted wholesale automotive surplus from across regional and international B2B trade networks.
+    </>
+  ),
+  secondaryParagraph: (
+    <>
+      Explore{' '}
+      <Link href="/" className="text-[#0f7a61] font-semibold hover:underline">
+        excess inventory &amp; overstock items
+      </Link>{' '}
+      across the{' '}
+      <Link href="/uae" className="text-[#0f7a61] font-semibold hover:underline">
+        UAE
+      </Link>
+      ,{' '}
+      <Link href="/qatar" className="text-[#0f7a61] font-semibold hover:underline">
+        Qatar
+      </Link>
+      ,{' '}
+      <Link href="/saudi-arabia" className="text-[#0f7a61] font-semibold hover:underline">
+        Saudi Arabia
+      </Link>{' '}
+      and{' '}
+      <Link href="/india" className="text-[#0f7a61] font-semibold hover:underline">
+        India
+      </Link>
+      .
+    </>
+  ),
+  howItWorksHeadline: 'How to Buy Automotive Surplus Products in Four Steps',
+  steps: [
+    {
+      step: 'STEP 1',
+      title: 'Browse Inventory',
+      description:
+        'Filter single items or wholesale lots and pallets by product type, quantity and location.',
+    },
+    {
+      step: 'STEP 2',
+      title: 'Review the details',
+      description:
+        'Open listings to inspect the manifest, condition, and bulk pricing before you commit.',
+    },
+    {
+      step: 'STEP 3',
+      title: 'Add to RFQ',
+      description:
+        'Add the items or lots you want to your request for quotation (RFQ) and submit it. Your identity remains confidential throughout.',
+    },
+    {
+      step: 'STEP 4',
+      title: 'Receive Your Quote & Complete the Purchase',
+      description:
+        'Review the quote, confirm the order and arrange delivery with support from the Surplus Market team.',
+    },
+  ],
+  rfqEyebrow: 'SELL WITH US',
+  rfqHeadline: 'Find the Right Buyers for Your Automotive Surplus Products',
+  rfqDescription: (
+    <>
+      List your automotive surplus on Surplus Market to connect with wholesale buyers, distributors and resellers seeking bulk deals. Estimate your holding costs with our{' '}
+      <Link href="/inventory-calculator" className="text-[#34d399] font-semibold underline underline-offset-2 hover:text-emerald-200">
+        inventory ageing calculator
+      </Link>
+      , or{' '}
+      <Link href="/partnership" className="text-[#34d399] font-semibold underline underline-offset-2 hover:text-emerald-200">
+        become a partner
+      </Link>{' '}
+      to expand your reach.
+    </>
+  ),
+  rfqPrimaryCta: { label: 'Sell surplus stock', href: '/sell' },
+  faqHeadline: 'FAQs – Automotive Surplus Product',
+  faqSubtitle:
+    'Find answers to common questions about sourcing, selling and managing automotive surplus stock through Surplus Market.',
+  faqTopicLabel: 'automotive parts, tyres and stock',
+  faqCoverageQuestion: 'What are automotive surplus products?',
+  faqCoverageAnswer:
+    'Automotive surplus products are brand-new, unused, or surplus car parts and accessories sold below standard wholesale rates due to overproduction, model updates, or warehouse clearance.',
+  customFaqItems: [
+    {
+      id: 'auto-what',
+      question: 'What are automotive surplus products?',
+      answer:
+        'Automotive surplus products are brand-new, unused, or surplus car parts and accessories sold below standard wholesale rates due to overproduction, model updates, or warehouse clearance.',
+    },
+    {
+      id: 'auto-types',
+      question: 'What Types of Automotive Surplus Products Are Available on Surplus Market?',
+      answer:
+        'We list a wide variety of automotive liquidation inventory and commercial stock, including: Engine, transmission, and braking systems, Surplus tyres and batteries, Lighting, electrical parts, and diagnostic tools, Wholesale vehicle accessories, Filter, lubricants, and maintenance surplus car parts.',
+    },
+    {
+      id: 'auto-sell',
+      question: 'How Can I Sell Automotive Surplus Products on Surplus Market?',
+      answer:
+        'Register as a verified seller, upload your manifest of wholesale auto parts or automotive clearance stock with specs and quantities, and connect directly with vetted B2B buyers to move automotive liquidation inventory in bulk lots.',
+    },
+    {
+      id: 'auto-benefits',
+      question: 'What Are the Benefits of Buying Automotive Surplus Products?',
+      answer:
+        'Sourcing bulk automotive parts or automotive clearance stock lowers procurement costs, boosts profit margins for workshops and resellers, and provides immediate access to discontinued or hard-to-find components without manufacturing delays.',
+    },
+    {
+      id: 'auto-manage',
+      question: 'How does Surplus Market help businesses manage excess automotive inventory?',
+      answer: (
+        <p>
+          We connect bulk auto parts suppliers with active commercial buyers to free up warehouse space, recover working capital, and prevent landfill waste through{' '}
+          <Link href="/sustainability" className="text-[#0f7a61] font-semibold hover:underline">
+            sustainability at Surplus Market
+          </Link>
+          .
+        </p>
+      ),
+    },
+  ],
+};
+
 const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
-  automotive: {
-    headline: 'Buy surplus automotive parts, tyres & accessories at wholesale prices',
-    leadParagraph:
-      'Surplus Market connects buyers with certified overstock, excess and liquidation stock in automotive parts, tyres, batteries, lubricants and workshop equipment. Browse single items or full wholesale lots and pallets, with clear listing details so you can buy with confidence.',
-    secondaryParagraph:
-      'Whether you operate service centres, fleet maintenance workshops, automotive spare parts retail counters, or source for export, our marketplace helps you access genuine OEM and aftermarket inventory well below standard wholesale cost, across the GCC and India.',
-    howItWorksHeadline: 'How to buy surplus automotive parts and stock in four steps',
-    rfqHeadline: 'Looking for specific automotive stock?',
-    faqTopicLabel: 'automotive parts, tyres and stock',
-    faqCoverageQuestion: 'What kinds of automotive stock can I buy?',
-    faqCoverageAnswer:
-      'The category covers auto parts, tyres and batteries, lubricants, oils, greases and fluids, vehicle accessories, workshop equipment and mixed lots. Stock is listed as single items or as wholesale lots and pallets.',
-  },
+  automotive: AUTOMOTIVE_EDITORIAL,
+  'automotive-surplus': AUTOMOTIVE_EDITORIAL,
   'apparel-footwear-accessories': {
     headline: 'Buy or Sell Surplus Apparel, Footwear & Accessories with Surplus Market',
     leadParagraph:
@@ -247,13 +367,14 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
       'The category covers switchgear, circuit protection devices, wiring and cabling, transformers, control components and lighting hardware. Stock is listed as single items or bulk wholesale lots.',
   },
   'construction-hardware-mro': {
-    headline: 'Buy surplus construction, hardware & MRO stock at wholesale prices',
+    headline: 'Buy or Sell Construction Surplus Stock with Surplus Market',
     leadParagraph:
       'Surplus Market connects buyers with certified overstock, excess site stock and liquidation inventory across fasteners, power tools, plumbing, steel consumables and MRO supplies. Browse single items or container-scale lots with accurate counts.',
     secondaryParagraph:
       'Whether you support active civil sites, hardware retail yards, maintenance teams or international trade, our marketplace helps you source durable construction and MRO materials below wholesale rates, across the GCC and India.',
-    howItWorksHeadline: 'How to buy surplus construction and MRO stock in four steps',
-    rfqHeadline: 'Looking for specific construction or MRO stock?',
+    howItWorksHeadline: 'How to Buy Construction Surplus Stock in Four Steps',
+    rfqHeadline: 'Find the Right Buyers for Your Construction Surplus Stock',
+    faqHeadline: 'FAQs – Construction, Hardware & MRO',
     faqTopicLabel: 'construction materials, hardware and MRO supplies',
     faqCoverageQuestion: 'What kinds of construction, hardware and MRO stock can I buy?',
     faqCoverageAnswer:
@@ -286,17 +407,142 @@ const CATEGORY_EDITORIAL_MAP: Record<string, CategoryEditorialContent> = {
       'The category covers clinical supplies, laboratory glassware and instruments, diagnostic accessories, protective consumables and analytical hardware. Stock is listed as single units or bulk lots.',
   },
   'books-stationery-office-supplies': {
-    headline: 'Buy surplus stationery & office supplies at wholesale prices',
-    leadParagraph:
-      'Surplus Market connects buyers with certified overstock and clearance stock across office paper, writing instruments, filing systems, furniture consumables and educational stationery. Source single cartons or full wholesale pallets.',
-    secondaryParagraph:
-      'Whether you stock retail bookstores, corporate procurement desks, schools or wholesale exporters, our marketplace makes quality office and stationery goods accessible below standard trade prices, across the GCC and India.',
-    howItWorksHeadline: 'How to buy surplus stationery and office supplies in four steps',
-    rfqHeadline: 'Looking for specific stationery or office stock?',
+    headline: 'Buy or Sell Surplus Books, Stationery & Office Supplies with Surplus Market',
+    leadParagraph: (
+      <>
+        <Link href="/" className="text-[#0f7a61] font-semibold hover:underline">
+          Buy &amp; Sell Excess Inventory &amp; Overstock Items
+        </Link>{' '}
+        across books wholesale, stationery wholesale, and office supplies wholesale. Connect with verified buyers and suppliers for bulk stock and liquidation opportunities.
+      </>
+    ),
+    secondaryParagraph: (
+      <>
+        Trade excess stock across the{' '}
+        <Link href="/uae" className="text-[#0f7a61] font-semibold hover:underline">
+          UAE
+        </Link>
+        ,{' '}
+        <Link href="/qatar" className="text-[#0f7a61] font-semibold hover:underline">
+          Qatar
+        </Link>
+        ,{' '}
+        <Link href="/saudi-arabia" className="text-[#0f7a61] font-semibold hover:underline">
+          Saudi Arabia
+        </Link>{' '}
+        and{' '}
+        <Link href="/india" className="text-[#0f7a61] font-semibold hover:underline">
+          India
+        </Link>{' '}
+        while supporting{' '}
+        <Link href="/sustainability" className="text-[#0f7a61] font-semibold hover:underline">
+          sustainability at Surplus Market
+        </Link>
+        .
+      </>
+    ),
+    howItWorksHeadline: 'How to Buy Surplus Books, Stationery & Office Supplies in Four Steps',
+    steps: [
+      {
+        step: 'STEP 1',
+        title: 'Browse Inventory',
+        description:
+          'Filter single items or wholesale lots and pallets by product type, quantity and location.',
+      },
+      {
+        step: 'STEP 2',
+        title: 'Review the details',
+        description:
+          'Open listings to inspect the manifest, condition, and bulk pricing before you commit.',
+      },
+      {
+        step: 'STEP 3',
+        title: 'Add to RFQ',
+        description:
+          'Add the items or lots you want to your request for quotation (RFQ) and submit it. Your identity remains confidential throughout.',
+      },
+      {
+        step: 'STEP 4',
+        title: 'Receive Your Quote & Complete the Purchase',
+        description:
+          'Review the quote, confirm the order and arrange delivery with support from the Surplus Market team.',
+      },
+    ],
+    rfqEyebrow: 'SELL WITH US',
+    rfqHeadline: 'Find the Right Buyers for Your Books and Stationery Surplus',
+    rfqDescription: (
+      <>
+        Find vetted buyers seeking to{' '}
+        <Link href="/buy" className="text-[#34d399] font-semibold underline underline-offset-2 hover:text-emerald-200">
+          buy surplus inventory
+        </Link>{' '}
+        across bulk stationery supplies and surplus books, or estimate holding costs with our{' '}
+        <Link href="/inventory-calculator" className="text-[#34d399] font-semibold underline underline-offset-2 hover:text-emerald-200">
+          inventory ageing calculator
+        </Link>
+        .
+      </>
+    ),
+    rfqPrimaryCta: { label: 'Sell surplus stock', href: '/sell' },
+    faqHeadline: 'FAQs – Books, Stationery & Office Supplies',
+    faqSubtitle: (
+      <>
+        Explore how to buy or{' '}
+        <Link href="/sell" className="text-[#0f7a61] font-semibold hover:underline">
+          sell surplus stock
+        </Link>
+        , liquidation office supplies and school stationery wholesale.
+      </>
+    ),
     faqTopicLabel: 'stationery, books and office supplies',
-    faqCoverageQuestion: 'What kinds of stationery and office supplies can I buy?',
+    faqCoverageQuestion: 'What are books and stationery surplus products?',
     faqCoverageAnswer:
-      'The category covers paper supplies, folders, writing instruments, desk accessories, printer consumables and commercial office stock. Available as single cartons or wholesale pallets.',
+      'Books and stationery surplus products include excess, unsold or overstock inventory such as surplus office supplies, wholesale printing materials and wholesale school supplies. These products are often available in bulk for resale or liquidation.',
+    customFaqItems: [
+      {
+        id: 'books-what',
+        question: 'What are books and stationery surplus products?',
+        answer:
+          'Books and stationery surplus products include excess, unsold or overstock inventory such as surplus office supplies, wholesale printing materials and wholesale school supplies. These products are often available in bulk for resale or liquidation.',
+      },
+      {
+        id: 'books-types',
+        question: 'What types of stationery items can I sell on Surplus Market?',
+        answer:
+          'You can list notebooks, pens, markers, files, folders, adhesives, art kits, paper reams, and bulk stationery supplies. Many sellers also move stationery liquidation stock and unused office essentials such as labels, toner envelopes, and commercial paper stock.',
+      },
+      {
+        id: 'books-bulk',
+        question: 'Is it possible to buy excess books inventory in bulk?',
+        answer:
+          'Yes. Surplus Market connects buyers with suppliers offering surplus books in bulk, including educational books, reference materials, novels and other publications.',
+      },
+      {
+        id: 'books-list',
+        question: 'Can I list unused and overstocked stationery items on Surplus Market?',
+        answer:
+          'Yes. Businesses can list unused, excess and overstocked stationery products, including bulk office supplies, wholesale school supplies and other stationery inventory to connect with potential buyers.',
+      },
+      {
+        id: 'books-buy',
+        question: 'How can I purchase books and stationery surplus products on Surplus Market?',
+        answer: (
+          <p>
+            Create an account or{' '}
+            <Link href="/partnership" className="text-[#0f7a61] font-semibold hover:underline">
+              become a partner
+            </Link>{' '}
+            on Surplus Market and explore available listings. Connect with verified suppliers offering bulk office supplies, books and stationery surplus, compare lots and proceed with the purchase.
+          </p>
+        ),
+      },
+      {
+        id: 'books-connect',
+        question: 'How can I connect with surplus books and stationery sellers?',
+        answer:
+          'Review active listings matching your wholesale school supplies or surplus print requirements and reach out directly through the platform to discuss lot availability, pricing, and fulfillment terms.',
+      },
+    ],
   },
 };
 

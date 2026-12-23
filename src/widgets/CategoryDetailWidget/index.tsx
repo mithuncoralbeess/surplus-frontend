@@ -391,6 +391,10 @@ export default function CategoryDetailWidget({
               <h1 className="!text-3xl lg:!text-4xl font-extrabold !text-black text-black tracking-tight capitalize">
                 {normalizedSlug === 'apparel-footwear-accessories'
                   ? 'Apparel, Footwear & Accessories Wholesale'
+                  : normalizedSlug === 'automotive' || normalizedSlug === 'automotive-surplus'
+                  ? 'Automotive Surplus Products & Accessories'
+                  : normalizedSlug === 'books-stationery-office-supplies'
+                  ? 'Books and Stationery Surplus'
                   : categoryTitle}
               </h1>
               {normalizedSlug === 'apparel-footwear-accessories' && (
@@ -400,6 +404,16 @@ export default function CategoryDetailWidget({
                     Buy &amp; sell excess inventory &amp; overstock items
                   </Link>{' '}
                   with Surplus Market.
+                </p>
+              )}
+              {(normalizedSlug === 'automotive' || normalizedSlug === 'automotive-surplus') && (
+                <p className="text-sm sm:text-[15px] text-gray-600 mt-1.5 leading-relaxed">
+                  Source quality automotive surplus, liquidation auto parts, and wholesale vehicle accessories at competitive prices across global markets.
+                </p>
+              )}
+              {normalizedSlug === 'books-stationery-office-supplies' && (
+                <p className="text-sm sm:text-[15px] text-gray-600 mt-1.5 leading-relaxed">
+                  Source bulk books and stationery surplus or clear excess stock fast with Surplus Market.
                 </p>
               )}
             </div>
