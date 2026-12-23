@@ -831,7 +831,7 @@ export default function BuyCatalogWidget({
             <div className={showProducts ? 'mb-14' : ''}>
               <div className="flex items-end justify-between gap-4 mb-5">
                 <div>
-                  <h2 className="text-2xl sm:text-3xl font-bold !text-black text-black tracking-tight">
+                  <h2 className="text-4xl md:text-5xl font-bold !text-black text-black tracking-tight">
                     Wholesale Lots &amp; Pallets
                   </h2>
                   <p className="text-xs sm:text-sm text-gray-500 mt-0.5 flex items-center gap-2">
@@ -943,7 +943,7 @@ export default function BuyCatalogWidget({
             <div>
               <div className="flex items-end justify-between gap-4 mb-5">
                 <div>
-                  <h2 className="text-2xl sm:text-3xl font-bold !text-black text-black tracking-tight">
+                  <h2 className="text-4xl md:text-5xl font-bold !text-black text-black tracking-tight">
                     All Products
                   </h2>
                   <p className="text-xs sm:text-sm text-gray-500 mt-0.5">

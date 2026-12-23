@@ -89,7 +89,7 @@ export default async function BuyPage() {
   ]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center w-full bg-[#f8faf9]">
+    <main className="buy-page flex min-h-screen flex-col items-center w-full bg-[#f8faf9]">
       <BreadcrumbJsonLd
         items={[
           { name: 'Home', url: '/' },

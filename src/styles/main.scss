@@ -122,7 +122,8 @@ h2,
   }
 }
 
-.home-page h2 {
+.home-page h2,
+.buy-page h2 {
   @media (min-width: map.get($breakpoints, xxl)) {
     font-size: 2.5rem;
   }
