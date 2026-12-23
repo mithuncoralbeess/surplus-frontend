@@ -540,7 +540,7 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
   }
 
   return (
-    <section className="w-full bg-[#f8fafc] py-16 md:py-24 border-b border-gray-200/60">
+    <section className="w-full bg-[#f8fafc] py-10 md:py-14 border-b border-gray-200/60">
       <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
         {content}
       </div>
