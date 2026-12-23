@@ -319,7 +319,7 @@ const Footer = () => {
             </p>
             <div className="flex items-center gap-3 mt-5">
               <a
-                href="https://www.linkedin.com/company/surplus-market"
+                href="https://www.linkedin.com/company/surplusmarket"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Surplus Market on LinkedIn"
@@ -330,7 +330,7 @@ const Footer = () => {
                 </svg>
               </a>
               <a
-                href="https://www.youtube.com/@surplusmarket"
+                href="https://www.youtube.com/@surplusmarket_com"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Surplus Market on YouTube"
@@ -341,7 +341,7 @@ const Footer = () => {
                 </svg>
               </a>
               <a
-                href="https://www.instagram.com/surplusmarket/"
+                href="https://www.instagram.com/surplusmarket_com/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Surplus Market on Instagram"
@@ -352,7 +352,7 @@ const Footer = () => {
                 </svg>
               </a>
               <a
-                href="https://www.facebook.com/surplusmarket"
+                href="https://www.facebook.com/hellosurplusmarket/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Surplus Market on Facebook"
