@@ -242,10 +242,10 @@ const PalletDeals: React.FC<PalletDealsProps> = ({ initialLots = [], isRegional 
             <span>Verified by our deal desk</span>
           </span>
           <h2 className="text-4xl md:text-5xl font-bold !text-black text-black tracking-tight mb-1.5">
-            {t('palletDeals.title', 'Full Lots & Pallet Deals')}
+            {t('palletDeals.title', 'Bulk Lots & Pallets')}
           </h2>
           <p className="text-xs sm:text-sm md:text-base text-slate-500 max-w-2xl leading-relaxed">
-            {t('palletDeals.subtitle', 'Every lot checked by our deal desk. New stock added weekly.')}
+            {t('palletDeals.description', 'Overstock, factory excess, and wholesale lots ready for B2B sourcing.')}
           </p>
         </div>
       </div>

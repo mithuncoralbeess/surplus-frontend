@@ -262,10 +262,10 @@ const CuratedProducts: React.FC<CuratedProductsProps> = ({
             <span>{t('curated.badge', 'Verified Surplus')}</span>
           </span>
           <h2 className="text-4xl md:text-5xl font-bold !text-black text-black tracking-tight mb-1.5">
-            {t('curated.title', 'Top Liquidated Inventory Products')}
+            {t('curated.title', 'Browse Surplus inventories')}
           </h2>
           <p className="text-xs sm:text-sm md:text-base text-slate-500 max-w-2xl leading-relaxed">
-            Every product checked by our deal desk. New stock added weekly.
+            {t('curated.description', 'Buy surplus and excess stock at surplus prices')}
           </p>
         </div>
       </div>
