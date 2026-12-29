@@ -198,21 +198,32 @@ export function fixContentImageUrls(content: string): string {
 }
 
 /**
- * Normalizes blog HTML tables (including Quill 2 / Google Docs exports):
+ * Normalizes blog HTML tables (including Quill 2 & quill-table-better / Google Docs exports):
+ * - Strips editor-only temporary overlays and contenteditable attributes
  * - Wraps every <table> in a responsive horizontal scroll container (.blog-table-scroll)
- * - Strips harsh inline border styles from <table>, <tr>, <th>, and <td>
+ * - Strips harsh inline border/size/background styles from <table>, <tr>, <th>, and <td>
+ *   while preserving semantic rowspan/colspan/colgroup attributes
  * - Replaces &nbsp; with regular spaces inside table cells so columns wrap cleanly
  */
 export function normalizeBlogTables(content: string): string {
   if (!content || !/<table\b/i.test(content)) return content || '';
 
-  return content.replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi, (tableHtml) => {
+  const withoutEditorArtifacts = content
+    .replace(/<div[^>]*class="[^"]*ql-table-temporary[^"]*"[^>]*>[\s\S]*?<\/div>/gi, '')
+    .replace(/<div[^>]*class="[^"]*ql-table-menus-container[^"]*"[^>]*>[\s\S]*?<\/div>/gi, '');
+
+  return withoutEditorArtifacts.replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi, (tableHtml) => {
     const cleaned = tableHtml
-      .replace(/(<(?:table|tr|th|td)\b[^>]*?)\s+style=(["'])([\s\S]*?)\2/gi, (full, prefix, quote, styleText) => {
+      .replace(/\s+contenteditable=(["'])(?:true|false)\1/gi, '')
+      .replace(/(<(?:table|tr|th|td)\b[^>]*?)\s+style=(["'])([\s\S]*?)\2/gi, (_, prefix, quote, styleText) => {
         const filteredStyle = styleText
           .split(';')
           .map((part: string) => part.trim())
-          .filter((part: string) => part && !/^(border|width|min-width|max-width|height|table-layout|background-color)\b/i.test(part))
+          .filter(
+            (part: string) =>
+              part &&
+              !/^(border|width|min-width|max-width|height|table-layout|background-color)\b/i.test(part)
+          )
           .join('; ');
         return filteredStyle ? `${prefix} style=${quote}${filteredStyle}${quote}` : prefix;
       })

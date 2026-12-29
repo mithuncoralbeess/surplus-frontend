@@ -346,3 +346,33 @@ html.modal-open {
 .blog-table-scroll th a {
   font-size: inherit;
 }
+
+.blog-table-scroll td h1,
+.blog-table-scroll td h2,
+.blog-table-scroll td h3,
+.blog-table-scroll td h4,
+.blog-table-scroll th h1,
+.blog-table-scroll th h2,
+.blog-table-scroll th h3,
+.blog-table-scroll th h4 {
+  font-size: 0.95rem !important;
+  line-height: 1.4 !important;
+  margin: 0 0 0.35rem !important;
+}
+
+.blog-table-scroll td blockquote {
+  margin: 0.35rem 0 !important;
+  padding: 0.5rem 0.75rem !important;
+  font-size: inherit !important;
+}
+
+.blog-table-scroll td[colspan],
+.blog-table-scroll th[colspan] {
+  text-align: left;
+}
+
+.ql-table-temporary,
+.ql-table-menus-container,
+.ql-table-operate-line {
+  display: none !important;
+}
