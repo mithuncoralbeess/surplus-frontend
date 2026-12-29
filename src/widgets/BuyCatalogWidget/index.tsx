@@ -418,7 +418,7 @@ export default function BuyCatalogWidget({
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
             <div className="max-w-2xl">
               <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[2.9rem] xl:text-[3.4rem] font-extrabold !text-gray-900 text-gray-900 tracking-tight leading-[1.1] mb-2">
-                Buy Surplus Inventory
+                Buy Quality Inventory at Surplus Prices
               </h1>
               <p className="text-gray-500 text-sm sm:text-[15px] leading-relaxed">
                 Verified overstock, factory excess, and manifested wholesale lots ready for B2B sourcing.
