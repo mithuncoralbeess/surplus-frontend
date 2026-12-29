@@ -111,7 +111,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
 
   // Fetch recent articles for related stories (page 1 is cached & fast)
   const { posts: allPosts } = await getBlogsPage(1);
-  const relatedPosts = allPosts.filter(p => p.id !== post.id && p.slug !== post.slug).slice(0, 3);
+  const relatedPosts = allPosts.filter(p => p.id !== post.id && p.slug !== post.slug).slice(0, 8);
 
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.surplusmarket.com')
     .trim()

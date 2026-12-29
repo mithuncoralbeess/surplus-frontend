@@ -1,8 +1,13 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Navigation, Pagination } from 'swiper/modules';
+import type { Swiper as SwiperType } from 'swiper';
+import 'swiper/css';
+import 'swiper/css/pagination';
 import { createAuthorUrl } from '../../lib/slugs';
 import { motion } from '../../lib/motion';
 import { 
@@ -13,6 +18,7 @@ import {
   Copy, 
   Sparkles, 
   BookOpen, 
+  ChevronLeft,
   ChevronRight,
   User,
   Globe,
@@ -38,8 +44,9 @@ export default function BlogDetail({ post, relatedPosts = [] }: BlogDetailProps)
   const [copied, setCopied] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [imageError, setImageError] = useState(false);
+  const relatedSwiperRef = useRef<SwiperType | null>(null);
 
-  const related = (relatedPosts || []).filter(p => p.id !== post.id && p.slug !== post.slug).slice(0, 3);
+  const related = (relatedPosts || []).filter(p => p.id !== post.id && p.slug !== post.slug).slice(0, 8);
 
   // Extract FAQs from post object or content
   const faqs = (post.faqs && post.faqs.length > 0) 
@@ -352,48 +359,87 @@ export default function BlogDetail({ post, relatedPosts = [] }: BlogDetailProps)
           </div>
         </div>
 
-        {/* Related Articles Grid (API only) */}
+        {/* Related Articles Swiper Carousel (API only) */}
         {related.length > 0 && (
-          <div>
-            <div className="flex items-center justify-between gap-3 mb-5 sm:mb-8">
-              <h3 className="!text-lg sm:!text-[23px] font-bold !text-black text-black leading-tight">Related Insights &amp; Articles</h3>
-              <Link href="/blog" className="text-xs font-bold text-[#0a5c48] hover:underline flex items-center gap-1 shrink-0 whitespace-nowrap">
-                View All <ChevronRight className="w-4 h-4" />
-              </Link>
+          <div className="min-w-0">
+            <div className="flex items-center justify-between gap-3 mb-5 sm:mb-7">
+              <h3 className="!text-lg sm:!text-[23px] font-bold !text-black text-black leading-tight">
+                Related Insights &amp; Articles
+              </h3>
+              <div className="flex items-center gap-2 shrink-0">
+                {related.length > 1 && (
+                  <div className="hidden sm:flex items-center gap-1.5 mr-1">
+                    <button
+                      type="button"
+                      onClick={() => relatedSwiperRef.current?.slidePrev()}
+                      aria-label="Previous related articles"
+                      className="w-8 h-8 rounded-full bg-white border border-gray-200 hover:border-[#0a5c48] hover:text-[#0a5c48] text-gray-600 flex items-center justify-center transition-colors shadow-xs cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => relatedSwiperRef.current?.slideNext()}
+                      aria-label="Next related articles"
+                      className="w-8 h-8 rounded-full bg-white border border-gray-200 hover:border-[#0a5c48] hover:text-[#0a5c48] text-gray-600 flex items-center justify-center transition-colors shadow-xs cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
+                <Link href="/blog" className="text-xs font-bold text-[#0a5c48] hover:underline flex items-center gap-1 shrink-0 whitespace-nowrap">
+                  View All <ChevronRight className="w-4 h-4" />
+                </Link>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
-              {related.map(rel => (
-                <Link 
-                  key={rel.id} 
-                  href={`/blog/${rel.slug}`}
-                  className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs hover:shadow-md transition-all group min-w-0 flex flex-col"
-                >
-                  <div className="h-40 sm:h-36 overflow-hidden bg-gray-100 flex items-center justify-center shrink-0">
-                    {rel.coverImage ? (
-                      <img 
-                        src={rel.coverImage} 
-                        alt={rel.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
-                      />
-                    ) : (
-                      <BookOpen className="w-8 h-8 text-[#0a5c48]/30" />
-                    )}
-                  </div>
-                  <div className="p-4 min-w-0 flex-1 flex flex-col justify-between">
-                    <div>
-                      <span className="text-[10px] font-bold text-[#0a5c48] uppercase tracking-wider block mb-1">
-                        {rel.category}
-                      </span>
-                      <h4 className="!text-[15px] sm:!text-[16px] font-bold !text-black text-black group-hover:!text-[#0a5c48] transition-colors line-clamp-2 mb-2 break-words">
-                        {rel.title}
-                      </h4>
+            <Swiper
+              modules={[Navigation, Pagination]}
+              onSwiper={(swiper) => {
+                relatedSwiperRef.current = swiper;
+              }}
+              spaceBetween={16}
+              slidesPerView={1.15}
+              watchOverflow={true}
+              pagination={{ clickable: true }}
+              breakpoints={{
+                640: { slidesPerView: 2, spaceBetween: 20 },
+                1024: { slidesPerView: 3, spaceBetween: 24 },
+              }}
+              className="w-full !pb-10 [--swiper-pagination-color:#0a5c48] [--swiper-pagination-bullet-inactive-color:#cbd5e1] [--swiper-pagination-bullet-inactive-opacity:1]"
+            >
+              {related.map((rel) => (
+                <SwiperSlide key={rel.id} className="!h-auto flex">
+                  <Link
+                    href={`/blog/${rel.slug}`}
+                    className="w-full bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs hover:shadow-md transition-all group min-w-0 flex flex-col"
+                  >
+                    <div className="h-40 sm:h-36 overflow-hidden bg-gray-100 flex items-center justify-center shrink-0">
+                      {rel.coverImage ? (
+                        <img
+                          src={rel.coverImage}
+                          alt={rel.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      ) : (
+                        <BookOpen className="w-8 h-8 text-[#0a5c48]/30" />
+                      )}
                     </div>
-                    <span className="text-xs text-gray-400 font-medium">{rel.readTime}</span>
-                  </div>
-                </Link>
+                    <div className="p-4 min-w-0 flex-1 flex flex-col justify-between">
+                      <div>
+                        <span className="text-[10px] font-bold text-[#0a5c48] uppercase tracking-wider block mb-1">
+                          {rel.category}
+                        </span>
+                        <h4 className="!text-[15px] sm:!text-[16px] font-bold !text-black text-black group-hover:!text-[#0a5c48] transition-colors line-clamp-2 mb-2 break-words">
+                          {rel.title}
+                        </h4>
+                      </div>
+                      <span className="text-xs text-gray-400 font-medium">{rel.readTime}</span>
+                    </div>
+                  </Link>
+                </SwiperSlide>
               ))}
-            </div>
+            </Swiper>
           </div>
         )}
 
