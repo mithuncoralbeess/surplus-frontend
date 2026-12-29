@@ -66,12 +66,12 @@ async function getHomepageInitialData(): Promise<{
     const [prodRes, lotRes] = await Promise.allSettled([
       fetchWithFailover("/api/products/?limit=16", {
         next: { revalidate: 60 },
-        timeoutMs: 1500,
+        timeoutMs: 4000,
         maxRetries: 0,
       }),
       fetchWithFailover("/api/lots/?limit=6", {
         next: { revalidate: 60 },
-        timeoutMs: 1500,
+        timeoutMs: 4000,
         maxRetries: 0,
       }),
     ]);

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
+import AdaptiveImage from '../../components/AdaptiveImage';
 import {
   Search,
   ShieldCheck,
@@ -277,13 +277,12 @@ const HomeBanner = () => {
                       }}
                       className="h-[330px] sm:h-[390px] xl:h-[420px] rounded-3xl overflow-hidden relative group cursor-pointer bg-gray-900"
                     >
-                      <Image
+                      <AdaptiveImage
                         src="/hero-warehouse.jpg"
                         alt="Warehouse Surplus Tour"
+                        variant="banner"
                         fill
                         sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 600px"
-                        quality={75}
-                        fetchPriority="high"
                         className="object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500"
                         priority
                       />

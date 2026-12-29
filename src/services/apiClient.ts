@@ -550,7 +550,10 @@ export async function apiClient<T = any>(
 
     // Stale-if-Error Failover: if all upstream nodes failed on a GET request, serve last known good cached response
     if (!response.success && isGetRequest) {
-      const fallbackEntry = memoryCache.get(cacheKey) || (allowPersistence ? readStorageCache<T>(cacheKey) : null);
+      const fallbackEntry =
+        memoryCache.get(cacheKey) ||
+        (allowPersistence ? readStorageCache<T>(cacheKey) : null) ||
+        (allowSessionCatalogCache ? readSessionCatalogCache<T>(cacheKey) : null);
       if (fallbackEntry && fallbackEntry.response?.data !== undefined) {
         return {
           ...fallbackEntry.response,

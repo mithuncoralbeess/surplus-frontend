@@ -9,6 +9,7 @@ import Footer from '../Footer';
 import MobileBottomNav from '../MobileBottomNav';
 import NavigationProgress from '../NavigationProgress';
 import { apiClient } from '../../services/apiClient';
+import { isSlowNetwork } from '../../lib/network';
 import { useCart } from '../../context/CartContext';
 import { useNotifications } from '../../context/NotificationContext';
 import { isProfileComplete } from '../../lib/profileUtils';
@@ -41,7 +42,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     };
     const events = ['pointerdown', 'keydown', 'touchstart', 'wheel', 'mousemove'];
     events.forEach((ev) => window.addEventListener(ev, activateOverlays, { once: true, passive: true }));
-    const overlayTimer = setTimeout(activateOverlays, 3500);
+    const overlayDelay = isSlowNetwork() ? 9000 : 3500;
+    const overlayTimer = setTimeout(activateOverlays, overlayDelay);
     return () => {
       clearTimeout(overlayTimer);
       events.forEach((ev) => window.removeEventListener(ev, activateOverlays));
@@ -139,7 +141,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     }
 
     // Defer initial maintenance check until after page load / Lighthouse quiet window
-    const initialTimer = setTimeout(() => safeCheckMaintenanceStatus(true), 6500);
+    // Skip eager background check on slow/Save-Data connections to protect user bandwidth
+    const initialTimer = isSlowNetwork()
+      ? null
+      : setTimeout(() => safeCheckMaintenanceStatus(true), 6500);
 
     // Check on window focus only if at least 5 minutes have elapsed, and avoid checking if tab is hidden
     const handleFocus = () => {
@@ -158,7 +163,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     }, 600000);
 
     return () => {
-      clearTimeout(initialTimer);
+      if (initialTimer) clearTimeout(initialTimer);
       clearInterval(interval);
       window.removeEventListener('focus', handleFocus);
       window.removeEventListener('visibilitychange', handleFocus);
