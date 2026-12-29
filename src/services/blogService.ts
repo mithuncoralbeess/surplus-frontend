@@ -197,6 +197,34 @@ export function fixContentImageUrls(content: string): string {
   return content.replace(/src=["'](?:https?:\/\/[^\/]+)?\/media\/([^"']+)["']/gi, `src="${base}/media/$1"`);
 }
 
+/**
+ * Normalizes blog HTML tables (including Quill 2 / Google Docs exports):
+ * - Wraps every <table> in a responsive horizontal scroll container (.blog-table-scroll)
+ * - Strips harsh inline border styles from <table>, <tr>, <th>, and <td>
+ * - Replaces &nbsp; with regular spaces inside table cells so columns wrap cleanly
+ */
+export function normalizeBlogTables(content: string): string {
+  if (!content || !/<table\b/i.test(content)) return content || '';
+
+  return content.replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi, (tableHtml) => {
+    const cleaned = tableHtml
+      .replace(/(<(?:table|tr|th|td)\b[^>]*?)\s+style=(["'])([\s\S]*?)\2/gi, (full, prefix, quote, styleText) => {
+        const filteredStyle = styleText
+          .split(';')
+          .map((part: string) => part.trim())
+          .filter((part: string) => part && !/^(border|width|min-width|max-width|height|table-layout|background-color)\b/i.test(part))
+          .join('; ');
+        return filteredStyle ? `${prefix} style=${quote}${filteredStyle}${quote}` : prefix;
+      })
+      .replace(/(<(?:td|th)\b[^>]*>)([\s\S]*?)(<\/(?:td|th)>)/gi, (_, openTag, inner, closeTag) => {
+        const wrappedInner = inner.replace(/&nbsp;|\u00a0/gi, ' ');
+        return `${openTag}${wrappedInner}${closeTag}`;
+      });
+
+    return `<div class="blog-table-scroll">${cleaned}</div>`;
+  });
+}
+
 export function mapApiBlogToBlogPost(apiPost: ApiBlogPost): BlogPost {
   const authorObj =
     apiPost.author && typeof apiPost.author === 'object' ? apiPost.author : undefined;

@@ -21,7 +21,12 @@ import {
   HelpCircle
 } from 'lucide-react';
 import { BlogPost } from '../../data/blogData';
-import { extractFaqsFromContent, stripFaqFromContent, fixContentImageUrls } from '../../services/blogService';
+import {
+  extractFaqsFromContent,
+  stripFaqFromContent,
+  fixContentImageUrls,
+  normalizeBlogTables,
+} from '../../services/blogService';
 import { BreadcrumbJsonLd, FaqJsonLd } from '../../components/StructuredData';
 
 interface BlogDetailProps {
@@ -41,9 +46,9 @@ export default function BlogDetail({ post, relatedPosts = [] }: BlogDetailProps)
     ? post.faqs 
     : extractFaqsFromContent(post.content || '');
 
-  // Fix image URLs & strip raw FAQ text from main article HTML body
+  // Fix image URLs, strip raw FAQ text, and wrap/normalize tables for clean responsive rendering
   const cleanContent = stripFaqFromContent(fixContentImageUrls(post.content || ''));
-  const articleContent = cleanContent || post.content || '';
+  const articleContent = normalizeBlogTables(cleanContent || post.content || '');
 
   const toggleFaq = (idx: number) => {
     setOpenFaqIndex(openFaqIndex === idx ? null : idx);
@@ -249,10 +254,7 @@ export default function BlogDetail({ post, relatedPosts = [] }: BlogDetailProps)
               [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-6 [&_ol]:space-y-2
               [&_li]:text-[16px] [&_li]:text-gray-700 [&_li]:leading-relaxed
               [&_img]:w-full [&_img]:max-w-full [&_img]:h-auto [&_img]:min-h-[250px] [&_img]:object-cover [&_img]:rounded-2xl [&_img]:border [&_img]:border-gray-200 [&_img]:shadow-sm [&_img]:my-8 [&_img]:mx-auto [&_img]:block
-              [&_blockquote]:border-l-4 [&_blockquote]:border-[#0a5c48] [&_blockquote]:bg-[#e0f0e9]/40 [&_blockquote]:p-6 [&_blockquote]:rounded-r-2xl [&_blockquote]:my-6 [&_blockquote]:text-[16px] [&_blockquote]:text-gray-800 [&_blockquote]:font-medium [&_blockquote]:italic
-              [&_table]:w-full [&_table]:border-collapse [&_table]:my-6 [&_table]:bg-white [&_table]:rounded-xl [&_table]:overflow-hidden [&_table]:border [&_table]:border-gray-200 [&_table]:text-sm
-              [&_thead]:bg-[#f3f8f5] [&_th]:text-left [&_th]:font-bold [&_th]:text-gray-900 [&_th]:px-4 [&_th]:py-3 [&_th]:border [&_th]:border-gray-200
-              [&_td]:px-4 [&_td]:py-3 [&_td]:text-gray-700 [&_td]:border [&_td]:border-gray-200 [&_tr:nth-child(even)]:bg-gray-50/50"
+              [&_blockquote]:border-l-4 [&_blockquote]:border-[#0a5c48] [&_blockquote]:bg-[#e0f0e9]/40 [&_blockquote]:p-6 [&_blockquote]:rounded-r-2xl [&_blockquote]:my-6 [&_blockquote]:text-[16px] [&_blockquote]:text-gray-800 [&_blockquote]:font-medium [&_blockquote]:italic"
             dangerouslySetInnerHTML={{ __html: articleContent }}
           />
         )}

@@ -219,3 +219,130 @@ html.modal-open {
   transform: scale(1.12);
   box-shadow: 0 0 0 4px rgba(15, 107, 71, 0.16);
 }
+
+/* Blog Detail Responsive Table Styles (handles both semantic thead/th & Quill 2 td tables) */
+.blog-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.75rem 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.blog-table-scroll table {
+  width: 100% !important;
+  min-width: 520px;
+  border-collapse: collapse;
+  border-spacing: 0;
+  border: 0 !important;
+  margin: 0 !important;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  table-layout: auto;
+}
+
+.blog-table-scroll th,
+.blog-table-scroll td {
+  padding: 0.85rem 1rem;
+  text-align: left;
+  vertical-align: top;
+  border: 1px solid #e5e7eb;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  min-width: 120px;
+  color: #374151;
+}
+
+.blog-table-scroll th:empty::after,
+.blog-table-scroll td:empty::after {
+  content: "\00a0";
+}
+
+.blog-table-scroll tr > :first-child {
+  border-left: 0;
+}
+
+.blog-table-scroll tr > :last-child {
+  border-right: 0;
+}
+
+.blog-table-scroll thead tr:first-child > *,
+.blog-table-scroll table:not(:has(thead)) tbody tr:first-child > * {
+  border-top: 0;
+}
+
+.blog-table-scroll tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.blog-table-scroll thead th,
+.blog-table-scroll thead td,
+.blog-table-scroll table:not(:has(thead)) tbody tr:first-child td {
+  background: #f1f7f4;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  border-bottom: 1.5px solid #cbd5e1;
+}
+
+.blog-table-scroll tbody tr:nth-child(even) td {
+  background: #f8faf9;
+}
+
+.blog-table-scroll table:not(:has(thead)) tbody tr:first-child td {
+  background: #f1f7f4;
+}
+
+.blog-table-scroll table:not(:has(thead)) tbody tr:nth-child(even) td {
+  background: #ffffff;
+}
+
+.blog-table-scroll table:not(:has(thead)) tbody tr:nth-child(odd):not(:first-child) td {
+  background: #f8faf9;
+}
+
+.blog-table-scroll tbody tr:hover td {
+  background: #eef6f2;
+}
+
+.blog-table-scroll table:not(:has(thead)) tbody tr:first-child:hover td {
+  background: #e6f2ec;
+}
+
+.blog-table-scroll td p,
+.blog-table-scroll th p {
+  margin: 0 !important;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.blog-table-scroll td p + p,
+.blog-table-scroll th p + p {
+  margin-top: 0.45rem !important;
+}
+
+.blog-table-scroll td ul,
+.blog-table-scroll td ol {
+  margin: 0.35rem 0 0 !important;
+  padding-left: 1.25rem !important;
+}
+
+.blog-table-scroll td li {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.blog-table-scroll td span,
+.blog-table-scroll th span {
+  background-color: transparent !important;
+}
+
+.blog-table-scroll td a,
+.blog-table-scroll th a {
+  font-size: inherit;
+}
