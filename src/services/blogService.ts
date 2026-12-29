@@ -236,6 +236,30 @@ export function normalizeBlogTables(content: string): string {
   });
 }
 
+/**
+ * Full blog HTML sanitizer/normalizer for responsive mobile & desktop rendering:
+ * - Replaces Google Docs non-breaking spaces (&nbsp;) with normal wrappable spaces
+ *   (outside <pre>/<code>) so long paragraphs/links never cause horizontal overflow
+ * - Strips inline `white-space: nowrap` that pushes text off narrow mobile screens
+ * - Runs normalizeBlogTables() for responsive, Quill-safe tables
+ */
+export function normalizeBlogContentHtml(content: string): string {
+  if (!content) return '';
+
+  // Preserve <pre> blocks untouched while converting &nbsp; in normal HTML text
+  const parts = content.split(/(<pre\b[^>]*>[\s\S]*?<\/pre>)/gi);
+  const normalized = parts
+    .map((part, idx) => {
+      if (idx % 2 === 1) return part; // <pre>...</pre>
+      return part
+        .replace(/&nbsp;|\u00a0/gi, ' ')
+        .replace(/\s*white-space\s*:\s*nowrap\s*;?/gi, '');
+    })
+    .join('');
+
+  return normalizeBlogTables(normalized);
+}
+
 export function mapApiBlogToBlogPost(apiPost: ApiBlogPost): BlogPost {
   const authorObj =
     apiPost.author && typeof apiPost.author === 'object' ? apiPost.author : undefined;

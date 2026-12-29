@@ -207,7 +207,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
   } : null;
 
   return (
-    <main className="min-h-screen bg-gray-50/50">
+    <main className="min-h-screen w-full overflow-x-clip bg-gray-50/50">
       {/* Structured Data (JSON-LD) for SEO */}
       {customStructuredData ? (
         <script
