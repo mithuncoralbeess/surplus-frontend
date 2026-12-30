@@ -2,33 +2,33 @@
 
 import React from 'react';
 import { motion, Variants } from '../../lib/motion';
-import { TrendingUp, Leaf, Truck, Recycle } from 'lucide-react';
+import { UserPlus, Leaf, Truck, CircleDollarSign } from 'lucide-react';
 
 const BENEFITS = [
   {
     category: "Revenue Share",
-    icon: TrendingUp,
+    icon: UserPlus,
     title: "Referral Partners",
-    description: "Connect us with businesses and earn from successful referrals."
+    description: "Connect us with businesses and earn from successful referrals.",
   },
   {
     category: "Sustainability",
     icon: Leaf,
     title: "ESG Partners",
-    description: "Help businesses turn surplus into measurable ESG impact."
+    description: "Help businesses turn surplus into measurable ESG impact.",
   },
   {
     category: "Fulfillment",
     icon: Truck,
     title: "Logistics Partners",
-    description: "Support seamless movement, storage, and fulfilment of inventory."
+    description: "Support seamless movement, storage, and fulfilment of inventory.",
   },
   {
     category: "Value Recovery",
-    icon: Recycle,
+    icon: CircleDollarSign,
     title: "Liquidation Partners",
-    description: "Help businesses unlock value from surplus inventory."
-  }
+    description: "Help businesses unlock value from surplus inventory.",
+  },
 ];
 
 const containerVariants: Variants = {
@@ -36,79 +36,78 @@ const containerVariants: Variants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.1
-    }
-  }
+      staggerChildren: 0.08,
+    },
+  },
 };
 
 const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { 
-    opacity: 1, 
+  hidden: { opacity: 0, y: 16 },
+  visible: {
+    opacity: 1,
     y: 0,
-    transition: { duration: 0.5, ease: "easeOut" }
-  }
+    transition: { duration: 0.4, ease: "easeOut" },
+  },
 };
 
 const PartnershipValueProps = () => {
   return (
-    <section className="w-full py-12 md:py-20 relative overflow-hidden">
-      <div className="container mx-auto px-4 lg:px-8 max-w-7xl relative z-10">
-        
+    <section className="w-full py-10 md:py-14 bg-[#f8fafc] border-b border-gray-200/60">
+      <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
         {/* Header */}
-        <motion.div 
-          initial={{ opacity: 0, y: 30 }}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-10 sm:mb-16"
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="mb-7 sm:mb-8"
         >
-          <div className="flex items-center gap-2 mb-3 sm:mb-4">
-            <span className="text-[11px] font-bold text-[#0a5c48] tracking-widest uppercase">
-              PARTNERSHIP OPPORTUNITIES
-            </span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold !text-black text-black tracking-tight mb-4 sm:mb-6 leading-tight max-w-2xl">
+          <span className="block text-[11px] font-bold text-[#0a5c48] tracking-[0.08em] uppercase mb-1.5">
+            PARTNERSHIP OPPORTUNITIES
+          </span>
+          <h2 className="!text-2xl sm:!text-[28px] lg:!text-[30px] font-bold !text-[#0f172a] tracking-tight leading-snug mb-2">
             Our Collaboration Models
           </h2>
-          <p className="text-sm sm:text-base md:text-lg text-gray-500 leading-relaxed max-w-3xl">
+          <p className="text-sm text-slate-500 leading-relaxed max-w-3xl">
             Explore the different ways we partner with businesses to create mutual value and scale operations across the surplus ecosystem.
           </p>
         </motion.div>
 
-        {/* Grid */}
-        <motion.div 
+        {/* 4-Column Horizontal Cards Grid */}
+        <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 lg:gap-8"
+          viewport={{ once: true, margin: "-80px" }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
         >
-          {BENEFITS.map((benefit, index) => {
+          {BENEFITS.map((benefit) => {
             const Icon = benefit.icon;
             return (
-              <motion.div 
-                key={index}
+              <motion.div
+                key={benefit.title}
                 variants={itemVariants}
-                className="group p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-gray-200 bg-white shadow-sm hover:shadow-xl hover:shadow-black/[0.03] hover:border-[#0a5c48]/30 transition-all duration-300 flex flex-col h-full"
+                className="group p-5 rounded-xl border border-gray-200/90 bg-white hover:border-[#0a5c48]/35 hover:shadow-sm transition-all duration-200 flex items-start gap-3.5 h-full"
               >
-                <div className="flex justify-between items-start mb-5 sm:mb-6">
-                  <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#e0f0e9] flex items-center justify-center text-[#0a5c48] group-hover:scale-110 transition-transform duration-300">
-                    <Icon className="w-5 h-5" strokeWidth={2} />
-                  </div>
-                  <span className="text-xs sm:text-sm font-semibold text-[#0a5c48] bg-[#e0f0e9]/50 px-3 py-1 rounded-full">{benefit.category}</span>
+                <Icon
+                  className="w-6 h-6 text-[#0a5c48] shrink-0 mt-0.5 transition-transform duration-200 group-hover:scale-105"
+                  strokeWidth={1.9}
+                />
+                <div className="min-w-0">
+                  <span className="block text-[11px] font-medium text-slate-500 leading-tight mb-0.5">
+                    {benefit.category}
+                  </span>
+                  <h3 className="!text-[15px] font-bold !text-[#0f172a] leading-snug mb-1.5">
+                    {benefit.title}
+                  </h3>
+                  <p className="text-[12.5px] sm:text-[13px] text-slate-500 leading-relaxed">
+                    {benefit.description}
+                  </p>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-bold !text-black text-black mb-2 sm:mb-3">
-                  {benefit.title}
-                </h3>
-                <p className="text-sm sm:text-[15px] text-gray-500 leading-relaxed flex-grow">
-                  {benefit.description}
-                </p>
               </motion.div>
             );
           })}
         </motion.div>
-
       </div>
     </section>
   );
