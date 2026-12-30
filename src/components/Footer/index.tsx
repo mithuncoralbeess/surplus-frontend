@@ -389,7 +389,6 @@ const Footer = () => {
                 <li><FooterLink href="/about-us">About</FooterLink></li>
                 <li><FooterLink href="/partnership">{t('nav.partner', 'Partner with us')}</FooterLink></li>
                 <li><FooterLink href="/assistance">Assistance</FooterLink></li>
-                <li><FooterLink href="/about-us#corporate-video">Corporate video</FooterLink></li>
                 <li><FooterLink href="/contact">{t('common.contactUs', 'Contact')}</FooterLink></li>
               </ul>
             </div>

@@ -339,14 +339,6 @@ const BuyMegamenu = () => {
       >
         <Menu className="w-4 h-4 stroke-[2.2] shrink-0" />
         <span>{t('megamenu.allCategories', 'All categories')}</span>
-        <span
-          aria-hidden="true"
-          className={`text-[9px] leading-none transition-transform duration-200 ${
-            isOpen ? 'rotate-180' : ''
-          }`}
-        >
-          ▾
-        </span>
       </button>
 
       {offcanvasDrawer}
