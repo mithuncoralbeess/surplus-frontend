@@ -348,7 +348,8 @@ export default function BlogDetail({ post, relatedPosts = [] }: BlogDetailProps)
             </Link>
             <p className="text-xs font-semibold text-gray-500 mb-2.5 sm:mb-3">{post.author.role}</p>
             <p className="text-sm sm:text-[15px] text-gray-600 leading-relaxed mb-3.5 sm:mb-4 break-words">
-              Specializing in supply chain optimization, secondary B2B market trends, and circular economy liquidations across the GCC and international markets.
+              {post.author.bio ||
+                'Specializing in supply chain optimization, secondary B2B market trends, and circular economy liquidations across the GCC and international markets.'}
             </p>
             <Link
               href={createAuthorUrl(post.author.name)}

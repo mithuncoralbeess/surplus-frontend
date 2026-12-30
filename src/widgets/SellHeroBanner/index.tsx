@@ -57,7 +57,7 @@ export default function SellHeroBanner() {
                 href="/inventory-calculator"
                 className="px-6 py-3.5 bg-white hover:bg-gray-50 text-slate-900 border border-slate-300 hover:border-slate-500 font-semibold text-sm sm:text-[15px] rounded-full transition-colors text-center inline-flex items-center justify-center cursor-pointer"
               >
-                Calculate aging stock cost
+                Get Your Inventory Valuation
               </Link>
             </div>
 

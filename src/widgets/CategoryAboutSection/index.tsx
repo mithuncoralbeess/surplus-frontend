@@ -798,7 +798,7 @@ export default function CategoryAboutSection({
       className="w-full bg-white py-10 sm:py-14 lg:py-16 border-t border-gray-200/80"
     >
       <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
-        <div className="bg-[#0a2239] text-white rounded-2xl sm:rounded-3xl p-7 sm:p-10 md:p-12 lg:p-14 shadow-md">
+        <div className="bg-[#0d261a] text-white rounded-2xl sm:rounded-3xl p-7 sm:p-10 md:p-12 lg:p-14 shadow-md">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 lg:gap-10">
             <div className="max-w-xl">
               <span className="block text-[11px] sm:text-xs font-extrabold tracking-widest uppercase text-[#34d399] mb-2.5">
@@ -810,7 +810,7 @@ export default function CategoryAboutSection({
               >
                 {editorial.rfqHeadline}
               </h2>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <p className="text-xs sm:text-sm text-emerald-50/80 leading-relaxed">
                 {editorial.rfqDescription ||
                   'Add the lots you need to an RFQ and our team will come back with a quote. Your identity stays confidential throughout.'}
               </p>
@@ -819,7 +819,7 @@ export default function CategoryAboutSection({
             <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
               <Link
                 href={primaryCta.href}
-                className="inline-flex items-center justify-center bg-white hover:bg-gray-100 text-[#0a2239] font-bold text-xs sm:text-sm px-6 py-3 rounded-lg shadow-xs transition-all whitespace-nowrap"
+                className="inline-flex items-center justify-center bg-white hover:bg-gray-100 text-[#0d261a] font-bold text-xs sm:text-sm px-6 py-3 rounded-lg shadow-xs transition-all whitespace-nowrap"
               >
                 {primaryCta.label}
               </Link>

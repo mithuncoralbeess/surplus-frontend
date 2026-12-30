@@ -22,6 +22,15 @@ export interface BlogSeoData {
   structured_data?: string;
 }
 
+export interface AuthorSocialLinks {
+  linkedin?: string;
+  facebook?: string;
+  instagram?: string;
+  twitter?: string;
+  youtube?: string;
+  website?: string;
+}
+
 export interface BlogPost {
   id: string;
   slug: string;
@@ -33,6 +42,8 @@ export interface BlogPost {
     name: string;
     role: string;
     avatar: string;
+    bio?: string;
+    socials?: AuthorSocialLinks;
   };
   publishedAt: string;
   readTime: string;

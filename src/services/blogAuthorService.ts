@@ -1,4 +1,4 @@
-import { BlogPost, MOCK_BLOG_POSTS } from '../data/blogData';
+import { AuthorSocialLinks, BlogPost, MOCK_BLOG_POSTS } from '../data/blogData';
 import { getAuthorSlug } from '../lib/slugs';
 import { getBlogs } from './blogService';
 
@@ -8,6 +8,7 @@ export interface BlogAuthorProfile {
   role: string;
   avatar: string;
   bio: string;
+  socials?: AuthorSocialLinks;
   postCount: number;
   categories: string[];
   latestPublishedAt: string;
@@ -40,15 +41,24 @@ export function aggregateBlogAuthors(posts: BlogPost[]): BlogAuthorProfile[] {
       name: string;
       role: string;
       avatar: string;
+      bio: string;
+      socials: AuthorSocialLinks;
       categories: Set<string>;
       posts: BlogPost[];
     }
   >();
 
-  for (const post of posts) {
+  // Sort newest-first so the most recently updated author details take precedence
+  const orderedPosts = [...posts].sort(
+    (a, b) => getTimestamp(b.publishedAt) - getTimestamp(a.publishedAt)
+  );
+
+  for (const post of orderedPosts) {
     const rawName = post.author?.name?.trim() || DEFAULT_AUTHOR_NAME;
     const rawRole = post.author?.role?.trim() || DEFAULT_AUTHOR_ROLE;
     const rawAvatar = post.author?.avatar?.trim() || '';
+    const rawBio = post.author?.bio?.trim() || '';
+    const rawSocials = post.author?.socials || {};
     const slug = getAuthorSlug(rawName);
 
     let entry = authorMap.get(slug);
@@ -58,6 +68,8 @@ export function aggregateBlogAuthors(posts: BlogPost[]): BlogAuthorProfile[] {
         name: rawName,
         role: rawRole,
         avatar: rawAvatar,
+        bio: rawBio,
+        socials: { ...rawSocials },
         categories: new Set<string>(),
         posts: [],
       };
@@ -66,9 +78,19 @@ export function aggregateBlogAuthors(posts: BlogPost[]): BlogAuthorProfile[] {
       if (!entry.avatar && rawAvatar) {
         entry.avatar = rawAvatar;
       }
+      if (!entry.bio && rawBio) {
+        entry.bio = rawBio;
+      }
       if (entry.role === DEFAULT_AUTHOR_ROLE && rawRole && rawRole !== DEFAULT_AUTHOR_ROLE) {
         entry.role = rawRole;
       }
+      (['linkedin', 'facebook', 'instagram', 'twitter', 'youtube', 'website'] as const).forEach(
+        (key) => {
+          if (!entry!.socials[key] && rawSocials[key]) {
+            entry!.socials[key] = rawSocials[key];
+          }
+        }
+      );
     }
 
     if (post.category?.trim()) {
@@ -83,12 +105,14 @@ export function aggregateBlogAuthors(posts: BlogPost[]): BlogAuthorProfile[] {
         (a, b) => getTimestamp(b.publishedAt) - getTimestamp(a.publishedAt)
       );
       const categories = Array.from(entry.categories);
+      const hasSocials = Object.values(entry.socials).some(Boolean);
       return {
         slug: entry.slug,
         name: entry.name,
         role: entry.role,
         avatar: entry.avatar,
-        bio: buildAuthorBio(entry.role, categories),
+        bio: entry.bio || buildAuthorBio(entry.role, categories),
+        ...(hasSocials ? { socials: entry.socials } : {}),
         postCount: sortedPosts.length,
         categories,
         latestPublishedAt: sortedPosts[0]?.publishedAt || '',

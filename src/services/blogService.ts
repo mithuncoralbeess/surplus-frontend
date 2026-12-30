@@ -10,13 +10,39 @@ export interface ApiBlogPost {
   category?: string;
   author_name?: string;
   author_role?: string;
+  author_bio?: string;
   author_avatar?: string;
+  author_linkedin?: string;
+  author_facebook?: string;
+  author_instagram?: string;
+  author_twitter?: string;
+  author_youtube?: string;
+  author_website?: string;
+  author_details?: {
+    name?: string;
+    role?: string;
+    bio?: string;
+    avatar?: string;
+    linkedin?: string;
+    facebook?: string;
+    instagram?: string;
+    twitter?: string;
+    youtube?: string;
+    website?: string;
+  };
   author?:
     | string
     | {
         name?: string;
         role?: string;
+        bio?: string;
         avatar?: string;
+        linkedin?: string;
+        facebook?: string;
+        instagram?: string;
+        twitter?: string;
+        youtube?: string;
+        website?: string;
       };
   created_at?: string;
   published_at?: string;
@@ -263,10 +289,11 @@ export function normalizeBlogContentHtml(content: string): string {
 export function mapApiBlogToBlogPost(apiPost: ApiBlogPost): BlogPost {
   const authorObj =
     apiPost.author && typeof apiPost.author === 'object' ? apiPost.author : undefined;
+  const authorDetails = apiPost.author_details || undefined;
   const rawAuthorString =
     typeof apiPost.author === 'string'
       ? apiPost.author.trim()
-      : (apiPost.author_name || '').trim();
+      : (authorDetails?.name || apiPost.author_name || '').trim();
   const isInternalAuthorId =
     !rawAuthorString ||
     /^guest_/i.test(rawAuthorString) ||
@@ -275,10 +302,21 @@ export function mapApiBlogToBlogPost(apiPost: ApiBlogPost): BlogPost {
     authorObj?.name?.trim() ||
     (!isInternalAuthorId ? rawAuthorString : 'Surplus Market Team');
   const authorRole =
-    authorObj?.role || apiPost.author_role || 'Supply Chain Specialist';
+    (authorDetails?.role || authorObj?.role || apiPost.author_role || '').trim() ||
+    'Supply Chain Specialist';
+  const authorBio = (authorDetails?.bio || authorObj?.bio || apiPost.author_bio || '').trim();
   const authorAvatar = resolveMediaUrl(
-    authorObj?.avatar || apiPost.author_avatar || ''
+    authorDetails?.avatar || authorObj?.avatar || apiPost.author_avatar || ''
   );
+  const authorSocials = {
+    linkedin: (authorDetails?.linkedin || authorObj?.linkedin || apiPost.author_linkedin || '').trim() || undefined,
+    facebook: (authorDetails?.facebook || authorObj?.facebook || apiPost.author_facebook || '').trim() || undefined,
+    instagram: (authorDetails?.instagram || authorObj?.instagram || apiPost.author_instagram || '').trim() || undefined,
+    twitter: (authorDetails?.twitter || authorObj?.twitter || apiPost.author_twitter || '').trim() || undefined,
+    youtube: (authorDetails?.youtube || authorObj?.youtube || apiPost.author_youtube || '').trim() || undefined,
+    website: (authorDetails?.website || authorObj?.website || apiPost.author_website || '').trim() || undefined,
+  };
+  const hasSocials = Object.values(authorSocials).some(Boolean);
 
   const rawCoverImage =
     (apiPost as any).absolute_image_url ||
@@ -335,6 +373,8 @@ export function mapApiBlogToBlogPost(apiPost: ApiBlogPost): BlogPost {
       name: authorName,
       role: authorRole,
       avatar: authorAvatar,
+      ...(authorBio ? { bio: authorBio } : {}),
+      ...(hasSocials ? { socials: authorSocials } : {}),
     },
     publishedAt: apiPost.publishedAt || apiPost.published_at || apiPost.created_at || 'Sept 2026',
     readTime:
