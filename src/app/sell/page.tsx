@@ -1,7 +1,6 @@
 import React from 'react';
 import { Metadata } from 'next';
 import SellHeroBanner from '../../widgets/SellHeroBanner';
-import SellTrustBar from '../../widgets/SellTrustBar';
 import SellRegionalMarkets from '../../widgets/SellRegionalMarkets';
 import SellerJourneyStrip from '../../widgets/SellerJourneyStrip';
 import InventoryListingOptions from '../../widgets/InventoryListingOptions';
@@ -30,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function SellPage() {
   return (
-    <main className="flex min-h-screen w-full flex-col items-center overflow-x-clip">
+    <main className="sell-page flex min-h-screen w-full flex-col items-center overflow-x-clip">
       <BreadcrumbJsonLd
         items={[
           { name: 'Home', url: '/' },
@@ -44,7 +43,6 @@ export default function SellPage() {
         }))}
       />
       <SellHeroBanner />
-      <SellTrustBar />
       <SellRegionalMarkets />
       <SellerJourneyStrip />
       <InventoryListingOptions />

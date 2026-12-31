@@ -31,9 +31,9 @@ const SellCTA = () => {
 
           <div className="relative z-10 max-w-3xl mx-auto flex flex-col items-center">
             {/* Title */}
-            <div role="heading" aria-level={2} className="text-2xl sm:text-3xl font-bold !text-white text-white tracking-tight mb-4 sm:mb-6 leading-tight">
+            <h2 className="font-bold !text-white text-white tracking-tight mb-4 sm:mb-6 leading-tight">
               Ready to clear out your warehouse?
-            </div>
+            </h2>
 
             {/* Description */}
             <p className="text-sm sm:text-base md:text-lg text-gray-300 mb-6 sm:mb-10 max-w-2xl leading-relaxed">

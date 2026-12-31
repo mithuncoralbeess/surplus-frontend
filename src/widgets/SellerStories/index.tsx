@@ -47,7 +47,7 @@ export default function SellerStories() {
           <span className="block text-[11px] font-bold tracking-[0.12em] uppercase text-[#0f6b47] mb-1.5">
             RESULTS
           </span>
-          <h2 className="!text-3xl sm:!text-4xl font-extrabold !text-[#0f172a] text-slate-900 tracking-tight leading-tight mb-2">
+          <h2 className="font-extrabold !text-[#0f172a] text-slate-900 tracking-tight leading-tight mb-2">
             Stock we&apos;ve cleared
           </h2>
           <p className="text-sm sm:text-[15px] text-slate-500 leading-relaxed">

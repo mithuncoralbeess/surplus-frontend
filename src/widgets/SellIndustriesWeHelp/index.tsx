@@ -71,7 +71,7 @@ export default function SellIndustriesWeHelp() {
           <span className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f6b47] mb-2">
             INDUSTRIES WE HELP
           </span>
-          <h2 className="!text-2xl sm:!text-3xl font-extrabold !text-[#0f172a] text-slate-900 tracking-tight leading-[1.2] mb-2.5">
+          <h2 className="font-extrabold !text-[#0f172a] text-slate-900 tracking-tight leading-[1.15] mb-2.5">
             Your industry. Your surplus. Our buyers.
           </h2>
           <p className="text-sm text-slate-500 leading-relaxed max-w-3xl">

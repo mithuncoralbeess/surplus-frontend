@@ -35,13 +35,13 @@ export default function SellerJourneyStrip() {
   return (
     <section className="w-full bg-[#f8fafc] border-y border-gray-200/70 py-10 sm:py-12">
       <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
-        <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_auto] xl:grid-cols-[260px_1fr_auto] gap-8 lg:gap-10 items-start lg:items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr_auto] xl:grid-cols-[350px_1fr_auto] gap-7 lg:gap-8 items-start lg:items-center">
           {/* Left Column: Intro */}
           <div>
             <span className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f6b47] mb-2">
               THE SELLER JOURNEY
             </span>
-            <h2 className="!text-xl sm:!text-[23px] font-extrabold !text-[#0f172a] text-slate-900 tracking-tight leading-[1.2] mb-2.5">
+            <h2 className="font-extrabold !text-[#0f172a] text-slate-900 tracking-tight leading-[1.15] mb-2.5">
               List. We handle the rest. Get paid.
             </h2>
             <p className="text-xs sm:text-[13px] text-slate-500 leading-relaxed">
