@@ -3,10 +3,11 @@ import { Metadata } from 'next';
 import SellHeroBanner from '../../widgets/SellHeroBanner';
 import SellTrustBar from '../../widgets/SellTrustBar';
 import SellRegionalMarkets from '../../widgets/SellRegionalMarkets';
+import SellerJourneyStrip from '../../widgets/SellerJourneyStrip';
 import InventoryListingOptions from '../../widgets/InventoryListingOptions';
 import SellValueProps from '../../widgets/SellValueProps';
 import SellerStories from '../../widgets/SellerStories';
-import ManufacturerSurplus from '../../widgets/ManufacturerSurplus';
+import SellIndustriesWeHelp from '../../widgets/SellIndustriesWeHelp';
 import SellComparisonTable from '../../widgets/SellComparisonTable';
 import SellFAQ from '../../widgets/SellFAQ';
 import { SELL_FAQS } from '../../widgets/SellFAQ/faqData';
@@ -45,10 +46,11 @@ export default function SellPage() {
       <SellHeroBanner />
       <SellTrustBar />
       <SellRegionalMarkets />
+      <SellerJourneyStrip />
       <InventoryListingOptions />
       <SellValueProps />
       <SellerStories />
-      <ManufacturerSurplus />
+      <SellIndustriesWeHelp />
       <SellComparisonTable />
       <SellFAQ />
       <SellCTA />

@@ -1,6 +1,5 @@
 "use client";
 
-import React from 'react';
 import Accordion, { AccordionItemData } from '../../components/Accordion';
 
 export const PARTNERSHIP_FAQ_SCHEMA_ITEMS = [

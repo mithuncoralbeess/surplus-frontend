@@ -75,14 +75,14 @@ export default function InventoryListingOptions() {
             <div className="flex items-center gap-2 mb-3 sm:mb-4">
               <div className="w-1.5 h-1.5 rounded-full bg-[#155e43]"></div>
               <span className="text-[11px] font-bold text-[#155e43] tracking-widest uppercase">
-                Getting Started
+                How do you want to list
               </span>
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold !text-black text-black tracking-tight mb-3 sm:mb-5">
-              How do you want to list your surplus?
+              Few SKUs or bulk lot of inventories? List it instantly
             </h2>
             <p className="text-sm sm:text-base md:text-[17px] text-gray-500 leading-relaxed max-w-2xl">
-              Click any method below to start listing instantly — Surplus Market handles the rest.
+              List a few items or a bulk lot in minutes. We handle the rest. Not sure which fits? Send it on WhatsApp and we&apos;ll assist.
             </p>
           </motion.div>
         </div>
