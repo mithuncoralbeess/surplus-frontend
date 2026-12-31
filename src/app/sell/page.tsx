@@ -44,10 +44,10 @@ export default function SellPage() {
       />
       <SellHeroBanner />
       <SellRegionalMarkets />
-      <SellerJourneyStrip />
       <InventoryListingOptions />
       <SellValueProps />
       <SellerStories />
+      <SellerJourneyStrip />
       <SellIndustriesWeHelp />
       <SellComparisonTable />
       <SellFAQ />
