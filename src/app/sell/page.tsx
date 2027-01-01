@@ -4,7 +4,6 @@ import SellHeroBanner from '../../widgets/SellHeroBanner';
 import SellRegionalMarkets from '../../widgets/SellRegionalMarkets';
 import SellerJourneyStrip from '../../widgets/SellerJourneyStrip';
 import InventoryListingOptions from '../../widgets/InventoryListingOptions';
-import SellValueProps from '../../widgets/SellValueProps';
 import SellerStories from '../../widgets/SellerStories';
 import SellIndustriesWeHelp from '../../widgets/SellIndustriesWeHelp';
 import SellComparisonTable from '../../widgets/SellComparisonTable';
@@ -45,7 +44,6 @@ export default function SellPage() {
       <SellHeroBanner />
       <SellRegionalMarkets />
       <InventoryListingOptions />
-      <SellValueProps />
       <SellerStories />
       <SellerJourneyStrip />
       <SellIndustriesWeHelp />

@@ -33,7 +33,7 @@ export default function SellHeroBanner() {
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[2.9rem] xl:text-[3.4rem] font-extrabold !text-black text-black tracking-tight leading-[1.12] mb-4 sm:mb-5">
               Sell Your{' '}
               <span className="text-[#0f6b47]">Surplus Stock</span>{' '}
-              with Ease
+              with Ease.
             </h1>
 
             <p className="text-slate-600 text-sm sm:text-base md:text-[17px] leading-relaxed mb-7 max-w-xl">
