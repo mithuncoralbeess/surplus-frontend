@@ -89,18 +89,9 @@ export default function SellHeroBanner() {
                 priority
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-              <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md border border-gray-200/80 rounded-xl px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
-                <div>
-                  <div className="text-xs font-bold text-gray-900">Private B2B Liquidation</div>
-                  <div className="text-[11px] text-gray-500">
-                    Escrow-protected payouts &bull; Coordinated freight
-                  </div>
-                </div>
-                <span className="text-[11px] font-bold text-[#0f6b47] bg-[#e6f5ee] border border-emerald-200 px-2.5 py-1 rounded-full shrink-0">
-                  Verified Buyers
-                </span>
-              </div>
+              <span className="absolute bottom-4 right-4 text-[11px] font-bold text-[#0f6b47] bg-white/95 backdrop-blur-md border border-emerald-200 px-3 py-1.5 rounded-full shadow-sm">
+                Verified Buyers
+              </span>
             </div>
           </div>
         </div>
